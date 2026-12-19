@@ -60,6 +60,8 @@ Needs Java 21.
 ./gradlew :neoforge:runClient              # client with the example mod
 ```
 
+The multiplayer tests use simulated players from [Saddle](https://github.com/LuckJMG/saddle).
+
 | Module | Content |
 |---|---|
 | `core` | Rules and data model, plain Java without Minecraft |
