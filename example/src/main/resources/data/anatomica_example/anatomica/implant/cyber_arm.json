@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "replacement",
+  "targets": ["anatomica:left_arm", "anatomica:right_arm"],
+  "tags": ["anatomica_example:mechanical"],
+  "custom_model_data": 1001,
+  "visual": {
+    "_doc": "64x64 player-skin-format texture; the placeholder is solid grey, so the outer layer is off",
+    "texture": "anatomica:textures/entity/placeholder_limb.png",
+    "arm_model": "wearer",
+    "outer_layer": false
+  },
+  "provided_slots": {
+    "forearm": { "category": "anatomica_example:arm_mount" },
+    "wrist": { "category": "anatomica_example:arm_mount" }
+  },
+  "resources": {
+    "anatomica_example:capacity": { "cost": 4 }
+  },
+  "effects": {
+    "servo_strength": {
+      "type": "anatomica:attribute_modifier",
+      "attribute": "minecraft:generic.attack_damage",
+      "amount": 2.0,
+      "operation": "add_value"
+    },
+    "plating": {
+      "_assumption": "Optional external attribute: skipped with a warning unless that mod is installed (Spec 8.1)",
+      "type": "anatomica:attribute_modifier",
+      "attribute": "combat_overhaul:slash_resistance",
+      "amount": 0.2,
+      "operation": "add_value"
+    },
+    "overdrive": {
+      "type": "anatomica:active_ability",
+      "input": "keybind",
+      "cooldown": 200,
+      "actions": {
+        "surge": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:strength", "duration": 100, "amplifier": 0 }
+      }
+    }
+  }
+}

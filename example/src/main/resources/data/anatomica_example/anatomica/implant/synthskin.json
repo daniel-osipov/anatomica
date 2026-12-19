@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "_source": "Example: artificial skin. It keeps the integument function of the part it replaces, so nothing shows (Spec 9.13, 11.7)",
+  "kind": "replacement",
+  "targets": ["anatomica:skin"],
+  "tags": ["anatomica_example:mechanical"],
+  "resources": {
+    "anatomica_example:capacity": { "cost": 1 }
+  }
+}

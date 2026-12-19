@@ -1,0 +1,112 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+evaluationDependsOn(':core')
+evaluationDependsOn(':api')
+evaluationDependsOn(':example')
+
+base {
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    withSourcesJar()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        smokeServer {
+            server()
+            gameDirectory = project.file('run-smoke')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', "${mod_id},anatomica_example"
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(project(':core').sourceSets.main)
+            sourceSet(project(':api').sourceSets.main)
+        }
+        anatomica_example {
+            sourceSet(project(':example').sourceSets.main)
+        }
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+dependencies {
+    implementation project(':core')
+    implementation project(':api')
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Bundle :core and :api classes into the runtime mod jar so users install a single jar.
+tasks.named('jar', Jar) {
+    from project(':core').sourceSets.main.output
+    from project(':api').sourceSets.main.output
+}
+
+tasks.named('sourcesJar', Jar) {
+    from project(':core').sourceSets.main.allSource
+    from project(':api').sourceSets.main.allSource
+}
+
+tasks.withType(Jar).configureEach {
+    from(rootProject.files('LICENSE', 'COPYING.LESSER', 'NOTICE')) {
+        into 'META-INF'
+    }
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata

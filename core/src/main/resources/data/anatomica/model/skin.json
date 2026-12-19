@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.13; defaults of the anatomica:damage_taken deficit block",
+  "damage_scale": 2.0,
+  "damage_types": [],
+  "except_damage_types": ["#minecraft:bypasses_armor"]
+}

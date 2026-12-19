@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "_assumption": "Gated by the example's custom condition type",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "conditions": { "type": "anatomica_example:tagged_at_most", "tag": "anatomica_example:mechanical", "max": 0 },
+  "resources": {
+    "anatomica_example:capacity": { "cost": 3 },
+    "anatomica_example:energy": { "drain_per_tick": 0.03 }
+  },
+  "effects": {
+    "reflexes": {
+      "type": "anatomica:attribute_modifier",
+      "attribute": "minecraft:generic.movement_speed",
+      "amount": 0.1,
+      "operation": "add_multiplied_base"
+    },
+    "leap": {
+      "type": "anatomica:active_ability",
+      "input": "mid_air_jump",
+      "cooldown": 40,
+      "costs": { "anatomica_example:energy": 4 },
+      "actions": {
+        "boost": { "type": "anatomica_example:leap", "strength": 0.8 }
+      }
+    }
+  }
+}

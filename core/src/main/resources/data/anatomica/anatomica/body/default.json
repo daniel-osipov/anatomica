@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "_source": "Anatomica Spec v0.9 Section 4.2",
+  "parts": {
+    "anatomica:left_arm": {
+      "kind": "limb",
+      "side": "left",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "left_arm",
+      "visible": true,
+      "default_functions": ["anatomica:left_hand"]
+    },
+    "anatomica:right_arm": {
+      "kind": "limb",
+      "side": "right",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "right_arm",
+      "visible": true,
+      "default_functions": ["anatomica:right_hand"]
+    },
+    "anatomica:left_leg": {
+      "kind": "limb",
+      "side": "left",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "left_leg",
+      "visible": true,
+      "default_functions": ["anatomica:left_locomotion"]
+    },
+    "anatomica:right_leg": {
+      "kind": "limb",
+      "side": "right",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "right_leg",
+      "visible": true,
+      "default_functions": ["anatomica:right_locomotion"]
+    },
+    "anatomica:left_eye": {
+      "kind": "organ",
+      "side": "left",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "head",
+      "visible": false,
+      "gui_marker": { "from": [1, -4, -4.5], "size": [2, 1, 1] },
+      "default_functions": ["anatomica:left_sight"]
+    },
+    "anatomica:right_eye": {
+      "kind": "organ",
+      "side": "right",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "head",
+      "visible": false,
+      "gui_marker": { "from": [-3, -4, -4.5], "size": [2, 1, 1] },
+      "default_functions": ["anatomica:right_sight"]
+    },
+    "anatomica:left_ear": {
+      "kind": "organ",
+      "side": "left",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "head",
+      "visible": false,
+      "gui_marker": { "from": [4, -5, -1], "size": [0.75, 2, 2] },
+      "default_functions": ["anatomica:left_hearing"]
+    },
+    "anatomica:right_ear": {
+      "kind": "organ",
+      "side": "right",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "head",
+      "visible": false,
+      "gui_marker": { "from": [-4.75, -5, -1], "size": [0.75, 2, 2] },
+      "default_functions": ["anatomica:right_hearing"]
+    },
+    "anatomica:heart": {
+      "kind": "organ",
+      "side": "none",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": ["anatomica:circulation"]
+    },
+    "anatomica:lungs": {
+      "kind": "organ",
+      "side": "none",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": ["anatomica:respiration"]
+    },
+    "anatomica:digestion": {
+      "kind": "organ",
+      "side": "none",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": ["anatomica:digestion"]
+    },
+    "anatomica:skin": {
+      "kind": "system",
+      "side": "none",
+      "removable": true,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": ["anatomica:integument"]
+    },
+    "anatomica:skeleton": {
+      "kind": "system",
+      "side": "none",
+      "removable": false,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": []
+    },
+    "anatomica:muscles": {
+      "kind": "system",
+      "side": "none",
+      "removable": false,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": []
+    },
+    "anatomica:nervous_system": {
+      "kind": "system",
+      "side": "none",
+      "removable": false,
+      "replaceable": true,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": []
+    },
+    "anatomica:brain": {
+      "kind": "system",
+      "side": "none",
+      "removable": false,
+      "replaceable": false,
+      "render_bone": "head",
+      "visible": false,
+      "default_functions": []
+    },
+    "anatomica:head": {
+      "kind": "region",
+      "side": "none",
+      "removable": false,
+      "replaceable": false,
+      "render_bone": "head",
+      "visible": false,
+      "default_functions": []
+    },
+    "anatomica:torso": {
+      "kind": "region",
+      "side": "none",
+      "removable": false,
+      "replaceable": false,
+      "render_bone": "body",
+      "visible": false,
+      "default_functions": []
+    }
+  }
+}

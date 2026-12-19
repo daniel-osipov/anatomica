@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "replacement",
+  "targets": ["anatomica:right_arm"],
+  "tags": ["anatomica_spikes:mechanical"],
+  "custom_model_data": 4201,
+  "provided_slots": {
+    "forearm": { "category": "anatomica_spikes:arm_mount" }
+  }
+}

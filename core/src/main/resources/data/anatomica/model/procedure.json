@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 7.6, 9.7",
+  "default_totem_mode": "guaranteed_success",
+  "vital_grace_ticks": 200
+}

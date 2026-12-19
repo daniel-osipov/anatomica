@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 8.1 anatomica:fov and anatomica:zoom; Spike 19",
+  "_assumption": "Limits keep several copies from distorting the view; transition and vignette are tuned in playtests",
+  "fov_min": 0.1,
+  "fov_max": 1.5,
+  "zoom_transition_ticks": 4,
+  "vignette_coverage": 0.35,
+  "vignette_alpha": 0.85
+}

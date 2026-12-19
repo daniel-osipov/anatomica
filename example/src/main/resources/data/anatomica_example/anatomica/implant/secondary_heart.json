@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:biological", "anatomica:biological"],
+  "conditions": { "type": "anatomica:not", "term": { "type": "anatomica:has_implant", "implant": "self" } },
+  "maturation": {
+    "seed": {
+      "clock": "play_time",
+      "duration": 24000,
+      "stages": [6000, 12000, 24000],
+      "extract": { "implant": "anatomica_example:heart_seed", "min_stage": 3, "reset": true }
+    }
+  },
+  "effects": {
+    "circulation": { "type": "anatomica:provides_function", "function": "anatomica:circulation" },
+    "digest": {
+      "type": "anatomica:on_eat",
+      "actions": {
+        "mend": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:regeneration", "duration": 100 }
+      }
+    },
+    "adrenaline": {
+      "type": "anatomica:on_damage_taken",
+      "chance": 0.2,
+      "actions": {
+        "shield": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:absorption", "duration": 200 }
+      }
+    }
+  }
+}

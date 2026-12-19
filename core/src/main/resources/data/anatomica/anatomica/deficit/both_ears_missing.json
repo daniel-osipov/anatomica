@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.2, 9.11",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:left_hearing",
+      "anatomica:right_hearing"
+    ]
+  },
+  "priority": 10,
+  "replaces": [
+    "anatomica:left_ear_missing",
+    "anatomica:right_ear_missing"
+  ],
+  "effects": {
+    "hearing": {
+      "type": "anatomica:hearing_loss",
+      "side": "both"
+    }
+  }
+}

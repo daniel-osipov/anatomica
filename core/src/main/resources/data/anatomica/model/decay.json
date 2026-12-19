@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 12.1",
+  "_assumption": "One in-game day for limbs, half for organs; tuned in playtests",
+  "default_ticks": 24000,
+  "kind_ticks": {
+    "limb": 24000,
+    "organ": 12000
+  },
+  "part_ticks": {
+    "anatomica:skin": 12000
+  },
+  "biological_implant_ticks": 12000,
+  "decay_result": "minecraft:rotten_flesh",
+  "sweep_interval_ticks": 20,
+  "cooling_presets": {
+    "cryo": 0.0,
+    "cold": 0.1
+  }
+}

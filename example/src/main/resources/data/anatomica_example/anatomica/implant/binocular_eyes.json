@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "_source": "Example: an eye with a three-level zoom (Spec 8.1). Assign a hotkey in the ability menu, hold it and scroll",
+  "kind": "replacement",
+  "targets": ["anatomica:left_eye", "anatomica:right_eye"],
+  "tags": ["anatomica_example:mechanical"],
+  "effects": {
+    "zoom": {
+      "type": "anatomica:zoom",
+      "levels": [0.5, 0.25, 0.1],
+      "overlay": "vignette",
+      "sounds": { "in": "minecraft:item.spyglass.use", "out": "minecraft:item.spyglass.stop_using" }
+    }
+  }
+}

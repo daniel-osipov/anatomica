@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "_source": "Example: a one-shot death ward with a long cooldown (Spec 8.2)",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "effects": {
+    "ward": {
+      "type": "anatomica:prevent_death",
+      "health": 4.0,
+      "cooldown": 6000,
+      "actions": {
+        "recover": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:regeneration", "duration": 100, "amplifier": 1 }
+      }
+    }
+  }
+}

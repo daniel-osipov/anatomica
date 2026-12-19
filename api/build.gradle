@@ -1,0 +1,40 @@
+// Public API artifact (anatomica-api): interfaces, records, events, and constants only.
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = "${mod_id}-api-${minecraft_version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+}
+
+tasks.named('javadoc', Javadoc) {
+    options.encoding = 'UTF-8'
+    options.addBooleanOption('Xdoclint:all', true)
+    options.addStringOption('Xmaxwarns', '1')
+    failOnError = true
+}
+
+tasks.withType(Jar).configureEach {
+    from(rootProject.files('LICENSE', 'COPYING.LESSER', 'NOTICE')) {
+        into 'META-INF'
+    }
+}

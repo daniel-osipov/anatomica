@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "_source": "Spike 1 verified playtest values",
+  "one_leg_missing": {
+    "movement_speed_multiplier": -0.35,
+    "allow_sprint": false
+  },
+  "both_legs_missing": {
+    "movement_speed_multiplier": -0.65,
+    "jump_strength_multiplier": -0.35,
+    "hop_forward_impulse": 0.22,
+    "allow_sprint": false
+  }
+}

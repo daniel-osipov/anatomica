@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "_source": "Example: burns out when its holder dies without keepInventory (Spec 16.1)",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "on_death": { "no_keep_inventory": "destroy" }
+}

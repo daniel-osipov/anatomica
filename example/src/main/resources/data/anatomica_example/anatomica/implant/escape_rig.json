@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "_source": "Example: cuts a trapped arm off and throws it on the ground (Spec 7.7); half of these rigs do not survive their holder (Spec 16.1)",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "resources": {
+    "anatomica_example:capacity": { "cost": 1 }
+  },
+  "effects": {
+    "sever_arm": {
+      "type": "anatomica:active_ability",
+      "input": "keybind",
+      "cooldown": 100,
+      "actions": {
+        "cut": {
+          "type": "anatomica:procedure",
+          "steps": [{ "type": "remove", "part": "anatomica:left_arm" }],
+          "sink": "drop"
+        },
+        "pain": { "type": "anatomica:damage", "amount": 4, "damage_type": "minecraft:generic" }
+      }
+    }
+  },
+  "on_death": { "no_keep_inventory": { "route": "corpse", "chance": 0.5 } }
+}

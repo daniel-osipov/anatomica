@@ -1,0 +1,37 @@
+{
+  "_source": "Example allocation: every mechanical implant costs capacity; overloading it has consequences",
+  "mode": "allocation",
+  "base_max": 8,
+  "overflow_tiers": {
+    "strain": {
+      "above": 0,
+      "effects": {
+        "sluggish": {
+          "type": "anatomica:attribute_modifier",
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": -0.15,
+          "operation": "add_multiplied_total"
+        }
+      }
+    },
+    "psychosis": {
+      "above": 3,
+      "effects": {
+        "episode": {
+          "type": "anatomica:on_tick",
+          "interval": 200,
+          "chance": 0.25,
+          "actions": {
+            "glitch": {
+              "type": "anatomica:disable",
+              "target": "tag",
+              "id": "anatomica_example:mechanical",
+              "select": "random",
+              "duration": 100
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "_source": "Example pool: a small innate reserve, raised by batteries and the max_energy attribute, recharged by batteries, drained by the overclock chip",
+  "mode": "pool",
+  "base_max": 20,
+  "max_attribute": "anatomica_example:max_energy",
+  "base_regen_per_tick": 0.02,
+  "initial": "max"
+}

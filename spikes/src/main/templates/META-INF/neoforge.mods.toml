@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="anatomica_spikes"
+version="${mod_version}"
+displayName="Anatomica Spikes"
+authors="${mod_authors}"
+description='''
+Disposable technical spikes for Anatomica (Spikes 1–13).
+'''
+
+[[dependencies.anatomica_spikes]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.anatomica_spikes]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.anatomica_spikes]]
+    modId="anatomica"
+    type="required"
+    versionRange="[${mod_version},)"
+    ordering="AFTER"
+    side="BOTH"

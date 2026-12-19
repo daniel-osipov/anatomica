@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 14.5, 16.2: corpses are off unless a mod or datapack enables them (OR-merged)",
+  "_assumption": "One hour of world time; tuned in playtests",
+  "enabled": false,
+  "max_lifetime": 72000
+}

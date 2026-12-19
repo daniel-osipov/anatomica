@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 6.2; Spike 16",
+  "default_restart_above": 0.25,
+  "max_catch_up_steps": 4096
+}

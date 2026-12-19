@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.10; Spike 4 playtest (hard half-screen edge)",
+  "coverage": 0.5,
+  "soft_edge": 0.0
+}

@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to Anatomica. The API is experimental until 1.0 (SPEC 17.5). Four versions are tracked
+separately:
+
+| Version | Current |
+|---|---|
+| Mod / API | `0.1.0` |
+| JSON schema (`schema_version`) | `1` |
+| Storage format (`BodyState.FORMAT_VERSION`) | `1` |
+| Network protocol | `9` (client and server must match) |
+
+## 0.1.0
+
+First release, for Minecraft 1.21.1 and NeoForge 21.1.
+
+### Bodies
+- Data-driven body of limbs, organs and skin with 12 functions and 15 deficit rules, readable through `BodyView`.
+- Deficits for missing hands, legs, eyes, ears, digestion, lungs, heart and skin. Vital parts come back on respawn.
+- Missing limbs are hidden, legless bodies are shorter and hop, and skinless bodies show their muscles.
+- Humanoid mobs can have bodies. `mob_loadout` files give them implants and missing parts when they spawn, and their
+  implants join the loot.
+
+### Implants
+- Replacements and extensions in JSON, with slot categories, tags, variants, patches and item bindings.
+- Effects: attributes, mob effects and immunity, event and lifecycle hooks, damage changes before the hit,
+  `prevent_death`, concealment, field of view and zoom.
+- Actions such as `damage`, `heal`, `impulse`, `run_function` and `procedure`. Most effects accept `requirements` with
+  body conditions and vanilla predicates.
+- Active and toggle abilities with cooldowns, costs, free hotkeys and a radial menu.
+- `allocation` and `pool` resources, power upkeep with priorities, and maturation over time.
+- Replacement textures, JSON cuboids and render layers from mods.
+- Implants keep their whole item, cooldowns, hotkeys and progress when they are removed.
+
+### Procedures, death and decay
+- Instant and durational procedures with validation, warnings, risks, causes and events.
+- Corpses, and a `keep`, `drop`, `corpse` or `destroy` route for each implant, optionally with a chance.
+- Natural parts are items that decay; mods can slow or stop this.
+
+### Interface
+- HUD for cooldowns and resources, notifications, `BodyWidget` for mod screens, and server-controlled inspections.
+- `/anatomica` commands to inspect, change and reset bodies and to dump loaded data.
+
+### For authors
+- `anatomica-api` jar with sources and Javadoc, an example mod, and guides for datapacks, mods and uninstalling.
+
+### Known limitations
+- Mods that replace the player model (Figura, Customizable Player Models, Entity Model Features) may show missing limbs.
+- Curios and Accessories slots are not handled.
+- Procedures, deficits and abilities do not work on living mobs.

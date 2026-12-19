@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 13; set visible_when to a static body condition to gate the whole HUD",
+  "_assumption": "Three seconds and four lines are enough to read; tuned in playtests",
+  "notification_ticks": 60,
+  "max_notifications": 4
+}

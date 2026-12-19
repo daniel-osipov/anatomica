@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "anatomica:item/placeholder_organ" },
+  "overrides": [
+    { "predicate": { "anatomica:limb": 1 }, "model": "anatomica:item/body_part_limb" }
+  ]
+}

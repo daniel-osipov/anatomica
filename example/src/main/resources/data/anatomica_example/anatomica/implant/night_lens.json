@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "_source": "Example: a switchable night-vision lens that drains energy while on and blocks glare (Spec 8.3)",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "hud": {
+    "lens": { "type": "toggle", "ability": "lens" },
+    "energy": { "type": "resource", "resource": "anatomica_example:energy" }
+  },
+  "effects": {
+    "vision": { "type": "anatomica:mob_effect", "effect": "minecraft:night_vision" },
+    "glare_guard": { "type": "anatomica:effect_immunity", "effects": ["minecraft:blindness", "minecraft:darkness"] },
+    "lens": {
+      "type": "anatomica:active_ability",
+      "mode": "toggle",
+      "initially": "off",
+      "controls": ["vision", "glare_guard"],
+      "cooldown": 10,
+      "costs": { "anatomica_example:energy": 2 },
+      "drain_per_tick": { "anatomica_example:energy": 0.25 }
+    },
+    "offline": {
+      "type": "anatomica:on_inactive",
+      "actions": {
+        "mark": { "type": "anatomica:run_function", "function": "anatomica_example:lens_offline" }
+      }
+    },
+    "online": {
+      "type": "anatomica:on_active",
+      "actions": {
+        "unmark": { "type": "anatomica:run_function", "function": "anatomica_example:lens_online" },
+        "chime": { "type": "anatomica:play_sound", "sound": "minecraft:block.beacon.activate", "volume": 0.5, "pitch": 1.5 }
+      }
+    }
+  }
+}

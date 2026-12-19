@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.7 vital grace warning",
+  "_assumption": "One pulse per second, dark red; tuned in playtests",
+  "vignette_pulse_ticks": 20,
+  "vignette_max_alpha": 0.45,
+  "vignette_color": 11534336
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "_source": "Example: an artificial heart that needs power (Spec 6.2). High priority: everything else loses power first",
+  "kind": "replacement",
+  "targets": ["anatomica:heart"],
+  "tags": ["anatomica_example:mechanical"],
+  "resources": {
+    "anatomica_example:capacity": { "cost": 2 }
+  },
+  "upkeep": {
+    "resource": "anatomica_example:energy",
+    "per_tick": 0.1,
+    "priority": 100,
+    "restart_above": 0.25
+  },
+  "effects": {
+    "flatline": {
+      "type": "anatomica:on_inactive",
+      "actions": {
+        "alarm": { "type": "anatomica:play_sound", "sound": "minecraft:block.beacon.deactivate", "volume": 1.0, "pitch": 0.5 }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 6, 8.1; Spike 7",
+  "_assumption": "Night Vision flickers once 200 or fewer ticks remain, so the duration and refresh threshold both stay above 200.",
+  "poll_interval_ticks": 20,
+  "mob_effect_duration_ticks": 300,
+  "mob_effect_refresh_below_ticks": 220
+}

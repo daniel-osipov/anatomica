@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "_source": "Extracted from a matured secondary heart; the body needs rest between procedures to accept it",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:biological", "anatomica:biological"],
+  "conditions": { "type": "anatomica:cooldown", "since": "last_procedure", "clock": "play_time", "ticks": 1200 }
+}

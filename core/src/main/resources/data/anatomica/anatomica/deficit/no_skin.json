@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.13",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:integument"
+    ]
+  },
+  "effects": {
+    "exposed": {
+      "type": "anatomica:damage_taken"
+    }
+  }
+}

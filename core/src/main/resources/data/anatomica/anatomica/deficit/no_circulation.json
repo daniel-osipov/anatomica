@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.1, 9.2, 9.7; grace from model/procedure.json vital_grace_ticks",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:circulation"
+    ]
+  },
+  "vital": true,
+  "effects": {
+    "vital": {
+      "type": "anatomica:lethal"
+    }
+  }
+}

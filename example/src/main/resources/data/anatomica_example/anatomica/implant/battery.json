@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "resources": {
+    "anatomica_example:capacity": { "cost": 2 },
+    "anatomica_example:energy": { "max_bonus": 30, "regen_per_tick": 0.05 }
+  },
+  "effects": {
+    "discharge": {
+      "type": "anatomica:active_ability",
+      "input": "double_sneak",
+      "cooldown": 100,
+      "costs": { "anatomica_example:energy": 10 },
+      "actions": {
+        "burst": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:speed", "duration": 100, "amplifier": 1 }
+      }
+    }
+  },
+  "variants": {
+    "scavenged": {
+      "tags": { "$add": ["anatomica_example:scavenged"] },
+      "resources": {
+        "anatomica_example:energy": { "max_bonus": 10, "regen_per_tick": 0.01 }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "minecraft:item/iron_ingot" },
+  "overrides": [
+    { "predicate": { "custom_model_data": 4202 }, "model": "minecraft:item/gold_ingot" }
+  ]
+}

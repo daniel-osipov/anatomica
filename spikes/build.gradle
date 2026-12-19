@@ -1,0 +1,114 @@
+// Disposable spike experiments for Spikes 1–13 (Spec 23).
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+evaluationDependsOn(':core')
+evaluationDependsOn(':api')
+evaluationDependsOn(':neoforge')
+
+base {
+    archivesName = "${mod_id}-spikes-${minecraft_version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    accessTransformers.from(project(':neoforge').file('src/main/resources/META-INF/accesstransformer.cfg'))
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'anatomica_spikes'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(project(':neoforge').sourceSets.main)
+            sourceSet(project(':core').sourceSets.main)
+            sourceSet(project(':api').sourceSets.main)
+        }
+        anatomica_spikes {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    implementation project(':core')
+    implementation project(':api')
+    implementation project(':neoforge')
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// Spike 13 (uninstallation): client runs sharing one game directory, each loading fewer mods.
+// The spikes mod itself is NOT loaded (its event hooks would contaminate the result). All three runs use the
+// empty `spike13` source set: FML also loads any neoforge.mods.toml on the classpath, so mods come only from loadedMods.
+evaluationDependsOn(':example')
+
+sourceSets {
+    spike13 {}
+}
+neoForge.addModdingDependenciesTo(sourceSets.spike13)
+
+neoForge {
+    mods {
+        anatomica_example {
+            sourceSet(project(':example').sourceSets.main)
+        }
+    }
+    runs {
+        // Without an explicit list a run loads every mod above, which now includes the example mod.
+        ['client', 'server', 'gameTestServer'].each { name ->
+            named(name) { loadedMods = [mods.anatomica, mods.anatomica_spikes] }
+        }
+        [spike13Full     : [mods.anatomica, mods.anatomica_example],
+         spike13NoExample: [mods.anatomica],
+         spike13Vanilla  : []].each { runName, runMods ->
+            create(runName) {
+                client()
+                gameDirectory = file('run-uninstall')
+                sourceSet = sourceSets.spike13
+                loadedMods = runMods
+            }
+        }
+    }
+}

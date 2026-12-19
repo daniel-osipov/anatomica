@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.2, 9.10",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:left_sight",
+      "anatomica:right_sight"
+    ]
+  },
+  "priority": 10,
+  "replaces": [
+    "anatomica:left_eye_missing",
+    "anatomica:right_eye_missing"
+  ],
+  "effects": {
+    "sight": {
+      "type": "anatomica:sight_loss",
+      "side": "both"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "_source": "Example: a switchable hologram that hides mechanical implants and limbs from other players (Spec 11.6). It cannot keep up with a sprint",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "resources": {
+    "anatomica_example:capacity": { "cost": 1 }
+  },
+  "effects": {
+    "projection": {
+      "type": "anatomica:conceal",
+      "implants": ["#anatomica_example:mechanical"],
+      "parts": ["anatomica:left_arm", "anatomica:right_arm", "anatomica:skin"],
+      "show_as": "natural",
+      "requirements": {
+        "predicates": {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": { "flags": { "is_sprinting": true } }
+          }
+        }
+      }
+    },
+    "hologram": {
+      "type": "anatomica:active_ability",
+      "mode": "toggle",
+      "initially": "off",
+      "controls": ["projection"],
+      "cooldown": 10,
+      "drain_per_tick": { "anatomica_example:energy": 0.05 }
+    }
+  }
+}

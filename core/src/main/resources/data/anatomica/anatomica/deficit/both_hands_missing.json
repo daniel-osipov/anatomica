@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.2, 9.4; mining factor from Spike 4 playtest",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:left_hand",
+      "anatomica:right_hand"
+    ]
+  },
+  "priority": 10,
+  "replaces": [
+    "anatomica:left_hand_missing",
+    "anatomica:right_hand_missing"
+  ],
+  "effects": {
+    "armless": {
+      "type": "anatomica:armless",
+      "headbutt_damage": 1.0,
+      "mouth_slot": 0
+    },
+    "mining": {
+      "type": "anatomica:attribute_modifier",
+      "attribute": "minecraft:player.block_break_speed",
+      "amount": -0.8,
+      "operation": "add_multiplied_total"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "target": "anatomica_spikes:cyber_arm",
+  "provided_slots": {
+    "wrist": { "category": "anatomica_spikes:arm_mount" }
+  },
+  "tags": { "$add": ["anatomica_spikes:heavy"] }
+}

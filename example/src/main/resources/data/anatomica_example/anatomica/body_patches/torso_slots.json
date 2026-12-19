@@ -1,0 +1,11 @@
+{
+  "_source": "Example: two torso bays",
+  "parts": {
+    "anatomica:torso": {
+      "slots": {
+        "bay_a": { "category": "anatomica_example:torso_mount" },
+        "bay_b": { "category": "anatomica_example:torso_mount" }
+      }
+    }
+  }
+}

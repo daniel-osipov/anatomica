@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "_source": "Spike 1 & Spike 2 verified playtest values",
+  "legless": {
+    "model_y_offset": -0.6875,
+    "mob_height_factor": 0.625,
+    "poses": {
+      "standing": { "width": 0.6, "height": 1.125, "eye_height": 0.95 },
+      "crouching": { "width": 0.6, "height": 0.88, "eye_height": 0.72 },
+      "swimming": { "width": 0.6, "height": 0.6, "eye_height": 0.4 },
+      "fall_flying": { "width": 0.6, "height": 0.6, "eye_height": 0.4 },
+      "spin_attack": { "width": 0.6, "height": 0.6, "eye_height": 0.4 },
+      "dying": { "width": 0.6, "height": 0.6, "eye_height": 0.4 }
+    }
+  }
+}

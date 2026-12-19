@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 8.3; Spike 9",
+  "double_sneak_window_ticks": 8,
+  "min_activation_interval_ticks": 4
+}

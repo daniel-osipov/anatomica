@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "_source": "Example: projectile plating that only works while crouched; a second copy scales it instead of stacking (Spec 8.1/8.2)",
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:torso_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "stacking": "scaled",
+  "resources": {
+    "anatomica_example:capacity": { "cost": 2 }
+  },
+  "effects": {
+    "plate": {
+      "type": "anatomica:on_incoming_damage",
+      "damage_types": "#minecraft:is_projectile",
+      "requirements": { "predicates": "anatomica_example:crouching" },
+      "scale": { "type": "lookup", "values": [0.5, 0.25], "fallback": 0.25 },
+      "reflect": 0.5
+    },
+    "calibrate": {
+      "type": "anatomica:on_install",
+      "actions": {
+        "luck": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:luck", "duration": 200 }
+      }
+    },
+    "scrap": {
+      "type": "anatomica:on_remove",
+      "actions": {
+        "mark": { "type": "anatomica:run_function", "function": "anatomica_example:plating_removed" }
+      }
+    }
+  }
+}

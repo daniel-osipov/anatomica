@@ -1,0 +1,20 @@
+{
+  "item.anatomica_example.inspector": "Body Inspector",
+  "item.anatomica_example.guardian_chip": "Guardian Chip",
+  "anatomica_example.inspector.title": "Inspecting %s",
+  "anatomica_example.inspector.hint": "Drag to rotate, scroll to zoom, click to select, Shift+click to add",
+  "anatomica_example.inspector.selected": "Selected: %s",
+  "anatomica_example.inspector.no_body": "That has no body to inspect",
+  "resource.anatomica_example.energy": "Energy",
+  "attribute.name.anatomica_example.max_energy": "Max Energy",
+  "anatomica_example.hud.implants": "Implants: %s",
+  "ability.anatomica_example.lens": "Night Lens",
+  "ability.anatomica_example.overdrive": "Overdrive",
+  "ability.anatomica_example.zoom": "Zoom",
+  "ability.anatomica_example.sever_arm": "Sever Arm",
+  "ability.anatomica_example.hologram": "Holo Sleeve",
+  "implant.anatomica_example.binocular_eyes": "Binocular Eye",
+  "implant.anatomica_example.cyber_arm": "Cyber Arm",
+  "implant.anatomica_example.battery": "Battery",
+  "implant.anatomica_example.battery.variant.scavenged": "Scavenged"
+}

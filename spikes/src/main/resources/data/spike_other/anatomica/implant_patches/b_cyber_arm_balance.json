@@ -1,0 +1,6 @@
+{
+  "target": "anatomica_spikes:cyber_arm",
+  "provided_slots": { "forearm": null },
+  "tags": { "$remove": ["anatomica_spikes:heavy"] },
+  "custom_model_data": 4202
+}

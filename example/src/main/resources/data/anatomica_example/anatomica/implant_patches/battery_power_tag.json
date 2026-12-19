@@ -1,0 +1,4 @@
+{
+  "target": "anatomica_example:battery",
+  "tags": { "$add": ["anatomica_example:power"] }
+}

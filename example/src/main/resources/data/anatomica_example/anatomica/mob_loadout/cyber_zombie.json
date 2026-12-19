@@ -1,0 +1,20 @@
+{
+  "_source": "Example: one zombie in twenty was a cyborg. Mostly an arm with a worn battery, sometimes a death ward (Spec 4.1)",
+  "entities": ["minecraft:zombie", "minecraft:husk", "minecraft:drowned"],
+  "chance": 0.05,
+  "spawn_types": ["natural", "chunk_generation", "structure", "spawner", "reinforcement", "spawn_egg"],
+  "sets": [
+    {
+      "weight": 3,
+      "implants": [
+        { "id": "anatomica_example:cyber_arm", "part": "anatomica:right_arm" },
+        { "id": "anatomica_example:battery", "variant": "scavenged", "chance": 0.5 }
+      ]
+    },
+    {
+      "weight": 1,
+      "missing": ["anatomica:left_arm"],
+      "implants": [{ "id": "anatomica_example:guardian_chip" }]
+    }
+  ]
+}

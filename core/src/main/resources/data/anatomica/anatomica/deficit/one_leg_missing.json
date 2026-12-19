@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "_source": "Spec 9.2; tuning in model/hopping.json",
+  "condition": {
+    "type": "anatomica:functions_missing",
+    "functions": [
+      "anatomica:left_locomotion",
+      "anatomica:right_locomotion"
+    ],
+    "match": "exactly_one"
+  },
+  "effects": {
+    "locomotion": {
+      "type": "anatomica:locomotion",
+      "profile": "one_leg_missing"
+    }
+  }
+}

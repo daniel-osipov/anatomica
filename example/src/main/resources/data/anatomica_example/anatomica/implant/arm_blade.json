@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "extension",
+  "slot_categories": ["anatomica_example:arm_mount"],
+  "tags": ["anatomica_example:mechanical"],
+  "visual": {
+    "_doc": "Forearm housing in arm-bone pixels; the client layer in ExampleClient draws the blade itself",
+    "cuboids": {
+      "housing": {
+        "from": [-3, 5, -2.5],
+        "size": [6, 4, 5],
+        "uv": [0, 0],
+        "texture": "anatomica:textures/entity/placeholder_attachment.png",
+        "texture_size": [16, 16],
+        "inflate": 0.25
+      }
+    }
+  },
+  "resources": {
+    "anatomica_example:capacity": { "cost": 2 }
+  },
+  "effects": {
+    "toxin": {
+      "type": "anatomica:on_attack",
+      "chance": 0.3,
+      "actions": {
+        "wither": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:wither", "duration": 60, "target": "other" }
+      }
+    }
+  }
+}
