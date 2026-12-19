@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  # Never pull_request_target: it would run foreign code with rights on this repository.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Script tests
+        run: |
+          python3 -I scripts/test_smoke_harness.py
+          python3 -I scripts/test_bot_journey.py
+          python3 -I spikes/scripts/test_spike13.py
+
+      - name: Build, unit tests and API docs
+        run: ./gradlew assemble :core:test :neoforge:test :api:javadoc --continue --console=plain
+
+      - name: GameTests
+        run: |
+          ./gradlew :neoforge:runGameTestServer :spikes:runGameTestServer --continue --console=plain
+          # A run that finds no tests must not pass.
+          grep -E 'All [1-9][0-9]* required tests passed' neoforge/run/logs/latest.log
+          grep -E 'All [1-9][0-9]* required tests passed' spikes/run/logs/latest.log
+
+      - name: Keep reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            */build/reports/tests
+            */run/logs/latest.log
+            */run/crash-reports
+          if-no-files-found: ignore
+          retention-days: 7
