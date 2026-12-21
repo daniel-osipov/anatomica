@@ -8,12 +8,22 @@ import static io.github.danielosipov.anatomica.example.ExampleApiGameTests.runAl
 
 import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.BodyParts;
+import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Functions;
 import io.github.danielosipov.anatomica.api.body.ImplantInstance;
+import io.github.danielosipov.anatomica.api.body.PartOrigin;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
 import io.github.danielosipov.anatomica.api.item.ItemService;
+import io.github.danielosipov.anatomica.api.mob.MobLoadout;
+import io.github.danielosipov.anatomica.api.procedure.Procedure;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
 import io.github.danielosipov.anatomica.api.runtime.ResourceView;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -21,6 +31,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -98,5 +110,84 @@ public final class ExampleItemsGameTests {
         helper.assertTrue(inventoryHas(sp, s -> s.is(Items.SPIDER_EYE)
                 && s.getHoverName().getString().equals("Boris")), "The same spider eye comes back");
         helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_items_anImplantComesAsItsOwnItem(GameTestHelper helper) {
+        ItemStack chip = items().createImplant(ex("guardian_chip"));
+        helper.assertTrue(chip.is(ExampleImplantItems.GUARDIAN_CHIP.get()), "\"item\" names it: " + chip);
+        helper.assertTrue(items().implantId(chip).equals(Optional.of(ex("guardian_chip"))), "It is the implant");
+        ItemStack eye = items().createImplant(ex("spider_eye"));
+        helper.assertTrue(ItemStack.isSameItemSameComponents(eye, new ItemStack(Items.SPIDER_EYE)),
+                "A bound item needs no component, so it stacks with the others: " + eye.getComponentsPatch());
+        ItemStack battery = items().createImplant(ex("battery"));
+        helper.assertTrue(items().implantId(battery).equals(Optional.of(ex("battery")))
+                && !battery.is(chip.getItem()), "Without \"item\" it is the generic one");
+
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 2, 1, 2);
+        AnatomicaApi.mobBodies().assign(zombie, MobLoadout.builder()
+                .implant(MobLoadout.Implant.of(ex("guardian_chip"))).build());
+        zombie.hurt(zombie.damageSources().genericKill(), Float.MAX_VALUE);
+        helper.assertItemEntityPresent(ExampleImplantItems.GUARDIAN_CHIP.get(), new BlockPos(2, 1, 2), 2.0);
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_items_placesAreWhereAnItemFits(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExPlaces");
+        SlotAddress leftArm = new SlotAddress.PartTarget(BodyParts.LEFT_ARM);
+        SlotAddress rightArm = new SlotAddress.PartTarget(BodyParts.RIGHT_ARM);
+        SlotAddress bayA = new SlotAddress.PartSlot(BodyParts.TORSO, "bay_a");
+        SlotAddress bayB = new SlotAddress.PartSlot(BodyParts.TORSO, "bay_b");
+        ItemStack arm = items().createImplant(ex("cyber_arm"));
+        ItemStack battery = items().createImplant(ex("battery"));
+        ItemStack blade = items().createImplant(ex("arm_blade"));
+        ItemStack naturalArm = items().createBodyPart(BodyParts.RIGHT_ARM, PartOrigin.SELF);
+        BodyView body = AnatomicaApi.body(sp).orElseThrow();
+
+        assertPlaces(helper, body, arm, List.of(leftArm, rightArm));
+        assertPlaces(helper, body, naturalArm, List.of(rightArm));
+        assertPlaces(helper, body, battery, List.of(bayA, bayB));
+        assertPlaces(helper, body, blade, List.of());
+        assertPlaces(helper, body, new ItemStack(Items.STICK), List.of());
+        assertPlaces(helper, body, items().createImplant(ex("no_such_implant")), List.of());
+        helper.assertTrue(!body.isFree(rightArm), "The natural arm is in the way");
+        helper.assertTrue(body.isFree(bayA), "An empty bay");
+        helper.assertTrue(!body.isFree(new SlotAddress.PartSlot(BodyParts.TORSO, "no_such_bay")), "No such slot");
+
+        helper.assertTrue(runAll(sp, BENCH, ProcedureStep.detach(rightArm)).isValid(), "Cut off");
+        helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().isFree(rightArm), "A missing part is a free place");
+        helper.assertTrue(runAll(sp, BENCH, ProcedureStep.attach(arm, rightArm), ProcedureStep.attach(battery, bayA))
+                .isValid(), "Both kinds of address");
+        BodyView equipped = AnatomicaApi.body(sp).orElseThrow();
+        helper.assertTrue(!equipped.isFree(rightArm) && !equipped.isFree(bayA) && equipped.isFree(bayB), "Taken");
+        UUID host = equipped.implantAt(rightArm).orElseThrow().instanceId();
+        assertPlaces(helper, equipped, blade, List.of(new SlotAddress.ImplantSlot(host, "forearm"),
+                new SlotAddress.ImplantSlot(host, "wrist")));
+        assertPlaces(helper, equipped, battery, List.of(bayA, bayB));
+
+        helper.assertTrue(runAll(sp, BENCH, ProcedureStep.detach(bayA), ProcedureStep.detach(rightArm)).isValid(), "Out");
+        BodyView bare = AnatomicaApi.body(sp).orElseThrow();
+        helper.assertTrue(bare.isFree(bayA) && bare.isFree(rightArm) && bare.implants().isEmpty(), "Free again");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_items_validationNamesLostFunctions(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExLostFunctions");
+        ProcedureStep cut = ProcedureStep.remove(BodyParts.RIGHT_ARM);
+        Procedure.Builder amputation = Procedure.builder(sp).source(BENCH).sink(ProcedureItemSink.CONSUME).step(cut);
+        helper.assertTrue(AnatomicaApi.procedures().validate(amputation.build()).lostFunctions()
+                .equals(Set.of(Functions.RIGHT_HAND)), "The hand goes with the arm");
+        Procedure swap = amputation.step(ProcedureStep.install(items().createImplant(ex("cyber_arm")), BodyParts.RIGHT_ARM))
+                .build();
+        helper.assertTrue(AnatomicaApi.procedures().validate(swap).lostFunctions().isEmpty(),
+                "The final body counts, and the new arm has a hand");
+        helper.succeed();
+    }
+
+    private static void assertPlaces(GameTestHelper helper, BodyView body, ItemStack stack, List<SlotAddress> expected) {
+        List<SlotAddress> places = items().places(body, stack);
+        helper.assertTrue(places.equals(expected), stack + " fits " + places + ", expected " + expected);
     }
 }

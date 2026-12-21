@@ -7,7 +7,7 @@ Verify that implants with a `visual` block (64×64 skin-format replacement textu
 - `visual-datapack-load` parses `visual` (`texture`, `arm_model` wearer|slim|wide, `outer_layer`, ID-keyed `cuboids`) and body part `render_bone`; invalid cuboids or a skin texture on an extension or non-limb replacement are skipped with an error naming file and field; `implant_patches/` can add or remove cuboids by ID.
 - `appearance-privacy` lists only active implants with a `visual` block (`BodyView.visibleImplants()`, wire `BodyAppearance.visibleImplants`), resolves the host part through implant-provided slots, and resyncs trackers when such an implant is disabled.
 - `limb-rendering` draws natural limbs with a player origin in that player's skin (slim/wide from the resolved donor skin, config `render_foreign_skins`) and replacements with `visual.texture`; mob origins use the wearer's skin.
-- `attachments` draw JSON cuboids on the host part's bone (config `render_attachments`), then mod layers registered via `RegisterBodyPartLayersEvent` (`forPart`, `forImplant`) — also in first person and on corpses.
+- `attachments` draw JSON cuboids on the host part's bone (config `render_attachments`), then mod layers registered via `RegisterBodyPartLayersEvent` (`forPart`, `forImplant`) — also in first person and on corpses. A cuboid with `"mirror": true` is reflected on the left side, which is the side of the host part or the `side` of its slot.
 - `body-part-items` render arms and legs as 3D limbs with the origin skin; organs keep the flat placeholder.
 - `commands`: `inspect` shows a "Visible Implants" line; `data dump implant` shows the merged `visual` block.
 
@@ -32,12 +32,13 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   - `$R 'anatomica data dump implant anatomica_example:cyber_arm' | grep -c 'placeholder_limb.png'` → `1`.
   - Negative: `$R 'anatomica data dump implant anatomica_example:battery' | grep -c '"visual"'` → `0` (no visual block, so it stays private).
 - **Negative path — broken cuboid is skipped.** Write `neoforge/run-smoke/world/datapacks/verify_broken_visual/` with `pack.mcmeta` (`pack_format` 48) and `data/verify/anatomica/implant/flat.json` = `{"kind":"extension","visual":{"cuboids":{"c":{"from":[0,0,0],"size":[1,0,1],"texture":"anatomica:textures/entity/placeholder_attachment.png","texture_size":[16,16]}}}}`, run `reload`, wait 4 s, then `grep "verify:flat\|Loaded Anatomica data:" neoforge/run-smoke/logs/latest.log | tail -2`. Expect `Skipping implant 'verify:flat'` at field `visual.cuboids.c.size` and `16 implants` still loaded. Remove the pack and `reload`.
-- **In-engine GameTests.** Stop the server, then `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/visible-implants.log"`. Expect `All 140 required tests passed :)`, including `example_m5_onlyimplantswithavisualblockarevisible` and `example_m5_corpseshowsthevisibleimplantsitkeeps`.
-- **Pure Java.** `./gradlew :core:test :neoforge:test --console=plain` (`ImplantJsonLoaderTest` visual tests, `BodySchemaJsonLoaderTest` render bones, `BodyEvaluatorImplantTest.appearanceListsOnlyActiveVisualImplantsOnTheirHostPart`, `BodyRuntimeTest.commitRuntimeSyncsTrackersWhenAVisibleImplantIsDisabled`, `BodyStreamCodecsVisualTest`, `ClientDataPackTest`).
+- **In-engine GameTests.** Stop the server, then `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/visible-implants.log"`. Expect `All 143 required tests passed :)`, including `example_m5_onlyimplantswithavisualblockarevisible` and `example_m5_corpseshowsthevisibleimplantsitkeeps`.
+- **Pure Java.** `./gradlew :core:test :neoforge:test --console=plain` (`ImplantJsonLoaderTest` visual tests, `CuboidSpecTest`, `BodySchemaJsonLoaderTest` render bones, `BodyEvaluatorImplantTest.appearanceListsOnlyActiveVisualImplantsOnTheirHostPart`, `BodyRuntimeTest.commitRuntimeSyncsTrackersWhenAVisibleImplantIsDisabled`, `BodyStreamCodecsVisualTest`, `ClientDataPackTest`).
 - **API boundary.** `./gradlew :api:javadoc :example:compileJava` — `ExampleClient` compiles against `:api` only.
 - **Client-only (blocked headless).** Manual `./gradlew :neoforge:runClient` with the example mod, two accounts or a `jeb_`-origin item:
   - Transplant a slim arm from another player onto a wide player → slim arm with the donor's skin and sleeve, third and first person; offline UUID → default skin, no errors.
   - `/anatomica install anatomica_example:cyber_arm "anatomica:right_arm"` → grey arm (no sleeve); `/anatomica install anatomica_example:arm_blade "<cyber arm instance>#forearm"` → housing cuboid follows the swing, sword drawn by the example layer; `/anatomica disable "anatomica_example:arm_blade" 200` → sword retracts, housing stays.
+  - Mirroring: patch `anatomica_example:cyber_arm` with `{"visual":{"cuboids":{"peg":{"from":[-5,2,-1],"size":[2,2,2],"texture":"anatomica:textures/entity/placeholder_attachment.png","texture_size":[16,16],"mirror":true}}}}` and install it on both arms → each peg sticks out on the outer side.
   - Die with `keepInventory false` → corpse shows the grey arm and housing.
   - Remove an arm with a procedure → item shows a 3D arm in the origin skin in GUI, hand and on the ground; organ items (check an eye and a heart: their `render_bone` is the head or body) stay the flat placeholder.
   - Toggle `[rendering] render_foreign_skins` / `render_attachments` off → own skin / no cuboids (mod layers still draw).
@@ -45,5 +46,5 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
 ## Gotchas
 
 - Use `grep -c` for counts: `rg -c` prints nothing (not `0`) when nothing matches.
-- Cuboids are authored in the host bone's local pixels and are not mirrored for left-side hosts; the example housing is symmetric around x = 0 so it fits both arms.
+- Cuboids are authored in the host bone's local pixels. Only those with `"mirror": true` are mirrored on left-side hosts; the example housing is symmetric around x = 0 and needs none.
 - An implant without a `visual` block is in no appearance at all, not even the local player's own, so a `forImplant` layer for it never runs. Give it `"visual": {}` to make it visible to layers without drawing anything.

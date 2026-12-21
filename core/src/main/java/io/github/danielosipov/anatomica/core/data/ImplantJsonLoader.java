@@ -384,6 +384,7 @@ public final class ImplantJsonLoader {
                 .maturation(maturation(f))
                 .onDeath(onDeath(f.objectOrEmpty("on_death")))
                 .items(items(f))
+                .item(f.optionalId("item"))
                 .upkeep(upkeep(f, context.resources()))
                 .hud(hud(f, id, effectSet, context.resources(), checkCosts))
                 .visual(f.optionalObject("visual").map(visual -> visual(visual, kind, targets, schema)))
@@ -452,7 +453,7 @@ public final class ImplantJsonLoader {
         return new CuboidSpec(id, from, size, uv[0], uv[1], f.id("texture"), textureSize[0], textureSize[1],
                 f.has("pivot") ? vec3(f, "pivot") : CuboidSpec.Vec3.ZERO,
                 f.has("rotation") ? vec3(f, "rotation") : CuboidSpec.Vec3.ZERO,
-                f.has("inflate") ? f.floatNumber("inflate") : 0f);
+                f.has("inflate") ? f.floatNumber("inflate") : 0f, f.bool("mirror", false));
     }
 
     private static CuboidSpec.Vec3 vec3(JsonFields f, String key) {
@@ -461,8 +462,9 @@ public final class ImplantJsonLoader {
     }
 
     private static OnDeath onDeath(JsonFields f) {
-        return new OnDeath(routing(f, "keep_inventory", OnDeath.DEFAULT.keepInventory()),
-                routing(f, "no_keep_inventory", OnDeath.DEFAULT.noKeepInventory()));
+        OnDeath.Entry noKeepInventory = routing(f, "no_keep_inventory", OnDeath.DEFAULT.noKeepInventory());
+        return new OnDeath(routing(f, "keep_inventory", OnDeath.DEFAULT.keepInventory()), noKeepInventory,
+                routing(f, "mob", noKeepInventory));
     }
 
     /** A route, or {@code {"route": …, "chance": …}}. */

@@ -115,7 +115,9 @@ public final class BodySchemaJsonLoader {
                 throw f.error("slots", "Slot id must not be blank");
             }
             Optional<AnatomicaId> category = slot.optionalId("category");
-            slots.put(slotId, f.check("slots." + slotId, () -> new SlotDefinition(slotId, category)));
+            Optional<BodySide> slotSide = slot.optionalString("side")
+                    .map(value -> slot.choice("side", BodySide::fromWire));
+            slots.put(slotId, f.check("slots." + slotId, () -> new SlotDefinition(slotId, category, slotSide)));
         });
 
         Optional<Box> guiMarker = f.optionalObject("gui_marker").map(BodySchemaJsonLoader::guiMarker);

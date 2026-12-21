@@ -303,6 +303,14 @@ class DeathRouterTest {
         assertEquals(DeathRouting.CORPSE, DeathRouter.mobDefaults(body(), PACK, NO_ROLL).get(BATTERY));
         assertFalse(DeathRouter.mobDefaults(body(), PACK, NO_ROLL).containsKey(GHOST), "unknown implants have no routing");
 
+        AnatomicaDataPack loot = packWith(new OnDeath(new OnDeath.Entry(DeathRouting.KEEP, 1.0),
+                new OnDeath.Entry(DeathRouting.CORPSE, 1.0), new OnDeath.Entry(DeathRouting.DROP, 0.1)),
+                DeathConfig.KeepImplants.FOLLOW_KEEP_INVENTORY);
+        assertEquals(DeathRouting.DROP, DeathRouter.mobDefaults(body(), loot, () -> 0.09).get(BATTERY));
+        assertEquals(DeathRouting.DESTROY, DeathRouter.mobDefaults(body(), loot, () -> 0.1).get(BATTERY));
+        assertEquals(DeathRouting.CORPSE, DeathRouter.defaults(body(), loot, false, NO_ROLL).get(BATTERY),
+                "the mob route does not touch players");
+
         List<ItemPayload> drops = DeathRouter.mobDrops(body(), PACK,
                 Map.of(ARM, DeathRouting.CORPSE, BLADE, DeathRouting.KEEP, BATTERY, DeathRouting.KEEP), CLOCK);
         assertEquals(List.of(TestFixtures.CYBER_ARM, TestFixtures.ARM_BLADE),

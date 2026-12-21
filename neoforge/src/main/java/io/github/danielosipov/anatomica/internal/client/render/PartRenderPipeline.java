@@ -8,6 +8,7 @@ import io.github.danielosipov.anatomica.api.client.BodyPartRenderContext;
 import io.github.danielosipov.anatomica.api.client.BodyPartRenderLayer;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.body.BodyAppearance;
+import io.github.danielosipov.anatomica.core.body.BodySide;
 import io.github.danielosipov.anatomica.core.body.CorePartState;
 import io.github.danielosipov.anatomica.core.body.OriginRecord;
 import io.github.danielosipov.anatomica.core.body.PartDefinition;
@@ -237,7 +238,9 @@ public final class PartRenderPipeline {
             }
             ImplantDefinition def = pack.implant(vis.implantId(), vis.variant()).orElse(null);
             if (cuboids && def != null && def.visual().isPresent()) {
-                for (CuboidModelCache.BakedCuboid cuboid : CuboidModelCache.get(def.visual().get())) {
+                BodySide side = pack.schema().part(vis.hostPartId()).map(part -> part.sideOf(vis.slotId()))
+                        .orElse(BodySide.NONE);
+                for (CuboidModelCache.BakedCuboid cuboid : CuboidModelCache.get(def.visual().get(), side)) {
                     frame.pushBone(bone);
                     cuboid.part().render(frame.pose(),
                             frame.buffers().getBuffer(RenderType.entityCutoutNoCull(cuboid.texture())),

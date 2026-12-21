@@ -10,6 +10,25 @@ separately:
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `9` (client and server must match) |
 
+## Unreleased
+
+Everything here is additive. Anatomica 0.1.0 ignores the new JSON fields without a message, so require the next version
+if you use them.
+
+### Added
+- Implant field `item`: the item an implant is when it did not come from one (mob loot, `createImplant`, the creative tab).
+  Variants can have their own.
+- `on_death.mob`: a separate route and chance for implants on mobs. Without it, `no_keep_inventory` still applies.
+- Cuboid field `mirror`: model a box for the right side and have it mirrored on the left. Slots of a body part can set their
+  own `side`.
+- `ItemService.places(body, stack)`, `BodyView.isFree(address)`, `ProcedureStep.attach(stack, address)` and
+  `detach(address)`: put an item where it fits without telling parts and slots apart.
+- `ValidationResult.lostFunctions()`. The `function_lost` warning behind it is now documented.
+
+### Changed
+- `BodyView.slots()` lists the slots of a part in the order of the body files.
+- The guides cover Gradle setup from the GitHub releases, textures that end a limb early, and cuboid coordinates.
+
 ## 0.1.0
 
 First release, for Minecraft 1.21.1 and NeoForge 21.1.

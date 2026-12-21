@@ -12,7 +12,7 @@ Verify that Anatomica derives deficits from data-driven rules (`anatomica/defici
 - `grace-timers` (for `lethal` rules such as `no_circulation`; lungs drown instead since M6.1) start at `model/procedure.json` `vital_grace_ticks`, count down online only, kill with `vital_failure` (retrying through spawn protection), and restart after a Totem or `prevent_death` save.
 - `death-routing` applies implant `on_death` (default keep/corpse; drop chances and `keep_implants` are in `power-items-surgery.md`), drops nothing in the Void, puts natural parts into the corpse only, and supports partial drops (example: ripe `heart_seed`).
 - `corpse` is invulnerable, ages lifetime and contents on one clock (rate 0 pauses), hands loose items to an interacting player, despawns when empty or expired, and is a procedure patient whose outputs keep the remaining freshness.
-- `commands`: `die` (permission 0, server config `allow_self_termination`), `corpse clear [<targets>|radius <r>]`, `data dump deficit|corpse|death`, and the extended `inspect` lines (`{on_death keep/corpse@0.5}` shows a chance below 1).
+- `commands`: `die` (permission 0, server config `allow_self_termination`), `corpse clear [<targets>|radius <r>]`, `data dump deficit|corpse|death`, and the extended `inspect` lines (`{on_death keep/corpse@0.5}` shows a chance below 1, `, mob drop@0.1` a different route on mobs).
 
 ## How to get to it (user POV)
 
@@ -46,7 +46,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   rm -rf "$D" && python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/deficits-death-corpse.log" reload
   ```
   Expect `Skipping deficit 'verify:bad': ...` naming `effects.f.type` and `is not allowed in deficit rules`, and the `Loaded Anatomica data:` line still reports `15 deficits`.
-- **In-engine GameTests (player journeys).** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/deficits-death-corpse.log"`. Expect `All 140 required tests passed :)`, including:
+- **In-engine GameTests (player journeys).** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/deficits-death-corpse.log"`. Expect `All 143 required tests passed :)`, including:
   - `m4_replacessuppressestheoneeyerules`, `m4_lockedslotsejectintoinventoryordrop` (full inventory drops), `m4_mainarmswapsandrestores` (offhand shield ejected, opt-out, restore), `m4_twohandeditemsarmlessheadbuttandmouthslot`, `m4_nodigestionkeepsfoodeffects`, `m4_creativesuspendsenforcementbutnottherules`.
   - `m4_gracetimerkillsandtotemrestartsit`, `m4_preventdeathsavesoncethencoolsdown`, `m4_deathroutesimplantsintocorpseanddestroysvolatile`, `m4_voiddeathleavesnocorpse`.
   - `m4_corpseisinvulnerableagesandharvestswithremainingfreshness`, `m4_diecommandtotemandserverconfig` (Totem triggers; disabled by config), `m4_corpseclearremovescorpsesinradius`.

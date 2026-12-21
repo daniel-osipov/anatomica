@@ -1,6 +1,9 @@
 package io.github.danielosipov.anatomica.api.item;
 
+import io.github.danielosipov.anatomica.api.body.BodyView;
 import io.github.danielosipov.anatomica.api.body.PartOrigin;
+import io.github.danielosipov.anatomica.api.body.SlotAddress;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
@@ -11,7 +14,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public interface ItemService {
     /**
-     * Creates a generic implant item for an implant definition.
+     * Creates the item of an implant definition: the one its {@code item} field names, or else the generic implant item
+     * (Spec 14.2).
      *
      * @param implantId the implant definition ID (need not be loaded)
      * @return a new stack of one implant item
@@ -19,7 +23,8 @@ public interface ItemService {
     ItemStack createImplant(ResourceLocation implantId);
 
     /**
-     * Creates a generic implant item of one variant of an implant definition (Spec 5.1).
+     * Creates the item of one variant of an implant definition (Spec 5.1): the one its {@code item} field names, or else
+     * the generic implant item.
      *
      * @param implantId the implant definition ID (need not be loaded)
      * @param variant the variant ID; one the definition does not have falls back to the base definition
@@ -44,7 +49,7 @@ public interface ItemService {
      * <p>An installed implant keeps the whole item it was installed from. Removal returns that item, with its type,
      * name and other data, and with the implant's running cooldowns, maturation progress and hotkeys stored
      * on it, so reinstalling it restores them. If the item type no longer exists, or the item no longer carries the
-     * installed implant, removal returns the generic implant item instead.
+     * installed implant, removal returns what {@link #createImplant(ResourceLocation)} creates instead.
      *
      * @return the implant component type
      */
@@ -66,6 +71,20 @@ public interface ItemService {
      * @return the implant ID, or empty if the stack is not an implant
      */
     Optional<ResourceLocation> implantId(ItemStack stack);
+
+    /**
+     * Returns everywhere on {@code body} a stack can go by its kind: the parts a replacement may replace, the own part
+     * of a natural body part, or the slots an extension's categories fit. Parts and slots come in the order of the body
+     * schema, then the slots that implants provide. Taken places are included; filter with
+     * {@link BodyView#isFree(SlotAddress)}. Conditions and resources are not checked, which is what
+     * {@code AnatomicaApi.procedures().validate} does.
+     *
+     * @param body the body, not an appearance-only view
+     * @param stack any item stack
+     * @return immutable list of addresses; empty if the stack is neither an implant nor a body part, its definition is
+     *         not loaded, or the view is appearance-only
+     */
+    List<SlotAddress> places(BodyView body, ItemStack stack);
 
     /**
      * Reads the variant of an implant item.

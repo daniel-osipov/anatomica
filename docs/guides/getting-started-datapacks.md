@@ -186,18 +186,41 @@ The action `anatomica:procedure` changes the holder's body from a hook or an abi
 "variants": {
   "scavenged": { "resources": { "mypack:energy": { "max_bonus": 10 } } }
 },
-"items": ["minecraft:spider_eye", "#mypack:eyes"]
+"items": ["minecraft:spider_eye", "#mypack:eyes"],
+"item": "minecraft:spider_eye"
 ```
 
 - A variant is a patch of the implant (see "Patching other content"). It cannot change `kind`, `targets` or
   `slot_categories`. Create one with
   `/give @s anatomica:implant[anatomica:implant="mypack:battery",anatomica:variant="scavenged"]`.
 - `items` lists items that count as this implant as they are. Removing the implant returns the same item.
+- `item` is the one item the implant is when it did not come from an item, for example as mob loot or after
+  `/anatomica install`. Without it, that is the generic implant item. A variant can set its own.
+
+### Looks
+
+```json
+"visual": {
+  "texture": "mypack:textures/entity/hook_sleeve.png",
+  "cuboids": {
+    "hook": { "from": [-1.5, 7, -0.5], "size": [1, 3, 1], "mirror": true,
+              "texture": "mypack:textures/entity/hook.png", "texture_size": [32, 32] }
+  }
+}
+```
+
+- `texture` is a 64×64 skin. Only the pixels of the replaced limb count. Transparent pixels stay empty, so a limb can end
+  early, for example above a hook. A replacement without `texture` looks like the natural limb.
+- Cuboids use the pixels of the limb's bone: for an arm, the shoulder is at y = -2, the hand ends at y = 10, and -z is
+  forward. The middle of an arm is one pixel beside its bone, at x = -1 on the right and x = 1 on the left.
+- With `"mirror": true`, model the box for the right side; on the left it is mirrored. A slot on the head or torso can say
+  which side it is on: `"slots": {"left_brow": {"category": "mypack:brow", "side": "left"}}`.
 
 ### What happens on death
 
 `"on_death": {"keep_inventory": "keep", "no_keep_inventory": {"route": "corpse", "chance": 0.5}}`: routes are `keep`,
-`drop`, `corpse` and `destroy`. With a `chance`, a failed roll destroys the implant. To keep implants independently of
+`drop`, `corpse` and `destroy`. With a `chance`, a failed roll destroys the implant. `mob` is the route on a mob; without it,
+`no_keep_inventory` counts there too. To keep implants independently of
 `keepInventory`, set `keep_implants` in `data/anatomica/model/death.json` to `always` or `never`.
 
 Give yourself the item:
@@ -300,8 +323,8 @@ except `except_damage_types`. Fields you leave out come from `model/skin.json`.
 - Effects, hooks and upkeep work on mobs. Missing parts have no consequences, and active abilities are never used.
 - Players see missing limbs and implants with a `visual` block. A mob without legs is shorter: `mob_height_factor` in
   `model/hitbox.json` is the share of its height that is left.
-- Implants drop by the `no_keep_inventory` route of `on_death`. `corpse` means `drop` here, and `keep` means the implant is
-  lost. Set a `chance` there to make them rare.
+- Implants drop by the `mob` route of `on_death`, or by `no_keep_inventory` without one. `corpse` means `drop` here, and
+  `keep` means the implant is lost. Rare loot that players never lose: `"on_death": {"mob": {"route": "drop", "chance": 0.1}}`.
 - Try it with `/anatomica mob assign @e[type=zombie,limit=1,sort=nearest] mypack:cyber_zombie`.
 
 ## 7. Checking your work

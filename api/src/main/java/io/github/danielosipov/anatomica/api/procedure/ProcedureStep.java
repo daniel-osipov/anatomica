@@ -170,6 +170,29 @@ public sealed interface ProcedureStep {
     }
 
     /**
+     * Puts an item at a free address, whatever kind it is: an {@link Install} step for a part, an {@link AddExtension}
+     * step for a slot. Use {@link #replace} to swap a part that is still there.
+     *
+     * @param item the part or implant item
+     * @param address the missing part or free slot
+     * @return the step, with a fresh Instance ID
+     */
+    static ProcedureStep attach(ItemStack item, SlotAddress address) {
+        return address instanceof SlotAddress.PartTarget target
+                ? install(item, target.partId()) : addExtension(item, address);
+    }
+
+    /**
+     * Takes out whatever is at an address: a {@link Remove} step for a part, a {@link RemoveExtension} step for a slot.
+     *
+     * @param address the part or occupied slot
+     * @return the step
+     */
+    static ProcedureStep detach(SlotAddress address) {
+        return address instanceof SlotAddress.PartTarget target ? remove(target.partId()) : removeExtension(address);
+    }
+
+    /**
      * Creates a {@link ResetMaturation} step.
      *
      * @param instanceId the installed instance

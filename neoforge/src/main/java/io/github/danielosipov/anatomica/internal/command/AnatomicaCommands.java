@@ -25,6 +25,7 @@ import io.github.danielosipov.anatomica.core.body.ImplantInstanceRecord;
 import io.github.danielosipov.anatomica.core.body.PartDefinition;
 import io.github.danielosipov.anatomica.core.data.AnatomicaDataPack;
 import io.github.danielosipov.anatomica.core.deficit.DeficitDefinition;
+import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.body.BodyHolders;
@@ -289,10 +290,15 @@ public final class AnatomicaCommands {
                 .collect(Collectors.joining(", ", "(replaces ", ")"));
     }
 
-    /** {@code {on_death keep/corpse@0.5}}: the routing with and without keepInventory, with its chance below 1. */
+    /**
+     * {@code {on_death keep/corpse@0.5}}: the routing with and without keepInventory, with its chance below 1. A
+     * different one for mobs follows: {@code {on_death keep/corpse, mob drop@0.1}}.
+     */
     private static String formatOnDeath(AnatomicaDataPack pack, ImplantInstanceRecord inst) {
-        return pack.implant(inst).map(def -> "{on_death " + formatRoute(def.onDeath().keepInventory()) + "/"
-                + formatRoute(def.onDeath().noKeepInventory()) + "}").orElse("{unknown: kept}");
+        return pack.implant(inst).map(ImplantDefinition::onDeath).map(onDeath ->
+                "{on_death " + formatRoute(onDeath.keepInventory()) + "/" + formatRoute(onDeath.noKeepInventory())
+                        + (onDeath.mob().equals(onDeath.noKeepInventory()) ? "" : ", mob " + formatRoute(onDeath.mob()))
+                        + "}").orElse("{unknown: kept}");
     }
 
     private static String formatVariant(Optional<String> variant) {

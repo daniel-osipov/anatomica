@@ -4,9 +4,10 @@ import java.util.Objects;
 import java.util.function.DoubleSupplier;
 
 /**
- * An implant's {@code on_death} field: routing with and without the {@code keepInventory} game rule (Spec 16.1).
+ * An implant's {@code on_death} field: routing with and without the {@code keepInventory} game rule, and on a mob
+ * (Spec 16.1).
  */
-public record OnDeath(Entry keepInventory, Entry noKeepInventory) {
+public record OnDeath(Entry keepInventory, Entry noKeepInventory, Entry mob) {
     /** Implants stay with {@code keepInventory} and go to the corpse without it. */
     public static final OnDeath DEFAULT = new OnDeath(DeathRouting.KEEP, DeathRouting.CORPSE);
 
@@ -33,9 +34,15 @@ public record OnDeath(Entry keepInventory, Entry noKeepInventory) {
     public OnDeath {
         Objects.requireNonNull(keepInventory, "keepInventory");
         Objects.requireNonNull(noKeepInventory, "noKeepInventory");
+        Objects.requireNonNull(mob, "mob");
     }
 
-    /** Both routes without a chance. */
+    /** Mobs use {@code noKeepInventory}. */
+    public OnDeath(Entry keepInventory, Entry noKeepInventory) {
+        this(keepInventory, noKeepInventory, noKeepInventory);
+    }
+
+    /** Both routes without a chance; mobs use {@code noKeepInventory}. */
     public OnDeath(DeathRouting keepInventory, DeathRouting noKeepInventory) {
         this(new Entry(keepInventory, 1.0), new Entry(noKeepInventory, 1.0));
     }

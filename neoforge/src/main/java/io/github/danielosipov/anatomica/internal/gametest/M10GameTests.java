@@ -352,6 +352,7 @@ public final class M10GameTests {
     public static void m10_implantsJoinTheLoot(GameTestHelper helper) {
         helper.assertTrue(drops(helper, with(helper, "cyber_arm", "volatile_core", "battery"))
                 .equals(List.of("battery", "cyber_arm")), "on_death decides: the core is destroyed");
+        helper.assertTrue(drops(helper, with(helper, "overclock_chip")).isEmpty(), "\"mob\" has the last word on a mob");
 
         listening(ImplantDeathEvent.class, e -> {
             e.setRouting(DeathRouting.DESTROY);

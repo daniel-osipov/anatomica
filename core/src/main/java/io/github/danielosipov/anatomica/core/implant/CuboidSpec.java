@@ -12,6 +12,7 @@ import java.util.Objects;
  * @param pivot rotation pivot relative to the host bone's origin
  * @param rotation rotation around {@code pivot} in degrees
  * @param inflate grows the box on every side, like the skin's outer layer
+ * @param mirror whether the box is modelled for the right side and drawn {@link #mirrored()} on the left
  */
 public record CuboidSpec(
         String id,
@@ -24,7 +25,8 @@ public record CuboidSpec(
         int textureHeight,
         Vec3 pivot,
         Vec3 rotation,
-        float inflate
+        float inflate,
+        boolean mirror
 ) {
     /** A finite float triple. */
     public record Vec3(float x, float y, float z) {
@@ -56,5 +58,12 @@ public record CuboidSpec(
         if (!Float.isFinite(inflate)) {
             throw new IllegalArgumentException("inflate must be finite");
         }
+    }
+
+    /** This box reflected across the bone's x axis. The texture has to be flipped along with it. */
+    public CuboidSpec mirrored() {
+        return new CuboidSpec(id, new Vec3(-(from.x() + size.x()), from.y(), from.z()), size, u, v, texture, textureWidth,
+                textureHeight, new Vec3(-pivot.x(), pivot.y(), pivot.z()),
+                new Vec3(rotation.x(), -rotation.y(), -rotation.z()), inflate, mirror);
     }
 }

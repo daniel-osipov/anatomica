@@ -2,6 +2,7 @@
   "schema_version": 1,
   "_source": "Example: a one-shot death ward with a long cooldown (Spec 8.2)",
   "kind": "extension",
+  "item": "anatomica_example:guardian_chip",
   "slot_categories": ["anatomica_example:torso_mount"],
   "tags": ["anatomica_example:mechanical"],
   "effects": {

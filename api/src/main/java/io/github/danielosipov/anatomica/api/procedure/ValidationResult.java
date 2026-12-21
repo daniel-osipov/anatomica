@@ -3,6 +3,9 @@ package io.github.danielosipov.anatomica.api.procedure;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * All messages from validating a procedure.
@@ -53,5 +56,16 @@ public record ValidationResult(List<ValidationMessage> messages, Optional<TotemI
      */
     public List<ValidationMessage> warnings() {
         return messages.stream().filter(m -> !m.isError()).toList();
+    }
+
+    /**
+     * Returns the functions the patient has now and would not have after the procedure, from the
+     * {@code function_lost} warnings. Steps with an error are not counted.
+     *
+     * @return immutable set of function IDs
+     */
+    public Set<ResourceLocation> lostFunctions() {
+        return messages.stream().filter(m -> m.code().equals("function_lost"))
+                .map(m -> ResourceLocation.parse(m.args().getFirst())).collect(Collectors.toUnmodifiableSet());
     }
 }

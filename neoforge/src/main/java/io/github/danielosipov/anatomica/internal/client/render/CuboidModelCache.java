@@ -1,5 +1,6 @@
 package io.github.danielosipov.anatomica.internal.client.render;
 
+import io.github.danielosipov.anatomica.core.body.BodySide;
 import io.github.danielosipov.anatomica.core.implant.CuboidSpec;
 import io.github.danielosipov.anatomica.core.implant.ImplantVisual;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
@@ -17,34 +18,39 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * Bakes the JSON cuboids of implant visuals into model parts (Spec 11.3). Keyed by the visual itself, so a datapack
- * reload that changes a visual bakes it anew; cleared on logout.
+ * Bakes the JSON cuboids of implant visuals into model parts (Spec 11.3). Keyed by the visual itself and the side it
+ * is on, so a datapack reload that changes a visual bakes it anew; cleared on logout.
  */
 public final class CuboidModelCache {
     /** One baked cuboid and the texture it samples. */
     public record BakedCuboid(ModelPart part, ResourceLocation texture) {}
 
-    private static final Map<ImplantVisual, List<BakedCuboid>> CACHE = new ConcurrentHashMap<>();
+    private record Key(ImplantVisual visual, boolean leftSide) {}
+
+    private static final Map<Key, List<BakedCuboid>> CACHE = new ConcurrentHashMap<>();
 
     private CuboidModelCache() {}
 
-    public static List<BakedCuboid> get(ImplantVisual visual) {
+    /** @param side where the implant sits; on the left, cuboids with {@code mirror} are baked mirrored */
+    public static List<BakedCuboid> get(ImplantVisual visual, BodySide side) {
         if (visual.cuboids().isEmpty()) {
             return List.of();
         }
-        return CACHE.computeIfAbsent(visual, CuboidModelCache::bake);
+        return CACHE.computeIfAbsent(new Key(visual, side == BodySide.LEFT), CuboidModelCache::bake);
     }
 
     public static void clear() {
         CACHE.clear();
     }
 
-    private static List<BakedCuboid> bake(ImplantVisual visual) {
-        List<BakedCuboid> out = new ArrayList<>(visual.cuboids().size());
-        for (CuboidSpec c : visual.cuboids().values()) {
+    private static List<BakedCuboid> bake(Key key) {
+        List<BakedCuboid> out = new ArrayList<>(key.visual().cuboids().size());
+        for (CuboidSpec spec : key.visual().cuboids().values()) {
+            boolean mirrored = key.leftSide() && spec.mirror();
+            CuboidSpec c = mirrored ? spec.mirrored() : spec;
             MeshDefinition mesh = new MeshDefinition();
             mesh.getRoot().addOrReplaceChild(c.id(),
-                    CubeListBuilder.create().texOffs(c.u(), c.v()).addBox(c.id(),
+                    CubeListBuilder.create().texOffs(c.u(), c.v()).mirror(mirrored).addBox(c.id(),
                             c.from().x(), c.from().y(), c.from().z(),
                             c.size().x(), c.size().y(), c.size().z(), new CubeDeformation(c.inflate())),
                     PartPose.offsetAndRotation(c.pivot().x(), c.pivot().y(), c.pivot().z(),

@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import io.github.danielosipov.anatomica.core.effect.EffectParser;
 import io.github.danielosipov.anatomica.core.effect.EffectTypeRegistry;
@@ -223,6 +224,7 @@ class ImplantJsonLoaderTest {
         assertEquals(new CuboidSpec.Vec3(0f, 1f, 0f), plate.pivot());
         assertEquals(new CuboidSpec.Vec3(0f, 0f, 22.5f), plate.rotation());
         assertEquals(0.1f, plate.inflate(), 1e-6f);
+        assertFalse(plate.mirror(), "a box looks the same on both sides unless it asks for mirroring");
 
         ImplantVisual blade = defs.get(BLADE).visual().orElseThrow();
         assertTrue(blade.texture().isEmpty());
@@ -231,6 +233,47 @@ class ImplantJsonLoaderTest {
         assertTrue(blade.cuboids().isEmpty());
 
         assertTrue(defs.get(SECONDARY_HEART).visual().isEmpty(), "no visual block means invisible to others");
+    }
+
+    @Test
+    void mirrorIsPerCuboidAndReachesClients() {
+        Map<AnatomicaId, NamedJson> implants = baseImplants();
+        implants.put(BLADE, named("ex:arm_blade", """
+                { "kind": "extension", "slot_categories": ["ex:arm_mount"], "visual": { "cuboids": {
+                  "edge": { "from": [0,0,0], "size": [1,1,1], "texture": "ex:textures/entity/b.png", "texture_size": [16,16],
+                            "mirror": true } } } }"""));
+        List<String> errors = new ArrayList<>();
+        ImplantDefinition blade = load(implants, List.of(), errors).implants().get(BLADE);
+        assertEquals(List.of(), errors);
+        assertTrue(blade.visual().orElseThrow().cuboids().get("edge").mirror());
+        assertTrue(onClient(blade).visual().orElseThrow().cuboids().get("edge").mirror());
+    }
+
+    @Test
+    void anImplantAndEachVariantCanNameItsOwnItem() {
+        Map<AnatomicaId, NamedJson> implants = baseImplants();
+        implants.put(BLADE, named("ex:arm_blade", """
+                { "kind": "extension", "slot_categories": ["ex:arm_mount"], "item": "ex:blade",
+                  "variants": { "rusty": { "item": "ex:rusty_blade" }, "sharp": {} } }"""));
+        AnatomicaId bad = AnatomicaId.of("ex", "bad_item");
+        implants.put(bad, named("ex:bad_item", """
+                { "kind": "extension", "item": "#ex:blades" }"""));
+        List<String> errors = new ArrayList<>();
+        Map<AnatomicaId, ImplantDefinition> defs = load(implants, List.of(), errors).implants();
+
+        ImplantDefinition blade = defs.get(BLADE);
+        assertEquals(Optional.of(AnatomicaId.of("ex", "blade")), blade.item());
+        assertEquals(Optional.of(AnatomicaId.of("ex", "rusty_blade")), blade.variant(Optional.of("rusty")).item());
+        assertEquals(Optional.of(AnatomicaId.of("ex", "blade")), blade.variant(Optional.of("sharp")).item());
+        assertEquals(Optional.empty(), defs.get(CYBER_ARM).item());
+        assertEquals(blade.item(), onClient(blade).item(), "the creative tab is built on the client");
+        assertFalse(defs.containsKey(bad), "a tag is not one item");
+        assertEquals(1, errors.size(), errors.toString());
+    }
+
+    private static ImplantDefinition onClient(ImplantDefinition def) {
+        return ImplantJsonLoader.parseClient(def.id(),
+                new NamedJson("client", ImplantJsonLoader.clientProjection(def)), SCHEMA, Set.of(ARM_MOUNT));
     }
 
     @Test
@@ -288,6 +331,9 @@ class ImplantJsonLoaderTest {
                 { "kind": "extension", "on_death": {"no_keep_inventory": "keep"} }"""));
         implants.put(AnatomicaId.of("ex", "lucky"), named("ex:lucky", """
                 { "kind": "extension", "on_death": {"no_keep_inventory": {"route": "drop", "chance": 0.25}} }"""));
+        implants.put(AnatomicaId.of("ex", "loot"), named("ex:loot", """
+                { "kind": "extension", "on_death": {"no_keep_inventory": "keep",
+                  "mob": {"route": "drop", "chance": 0.1}} }"""));
         implants.put(AnatomicaId.of("ex", "odd"), named("ex:odd", """
                 { "kind": "extension", "on_death": {"keep_inventory": {"route": "keep", "chance": 0.25}} }"""));
         implants.put(AnatomicaId.of("ex", "bad"), named("ex:bad", """
@@ -307,6 +353,11 @@ class ImplantJsonLoaderTest {
         assertEquals(new OnDeath.Entry(
                 DeathRouting.DROP, 0.25),
                 defs.get(AnatomicaId.of("ex", "lucky")).onDeath().noKeepInventory());
+        assertEquals(new OnDeath.Entry(DeathRouting.DROP, 0.25), defs.get(AnatomicaId.of("ex", "lucky")).onDeath().mob(),
+                "mobs follow no_keep_inventory unless the implant says otherwise");
+        OnDeath loot = defs.get(AnatomicaId.of("ex", "loot")).onDeath();
+        assertEquals(new OnDeath.Entry(DeathRouting.DROP, 0.1), loot.mob());
+        assertEquals(new OnDeath.Entry(DeathRouting.KEEP, 1.0), loot.noKeepInventory());
         assertFalse(defs.containsKey(AnatomicaId.of("ex", "bad")));
         assertFalse(defs.containsKey(AnatomicaId.of("ex", "odd")), "a chance only makes sense when leaving the body");
         assertEquals(2, errors.size(), errors.toString());

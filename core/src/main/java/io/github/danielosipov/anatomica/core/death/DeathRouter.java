@@ -95,11 +95,11 @@ public final class DeathRouter {
         return outcome;
     }
 
-    /** {@link #defaults} for a mob: there is no respawn, so always the routing without {@code keepInventory}. */
+    /** {@link #defaults} for a mob: there is no respawn, so always its own {@code mob} routing. */
     public static Map<UUID, DeathRouting> mobDefaults(BodyState state, AnatomicaDataPack pack, DoubleSupplier random) {
         Map<UUID, DeathRouting> out = new LinkedHashMap<>();
         for (ImplantInstanceRecord inst : state.implants().values()) {
-            pack.implant(inst).ifPresent(def -> out.put(inst.instanceId(), def.onDeath().noKeepInventory().roll(random)));
+            pack.implant(inst).ifPresent(def -> out.put(inst.instanceId(), def.onDeath().mob().roll(random)));
         }
         return out;
     }

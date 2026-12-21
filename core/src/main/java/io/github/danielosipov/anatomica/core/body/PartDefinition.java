@@ -2,6 +2,8 @@ package io.github.danielosipov.anatomica.core.body;
 
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.picking.Box;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -37,6 +39,11 @@ public record PartDefinition(
             throw new IllegalArgumentException("gui_marker requires a render_bone");
         }
         defaultFunctions = Set.copyOf(defaultFunctions);
-        slots = Map.copyOf(slots);
+        slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
+    }
+
+    /** The side something in {@code slotId} is on; without a slot, or with one that names none, the part's own. */
+    public BodySide sideOf(Optional<String> slotId) {
+        return slotId.map(slots::get).flatMap(SlotDefinition::side).orElse(side);
     }
 }

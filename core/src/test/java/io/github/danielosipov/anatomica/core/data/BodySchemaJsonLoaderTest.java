@@ -345,6 +345,27 @@ class BodySchemaJsonLoaderTest {
     }
 
     @Test
+    void aSlotCanBeOnAnotherSideThanItsPart() {
+        JsonObject source = obj("""
+                {"functions": {}, "body": {"schema_version": 1, "parts": {
+                  "anatomica:head": {"kind": "region", "removable": false, "replaceable": false, "slots": {
+                    "zeta": {"side": "left"}, "alpha": {"side": "right"}, "mid": {}, "beta": {}}},
+                  "anatomica:left_arm": {"kind": "limb", "side": "left", "removable": true, "replaceable": true,
+                    "slots": {"wrist": {}}}}}}""");
+        BodySchema schema = BodySchemaJsonLoader.fromSource("test", source);
+        var head = schema.part(AnatomicaId.parse("anatomica:head")).orElseThrow();
+        var arm = schema.part(CoreIds.LEFT_ARM).orElseThrow();
+
+        assertEquals(BodySide.LEFT, head.sideOf(Optional.of("zeta")));
+        assertEquals(BodySide.RIGHT, head.sideOf(Optional.of("alpha")));
+        assertEquals(BodySide.NONE, head.sideOf(Optional.of("mid")));
+        assertEquals(BodySide.LEFT, arm.sideOf(Optional.of("wrist")), "a slot is on the side of its part");
+        assertEquals(BodySide.LEFT, arm.sideOf(Optional.of("from_an_implant")));
+        assertEquals(BodySide.LEFT, arm.sideOf(Optional.empty()), "a replacement");
+        assertEquals(List.of("zeta", "alpha", "mid", "beta"), List.copyOf(head.slots().keySet()), "slots keep their order");
+    }
+
+    @Test
     void hitboxSizesMustFitAFloat() {
         String json = """
                 {"legless": {"model_y_offset": %s, "mob_height_factor": 0.5,

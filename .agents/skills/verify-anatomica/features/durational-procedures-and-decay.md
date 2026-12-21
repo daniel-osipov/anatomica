@@ -69,7 +69,7 @@ Preconditions:
   - The first dump still shows `defaultTicks=24000`.
   - The valid override shows `defaultTicks=6000, kindTicks={}, partTicks={}, ..., decayResult=minecraft:bone, sweepIntervalTicks=40, coolingPresets={}`. The override replaces the whole file; it is not merged.
   - After the datapack is removed, the defaults are back.
-- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/durational-procedures-and-decay.log"`. Expect `All 140 required tests passed :)` and the log lines `ExTotem0 has reached the goal [Postmortal]`, `ExTotem2 died on the operating table`, and `ExNoTotem died on the operating table`. The M2b tests are:
+- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/durational-procedures-and-decay.log"`. Expect `All 143 required tests passed :)` and the log lines `ExTotem0 has reached the goal [Postmortal]`, `ExTotem2 died on the operating table`, and `ExNoTotem died on the operating table`. The M2b tests are:
   - `example_durationalprocedureprogresslockandfreshpart`
   - `example_lethalcomplicationwithouttotemabortsonce` (`DIED` with exactly one `PATIENT_DIED` abort, then `PREVENTED`, then a creative patient `SPARED`)
   - `example_totemmodesdecidetheprocedure` (all four modes, `totem()` reported, Totem consumed)

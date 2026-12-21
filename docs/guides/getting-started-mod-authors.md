@@ -17,14 +17,30 @@ Anatomica ships two jars, plus sources and Javadoc:
 | `anatomica-api-<mc>-<version>-sources.jar`, `-javadoc.jar` | Attach them in your IDE. |
 | `anatomica-neoforge-<mc>-<version>.jar` | The mod itself. Put it in `run/mods/` for development and require it at runtime. |
 
-There is no Maven repository yet. Build the jars with `./gradlew :api:assemble :neoforge:assemble` in the Anatomica repository,
-or take them from a release, and then:
+There is no Maven repository yet, but Gradle can take the jars straight from the GitHub releases:
 
 ```groovy
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = 'https://github.com/daniel-osipov/anatomica/releases/download'
+                patternLayout { artifact 'v[revision]/[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'io.github.danielosipov.anatomica' }
+    }
+}
+
 dependencies {
-    compileOnly files('libs/anatomica-api-1.21.1-0.1.0.jar')
+    compileOnly 'io.github.danielosipov.anatomica:anatomica-api-1.21.1:0.1.0'
+    runtimeOnly 'io.github.danielosipov.anatomica:anatomica-neoforge-1.21.1:0.1.0' // dev runs; instead of run/mods/
 }
 ```
+
+To use your own build, run `./gradlew :api:assemble :neoforge:assemble` in the Anatomica repository and use
+`compileOnly files('libs/anatomica-api-1.21.1-0.1.0.jar')`.
 
 Declare the dependency in `neoforge.mods.toml`:
 
@@ -40,6 +56,9 @@ Declare the dependency in `neoforge.mods.toml`:
 **Optional integration:** with `type="optional"`, only call the API when `ModList.get().isLoaded("anatomica")` is true,
 and keep API references in classes that load only then. `AnatomicaApi.isAvailable()` tells you whether the runtime
 registered itself.
+
+Unknown JSON fields are ignored, so an older Anatomica loads your files and silently leaves out what it does not know. Raise
+the lower bound of `versionRange` when you use a field that [`CHANGELOG.md`](../../CHANGELOG.md) lists as new.
 
 Only use `io.github.danielosipov.anatomica.api.*`. Everything under `internal` can change in any release (SPEC 17.3).
 
@@ -88,10 +107,13 @@ ITEMS.registerItem("cyber_arm", props -> new Item(props.component(
         ResourceLocation.fromNamespaceAndPath("yourmod", "cyber_arm"))));
 ```
 
+Then name it in the implant's JSON, `"item": "yourmod:cyber_arm"`. `createImplant`, mob loot and the creative tab use it
+instead of the generic implant item.
+
 An installed implant keeps the whole item it came from. Removal and death drops return that item, with its type,
 name and data, and with the implant's running cooldowns, maturation progress and hotkeys stored on it. Reinstalling
 the item restores them, so removing and reinstalling an implant cannot reset a `prevent_death` cooldown. If the item's
-mod is gone, removal returns the generic implant item (see the example's `ExampleImplantItems`).
+mod is gone, removal returns what `createImplant` makes (see the example's `ExampleImplantItems`).
 
 ## 4. Change a body: procedures
 
@@ -113,6 +135,15 @@ if (check.isValid()) {
 
 - Steps: `ProcedureStep.remove(part)`, `replace(stack, part)`, `addExtension(stack, slot)`, and more in
   `ProcedureStep`. Custom steps are registered in `AnatomicaRegistries.PROCEDURE_STEP_TYPE` (see `SwapHeartStep`).
+- `AnatomicaApi.items().places(body, stack)` lists where an item fits, and `body.isFree(address)` tells whether nothing is there
+  yet. With `attach(stack, address)` and `detach(address)` you do not need to tell parts and slots apart:
+
+  ```java
+  Optional<SlotAddress> place = AnatomicaApi.items().places(body, stack).stream().filter(body::isFree).findFirst();
+  Optional<ProcedureStep> step = place.map(address -> ProcedureStep.attach(stack, address));
+  ```
+- `validate(op).lostFunctions()` names the functions the patient would lose, for example to refuse taking the last hand. A
+  patient without hands cannot use items.
 - `validate` never changes anything. Show its `ValidationMessage`s to the player. Warnings must be acknowledged by
   passing them to `start`. A `fatal` warning means the result activates a vital deficit (no heart, no lungs), and
   `permanent_on_vital` is an error: a vital part can never be made permanently missing.
@@ -253,5 +284,7 @@ Lighter elements come first. Client code shows messages with `ClientNotification
 
 - Use the example's GameTests as a template (`ExampleApiGameTests`). They create a connected mock `ServerPlayer` and
   run real procedures.
+- A new `ServerPlayer` cannot be hurt for 60 ticks (its private `spawnInvulnerableTime`). Let it tick that long before you
+  test damage, or open the field with an access transformer.
 - In game, use `/anatomica inspect`, `/anatomica validate ...` and `/anatomica data dump implant` to see what
   Anatomica loaded (SPEC 19.1).

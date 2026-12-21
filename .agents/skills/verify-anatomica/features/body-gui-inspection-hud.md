@@ -56,7 +56,7 @@ Automated:
   pass. `HudPlacementTest` covers corner offsets, clamping, and the hotbar keep-out (negative path: a box beside the
   hotbar must not move).
 - **Sessions.** Run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/body-gui.log"`.
-  Expect `All 140 required tests passed :)`. Passing tests are not logged by name, so also run
+  Expect `All 143 required tests passed :)`. Passing tests are not logged by name, so also run
   `grep -c '@GameTest(' neoforge/src/main/java/io/github/danielosipov/anatomica/internal/gametest/InspectionGameTests.java | tee -a "$VERIFY_DIR/body-gui.log"`
   (prints `7`; they are part of the total). A failing test is logged by name. The seven are `m6_opensendsthefullbodytothevieweronlyandresyncs`,
   `m6_corpsescanbeinspected`, `m6_inspectionclosesonstoptrackinglogoutreleaseandclose`,

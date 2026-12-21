@@ -7,7 +7,7 @@ Verify M10: humanoid mobs get a body from a **spawn loadout**, the API or a comm
 - `m10-loadouts` covers `anatomica/mob_loadout/` with `chance`, `spawn_types`, weighted `sets` and patches. Several matching files roll on their own and add up; what does not fit is left out.
 - `m10-assign` covers one roll per spawn (saved), `MobBodyAssignEvent` (cancel, change), conversion, and mobs without a loadout, which keep no attachment.
 - `m10-runtime` covers attribute modifiers, hooks, `prevent_death` and upkeep on a zombie. No deficits, abilities or procedures.
-- `m10-drops` covers `on_death` routing without `keepInventory`, `doMobLoot`, and `ImplantDeathEvent`.
+- `m10-drops` covers the `mob` routing of `on_death` (default: `no_keep_inventory`), implants that drop as their own `item`, `doMobLoot`, and `ImplantDeathEvent`.
 - `m10b-looks` covers the appearance sent to tracking players (on tracking, on change, after a reload, after `mob clear`, with `conceal`) and the picture: limbs, skinless look, babies, outer clothes, armor, held items, name tags.
 - `m10b-hitbox` covers `mob_height_factor`, also for babies, scaled, loaded and riding mobs.
 - `m10-commands` covers `mob assign`, `mob clear`, `inspect <mob>` and `data dump mob_loadout [id]`.
@@ -69,7 +69,7 @@ Preconditions:
   - The load line reports `3 mob loadouts`: the example's, `skeleton` and `typo`.
   - The skeleton rolled, because the patch raised its chance from 0: `anatomica:left_arm=replaced(repl=anatomica_example:cyber_arm)`. The arm fills the part that the set removed.
   - `Zombie has no Anatomica body`: no loadout covers a zombie summoned by a command.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 140 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 143 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `MobLoadoutTest`, `DeathRouterTest` and `LocomotionPolicyTest`.
 - **Looks in a client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** Start server, display and client as in steps 1 to 4 of `hud-radial-zoom.md` (helpers `rc` and `ci`, evidence file `mob-bodies.log`), then run:
   ```bash

@@ -3,6 +3,7 @@
   "_assumption": "Gated by the example's custom condition type",
   "kind": "extension",
   "slot_categories": ["anatomica_example:torso_mount"],
+  "on_death": { "mob": "destroy" },
   "conditions": { "type": "anatomica_example:tagged_at_most", "tag": "anatomica_example:mechanical", "max": 0 },
   "resources": {
     "anatomica_example:capacity": { "cost": 3 },

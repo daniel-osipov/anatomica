@@ -160,6 +160,23 @@ public interface BodyView {
     }
 
     /**
+     * Returns whether something can be put at {@code address} without taking anything out first: the part is missing,
+     * or the slot exists and nothing occupies it. Conditions and resources are up to procedure validation.
+     *
+     * @param address the slot address
+     * @return {@code true} if the place is free; {@code false} if it is taken, does not exist, or this view does not
+     *         know it
+     */
+    default boolean isFree(SlotAddress address) {
+        Objects.requireNonNull(address, "address");
+        if (address instanceof SlotAddress.PartTarget target) {
+            return part(target.partId()).filter(PartView::isMissing).isPresent();
+        }
+        SlotInfo slot = slots().get(address);
+        return slot != null && slot.isFree();
+    }
+
+    /**
      * Counts attached implant instances whose definition carries {@code tag}
      * (for example the number of {@code mechanical} implants). Disabled instances count: they are still in the body.
      *

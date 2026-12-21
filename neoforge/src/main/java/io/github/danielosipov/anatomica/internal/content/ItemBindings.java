@@ -11,16 +11,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
 /**
- * Which items count as an implant without carrying its component: the {@code items} of every definition (Spec 14.2.1).
+ * The registered items implant definitions name: which count as an implant without carrying its component
+ * ({@code items}, Spec 14.2.1), and which one an implant is ({@code item}).
  * Item tags are bound only after the data reload, so each side's index is built on first use after a change of the data
  * pack or the tags.
  */
@@ -35,6 +38,11 @@ public final class ItemBindings {
     /** The implant {@code item} counts as on the calling side, if any. */
     public static Optional<ResourceLocation> implantFor(Item item) {
         return Optional.ofNullable(index(EffectiveSide.get().isClient()).items().get(item));
+    }
+
+    /** The registered item an implant's {@code item} names; empty if there is none (reported on reload). */
+    public static Optional<Item> item(AnatomicaId id) {
+        return BuiltInRegistries.ITEM.getOptional(IdConvert.toMc(id)).filter(item -> item != Items.AIR);
     }
 
     public static void onTagsUpdated(TagsUpdatedEvent event) {
@@ -73,6 +81,10 @@ public final class ItemBindings {
                         }
                     }
                 }));
+        pack.implants().values().forEach(def -> Stream.concat(Stream.of(def), def.variants().values().stream())
+                .flatMap(variant -> variant.item().stream()).distinct().filter(id -> item(id).isEmpty())
+                .forEach(id -> warnings.accept("Implant '" + def.id() + "' names unknown item '" + id
+                        + "'; using the generic implant item")));
         return new Index(pack, items);
     }
 
