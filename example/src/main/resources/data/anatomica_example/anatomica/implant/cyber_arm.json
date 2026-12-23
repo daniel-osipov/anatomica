@@ -1,15 +1,25 @@
 {
   "schema_version": 1,
   "kind": "replacement",
+  "item": "anatomica_example:cyber_arm",
   "targets": ["anatomica:left_arm", "anatomica:right_arm"],
   "tags": ["anatomica_example:mechanical"],
   "custom_model_data": 1001,
   "attach_on_use": true,
   "visual": {
-    "_doc": "64x64 player-skin-format texture; the placeholder is solid grey, so the outer layer is off",
-    "texture": "anatomica:textures/entity/placeholder_limb.png",
+    "_doc": "The arm of a player skin is empty in this texture, so only the cuboids show; scripts/example_cuboids.py writes them",
+    "texture": "anatomica_example:textures/entity/cyber_arm.png",
     "arm_model": "wearer",
-    "outer_layer": false
+    "outer_layer": false,
+    "cuboids": {
+      "cap": { "from": [-2, -2.6, -2], "size": [4, 3, 4], "uv": [12, 0], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "inflate": 0.2, "center": true, "mirror": true },
+      "beam": { "from": [-0.5, 0, -1], "size": [2, 8, 2], "uv": [0, 0], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "center": true, "mirror": true },
+      "ring_1": { "from": [-2, 1.8, -2], "size": [4, 1, 4], "uv": [44, 0], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "center": true, "mirror": true },
+      "ring_2": { "from": [-2, 3.8, -2], "size": [4, 1, 4], "uv": [0, 10], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "inflate": 0.15, "center": true, "mirror": true },
+      "ring_3": { "from": [-2, 5.8, -2], "size": [4, 1, 4], "uv": [16, 10], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "center": true, "mirror": true },
+      "spine": { "from": [-1.8, 0.8, -0.5], "size": [1, 7, 1], "uv": [8, 0], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "center": true, "mirror": true },
+      "glove": { "from": [-2, 7.6, -2], "size": [4, 3, 4], "uv": [28, 0], "texture": "anatomica_example:textures/entity/cyber_arm.png", "texture_size": [64, 64], "inflate": 0.1, "center": true, "mirror": true }
+    }
   },
   "provided_slots": {
     "forearm": { "category": "anatomica_example:arm_mount" },

@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -119,6 +120,11 @@ public final class ExampleItemsGameTests {
         ItemStack chip = items().createImplant(ex("guardian_chip"));
         helper.assertTrue(chip.is(ExampleImplantItems.GUARDIAN_CHIP.get()), "\"item\" names it: " + chip);
         helper.assertTrue(items().implantId(chip).equals(Optional.of(ex("guardian_chip"))), "It is the implant");
+        for (String own : List.of("cyber_arm", "night_lens")) {
+            ItemStack stack = items().createImplant(ex(own));
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ex(own)), "Its own item, not " + stack);
+            helper.assertTrue(items().implantId(stack).equals(Optional.of(ex(own))), "It is the implant " + own);
+        }
         ItemStack eye = items().createImplant(ex("spider_eye"));
         helper.assertTrue(ItemStack.isSameItemSameComponents(eye, new ItemStack(Items.SPIDER_EYE)),
                 "A bound item needs no component, so it stacks with the others: " + eye.getComponentsPatch());

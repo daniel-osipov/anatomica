@@ -1,6 +1,8 @@
 {
   "item.anatomica_example.inspector": "Body Inspector",
   "item.anatomica_example.guardian_chip": "Guardian Chip",
+  "item.anatomica_example.cyber_arm": "Cyber Arm",
+  "item.anatomica_example.night_lens": "Night Lens",
   "anatomica_example.inspector.title": "Inspecting %s",
   "anatomica_example.inspector.hint": "Drag to rotate, scroll to zoom, click to select, Shift+click to add",
   "anatomica_example.inspector.selected": "Selected: %s",
@@ -15,6 +17,8 @@
   "ability.anatomica_example.hologram": "Holo Sleeve",
   "implant.anatomica_example.binocular_eyes": "Binocular Eye",
   "implant.anatomica_example.cyber_arm": "Cyber Arm",
+  "implant.anatomica_example.arm_blade": "Arm Blade",
+  "implant.anatomica_example.night_lens": "Night Lens",
   "implant.anatomica_example.battery": "Battery",
   "implant.anatomica_example.blinder": "Blinder",
   "implant.anatomica_example.battery.variant.scavenged": "Scavenged",

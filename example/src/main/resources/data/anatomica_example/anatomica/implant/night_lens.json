@@ -2,6 +2,7 @@
   "schema_version": 1,
   "_source": "Example: a switchable night-vision lens that drains energy while on and blocks glare (Spec 8.3)",
   "kind": "extension",
+  "item": "anatomica_example:night_lens",
   "slot_categories": ["anatomica_example:torso_mount"],
   "hud": {
     "lens": { "type": "toggle", "ability": "lens" },

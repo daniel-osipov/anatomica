@@ -2,7 +2,6 @@ package io.github.danielosipov.anatomica.example;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import io.github.danielosipov.anatomica.api.body.BodyParts;
 import io.github.danielosipov.anatomica.api.body.BodyView;
 import io.github.danielosipov.anatomica.api.body.VisibleImplant;
@@ -14,11 +13,15 @@ import io.github.danielosipov.anatomica.api.client.RegisterHudElementsEvent;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,15 +29,15 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 /**
  * Client half of the example: an API-only ability key, HUD element and body part render layer (Spec 13, 17.2). The arm blade's JSON
- * cuboid draws the housing; this layer draws the extended blade, and retracts it while the implant is disabled.
+ * cuboids draw the housing; this layer draws the extended blade, and retracts it while the implant is disabled.
  */
 @EventBusSubscriber(modid = AnatomicaExampleMod.MOD_ID, value = Dist.CLIENT)
 public final class ExampleClient {
     static final ResourceLocation ARM_BLADE = ResourceLocation.fromNamespaceAndPath(AnatomicaExampleMod.MOD_ID, "arm_blade");
-    /** Vanilla's held-item placement relative to the arm bone (mirrors {@code ItemInHandLayer}). */
-    private static final float HAND_SIDE_OFFSET = 1.0F / 16.0F;
-    private static final float HAND_Y = 0.125F;
-    private static final float HAND_Z = -0.625F;
+    private static final ResourceLocation BLADE_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(AnatomicaExampleMod.MOD_ID, "textures/entity/arm_blade.png");
+    private static final ModelPart BLADE = bakeBlade();
+    private static final float PIXELS_PER_BLOCK = 16.0F;
 
     /** Activates the cyber arm's overdrive; unbound, so that it takes no key from anyone. */
     private static final KeyMapping OVERDRIVE = new KeyMapping("key.anatomica_example.overdrive",
@@ -93,18 +96,29 @@ public final class ExampleClient {
         }
     }
 
+    /** The blade and its tip, modelled for the right arm like the cuboids of the housing, from the middle of the limb. */
+    private static ModelPart bakeBlade() {
+        MeshDefinition mesh = new MeshDefinition();
+        CubeDeformation thin = new CubeDeformation(-0.2F);
+        mesh.getRoot().addOrReplaceChild("blade", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3.4F, 9.0F, -1.5F, 1.0F, 9.0F, 3.0F, thin)
+                .texOffs(32, 0).addBox(-3.4F, 17.6F, -0.5F, 1.0F, 2.0F, 1.0F, thin), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+    }
+
     private static void renderBlade(BodyPartRenderContext context) {
-        VisibleImplant blade = context.implant().orElseThrow();
-        if (blade.inactive()) {
+        VisibleImplant implant = context.implant().orElseThrow();
+        if (implant.inactive()) {
             return;
         }
-        boolean left = blade.hostPartId().equals(BodyParts.LEFT_ARM);
         PoseStack pose = context.poseStack();
-        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-        pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-        pose.translate(left ? -HAND_SIDE_OFFSET : HAND_SIDE_OFFSET, HAND_Y, HAND_Z);
-        Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Items.IRON_SWORD),
-                left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                context.packedLight(), context.packedOverlay(), pose, context.bufferSource(), null, 0);
+        pose.pushPose();
+        pose.translate(context.limbCenterX() / PIXELS_PER_BLOCK, 0.0F, 0.0F);
+        if (implant.hostPartId().equals(BodyParts.LEFT_ARM)) {
+            pose.scale(-1.0F, 1.0F, 1.0F);
+        }
+        BLADE.render(pose, context.bufferSource().getBuffer(RenderType.entityCutoutNoCull(BLADE_TEXTURE)),
+                context.packedLight(), context.packedOverlay());
+        pose.popPose();
     }
 }

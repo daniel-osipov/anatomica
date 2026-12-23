@@ -1,0 +1,34 @@
+# Style and list of the art of this mod. Read and written by the mc-art skill; edit it freely.
+[mod]
+id = "anatomica_example"
+resources = "src/main/resources"
+java = "src/main/java"
+# No java_package: cyber_arm and arm_blade are implant visuals, made with scripts/example_cuboids.py instead of `mcart build`.
+
+[style]
+light = "upper left"
+references = ["Create", "Farmer's Delight"]
+notes = "Brass-and-steel prosthetics: dark gunmetal body, warm brass joints, one cyan energy accent. Clear shapes, vanilla pixel size."
+approved = true
+
+[ramps]
+s = { name = "steel", tones = "1b2230 353f52 59667a 8592a3 b4bfc9 e8eef0" }
+g = { name = "gunmetal", tones = "12141d 232735 363d4e 4d576a 6a768a 93a0b0" }
+b = { name = "brass", tones = "43240f 7a4519 b0702a d99a3a f3c964 fff0ae" }
+c = { name = "energy", tones = "06303c 0b5a68 14919b 2cc9c6 7df0df e0fff5" }
+l = { name = "leather", tones = "24130f 42241a 643826 875036 ab6e49 cf9768" }
+
+[parts.cyber_arm]
+kind = "gear"
+worn_on = "right_arm"
+keeps = 0
+
+[parts.arm_blade]
+kind = "gear"
+worn_on = "right_arm"
+
+[parts.cyber_arm_item]
+kind = "item_model"
+
+[parts.night_lens]
+kind = "item"

@@ -3,6 +3,10 @@
 A NeoForge 1.21.1 library for mods and modpacks that change the body: missing limbs, implants, replaced organs,
 surgery, decay and corpses.
 
+[![A player loses an arm, attaches a cyber arm with a blade, then loses both legs](docs/media/limbs.gif)](docs/media/limbs.mp4)
+
+*The implants in the clips come from the [example mod](example). Click a clip for the video.*
+
 Missing body parts are gameplay of their own. A player without legs is shorter and hops, a player without eyes sees
 little, and a player without a heart has only seconds left. Implants replace parts or add to them, with effects,
 abilities and resources defined in JSON.
@@ -24,6 +28,11 @@ datapack authors build on it.
 - **Death:** corpses, per-implant routing, and natural parts that decay as items
 - **UI:** radial ability menu, HUD, and a 3D body widget for your own screens
 - **No mixins.** Removing the mod leaves vanilla bodies ([details](docs/guides/uninstalling.md))
+
+| | |
+|---|---|
+| [![A player without legs hops across a meadow](docs/media/legless.gif)](docs/media/legless.mp4)<br>Without legs you hop | [![An implanted eye zooms in on a bee in three steps](docs/media/zoom.gif)](docs/media/zoom.mp4)<br>An eye that zooms in three steps |
+| [![The radial menu switches on a night vision implant](docs/media/night.gif)](docs/media/night.mp4)<br>Radial menu, HUD and energy | [![The 3D body widget shows a player with a cyber arm and a missing leg](docs/media/inspect.gif)](docs/media/inspect.mp4)<br>3D body widget |
 
 ## Install
 

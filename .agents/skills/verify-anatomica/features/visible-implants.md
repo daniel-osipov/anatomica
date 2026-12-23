@@ -16,7 +16,7 @@ Verify that implants with a `visual` block (64×64 skin-format replacement textu
 
 - Datapack authors add a `visual` object to `data/<ns>/anatomica/implant/*.json` and, for new body parts, `render_bone` in body patches.
 - Mod authors subscribe to `RegisterBodyPartLayersEvent` (mod bus, client only) and read `BodyPartRenderContext`; `:example`'s `ExampleClient` draws the arm blade, retracted while disabled.
-- Players see transplanted limbs in the donor's skin, the example cyber arm in placeholder grey, and the blade housing; removed limbs show up as 3D items.
+- Players see transplanted limbs in the donor's skin, the example cyber arm as a glowing core between steel rings, and the blade housing; removed limbs show up as 3D items.
 - Client config `anatomica-client.toml` `[rendering]` toggles foreign skins and cuboids.
 
 ## Driving it with smoke_rcon.py & Gradle
@@ -30,7 +30,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
 
 - **Dumps.** The dump is multi-line JSON; count matches with `grep -c`:
   - `$R 'anatomica data dump implant anatomica_example:arm_blade' | grep -c '"housing"'` → `1` (and `"visual"` → `1`).
-  - `$R 'anatomica data dump implant anatomica_example:cyber_arm' | grep -c 'placeholder_limb.png'` → `1`.
+  - `$R 'anatomica data dump implant anatomica_example:cyber_arm' | grep -c 'anatomica_example:textures/entity/cyber_arm.png'` → at least `1`.
   - Negative: `$R 'anatomica data dump implant anatomica_example:battery' | grep -c '"visual"'` → `0` (no visual block, so it stays private).
 - **Negative path — broken cuboid is skipped.** Write `neoforge/run-smoke/world/datapacks/verify_broken_visual/` with `pack.mcmeta` (`pack_format` 48) and `data/verify/anatomica/implant/flat.json` = `{"kind":"extension","visual":{"cuboids":{"c":{"from":[0,0,0],"size":[1,0,1],"texture":"anatomica:textures/entity/placeholder_attachment.png","texture_size":[16,16]}}}}`, run `reload`, wait 4 s, then `grep "verify:flat\|Loaded Anatomica data:" neoforge/run-smoke/logs/latest.log | tail -2`. Expect `Skipping implant 'verify:flat'` at field `visual.cuboids.c.size` and `17 implants` still loaded. Remove the pack and `reload`.
 - **In-engine GameTests.** Stop the server, then `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/visible-implants.log"`. Expect `All 153 required tests passed :)`, including `example_m5_onlyimplantswithavisualblockarevisible` and `example_m5_corpseshowsthevisibleimplantsitkeeps`.
@@ -38,9 +38,9 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
 - **API boundary.** `./gradlew :api:javadoc :example:compileJava` — `ExampleClient` compiles against `:api` only.
 - **Client-only (blocked headless).** Manual `./gradlew :neoforge:runClient` with the example mod, two accounts or a `jeb_`-origin item:
   - Transplant a slim arm from another player onto a wide player → slim arm with the donor's skin and sleeve, third and first person; offline UUID → default skin, no errors.
-  - `/anatomica install anatomica_example:cyber_arm "anatomica:right_arm"` → grey arm (no sleeve); `/anatomica install anatomica_example:arm_blade "<cyber arm instance>#forearm"` → housing cuboid follows the swing, sword drawn by the example layer; `/anatomica disable "anatomica_example:arm_blade" 200` → sword retracts, housing stays.
+  - `/anatomica install anatomica_example:cyber_arm "anatomica:right_arm"` → core and rings instead of the arm (no sleeve); `/anatomica install anatomica_example:arm_blade "<cyber arm instance>#forearm"` → housing cuboid follows the swing, blade drawn by the example layer; `/anatomica disable "anatomica_example:arm_blade" 200` → blade retracts, housing stays.
   - Mirroring: patch `anatomica_example:cyber_arm` with `{"visual":{"cuboids":{"peg":{"from":[-5,2,-1],"size":[2,2,2],"texture":"anatomica:textures/entity/placeholder_attachment.png","texture_size":[16,16],"mirror":true}}}}` and install it on both arms → each peg sticks out on the outer side.
-  - Die with `keepInventory false` → corpse shows the grey arm and housing.
+  - Die with `keepInventory false` → corpse shows the cyber arm and housing.
   - Remove an arm with a procedure → item shows a 3D arm in the origin skin in GUI, hand and on the ground; organ items (check an eye and a heart: their `render_bone` is the head or body) stay the flat placeholder.
   - Toggle `[rendering] render_foreign_skins` / `render_attachments` off → own skin / no cuboids (mod layers still draw).
 

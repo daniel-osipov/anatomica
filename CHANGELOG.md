@@ -10,6 +10,12 @@ separately:
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `10` (client and server must match) |
 
+## Unreleased
+
+### Changed
+- Example mod: the cyber arm, arm blade and night lens have their own art. The cyber arm and the night lens are items of their own
+  (`anatomica_example:cyber_arm`, `anatomica_example:night_lens`).
+
 ## 0.2.0
 
 The API and JSON changes are additive, and worlds from 0.1.0 load unchanged. Anatomica 0.1.0 ignores the new JSON fields

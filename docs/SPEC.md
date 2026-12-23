@@ -53,7 +53,7 @@ Consumer mod requirements and where they are satisfied are tracked in Section 20
 ## 2. Constraints
 
 - NeoForge 1.21.1, **0 Mixins**
-- **No custom art assets.** Placeholders (gray boxes, solid-color textures) are generated via script. An artist can replace everything later via resource packs.
+- **No custom art assets.** Placeholders (gray boxes, solid-color textures) are generated via script. An artist can replace everything later via resource packs. Only the example mod has its own art (`example/art`).
 - No hard dependencies; **intentionally no GeckoLib**
 - High code quality, TDD, core logic testable in pure Java wherever possible
 - **No magic numbers (adopted from Mendel's Menagerie):** All numeric values live in datapack JSON. Numbers listed in this document are defaults.

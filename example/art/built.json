@@ -1,0 +1,6 @@
+{
+  "src/main/resources/assets/anatomica_example/models/item/cyber_arm_item.json": "e60ae181fa8b88702d08164901c10b7e9c7c168d16be1ad7d460770b6fbc6398",
+  "src/main/resources/assets/anatomica_example/models/item/night_lens.json": "04c993e1befd143502e644e0be63f5284288a33342db49094ebf592e53aa8bbe",
+  "src/main/resources/assets/anatomica_example/textures/item/cyber_arm_item.png": "13d93407812ad1605f26e407b404b2fc0c2407286ee42c1c263bc3eb2f1f15fe",
+  "src/main/resources/assets/anatomica_example/textures/item/night_lens.png": "3177fba970ae84e5017c996c1157e053c7deb78bcab1fe93efaaba6bd7eba077"
+}

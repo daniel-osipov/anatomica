@@ -12,7 +12,7 @@ Full specification: `docs/SPEC.md` (v0.9).
 ## Hard Rules
 1. **0 Mixins.** Use NeoForge events, Data Attachments, Attributes, Reload Listeners, and visibility-only Access Transformers (`accesstransformer.cfg`).
 2. **No Magic Numbers.** All numeric tuning belongs in datapack JSON under `data/anatomica/`.
-3. **No Hand-Authored Art Assets.** Placeholder textures are script-generated (`scripts/generate_placeholders.py`); lang JSON under `assets/anatomica/lang/` is allowed.
+3. **No Hand-Authored Art Assets.** Placeholder textures are script-generated (`scripts/generate_placeholders.py`); lang JSON under `assets/anatomica/lang/` is allowed. Exception: the example mod (`example/`) may have its own art, with originals in `example/art`.
 4. **TDD in `:core`.** Write a failing JUnit 5 test first (RED), then implement (GREEN). Inject clocks (`world_time`, `play_time`) and RNG via interfaces.
 5. **API Boundary Guard.** `:example` MUST compile strictly against `:api` (`compileOnly project(':api')`). Public API changes require clean Javadoc (`:api:javadoc` with `-Xdoclint:all`).
 6. **Spikes First.** Record GO/NO-GO findings for Spikes 1–13 in `docs/spikes/<name>.md` before locking production implementation.
