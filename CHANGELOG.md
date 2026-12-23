@@ -5,12 +5,14 @@ separately:
 
 | Version | Current |
 |---|---|
-| Mod / API | `0.2.0` |
+| Mod / API | `0.2.1` |
 | JSON schema (`schema_version`) | `1` |
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `10` (client and server must match) |
 
-## Unreleased
+## 0.2.1
+
+Only the example mod changed; the library works like 0.2.0. If you use the example mod, client and server both need 0.2.1 of it.
 
 ### Changed
 - Example mod: the cyber arm, arm blade and night lens have their own art. The cyber arm and the night lens are items of their own

@@ -14,7 +14,7 @@ abilities and resources defined in JSON.
 Anatomica ships **no implants or surgery tools of its own**. Players need it when a mod or datapack uses it. Mod and
 datapack authors build on it.
 
-> **Status: 0.2.0, experimental.** The API and the JSON formats can still change before 1.0. Back up worlds you care
+> **Status: 0.2.1, experimental.** The API and the JSON formats can still change before 1.0. Back up worlds you care
 > about.
 
 ## Features
@@ -36,10 +36,10 @@ datapack authors build on it.
 
 ## Install
 
-Requires Minecraft 1.21.1 and NeoForge 21.1. Put `anatomica-neoforge-1.21.1-0.2.0.jar` from the
+Requires Minecraft 1.21.1 and NeoForge 21.1. Put `anatomica-neoforge-1.21.1-0.2.1.jar` from the
 [releases](https://github.com/daniel-osipov/anatomica/releases) into the `mods` folder of **both client and server**.
 
-To see it in action, add `anatomica-example-1.21.1-0.2.0.jar` as well and run, as an operator:
+To see it in action, add `anatomica-example-1.21.1-0.2.1.jar` as well and run, as an operator:
 
 ```
 /anatomica install anatomica_example:cyber_arm "anatomica:right_arm"
@@ -54,7 +54,7 @@ To see it in action, add `anatomica-example-1.21.1-0.2.0.jar` as well and run, a
 | A datapack or modpack | [Getting Started: Datapacks](docs/guides/getting-started-datapacks.md) |
 | A mod | [Getting Started: Mod Authors](docs/guides/getting-started-mod-authors.md) and the mod in [`example/`](example) |
 
-Mods compile against `anatomica-api-1.21.1-0.2.0.jar`. Its `-sources` and `-javadoc` jars are in the same release. There
+Mods compile against `anatomica-api-1.21.1-0.2.1.jar`. Its `-sources` and `-javadoc` jars are in the same release. There
 is no Maven repository yet. The full design is in [`docs/SPEC.md`](docs/SPEC.md), changes are in the
 [changelog](CHANGELOG.md).
 
