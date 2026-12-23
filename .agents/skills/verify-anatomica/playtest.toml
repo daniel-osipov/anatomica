@@ -11,6 +11,7 @@ always = ["gradle.properties", "settings.gradle", "neoforge/build.gradle", "core
 spec = ["docs/SPEC.md", "README.md", "CHANGELOG.md"]
 ready = ["Anatomica initialized (API bootstrap active)", "Loaded Anatomica data:"]
 reset = ["anatomica reset {player}"]
+inventory = ["command:anatomica die", "command:anatomica corpse clear"]
 
 [[tests]]
 name = "gametests"
@@ -18,6 +19,8 @@ command = ["./gradlew", ":neoforge:runGameTestServer", "--console=plain"]
 expect = 'All (\d+) required tests passed'
 minimum = 153
 covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/main"]
+# Only a mod's own surgery can go wrong, so no command causes this damage. The Totem tests do.
+proves = ["damage_type:surgical_complication"]
 
 # Gradle does not print how many tests ran, so the reports are counted.
 [[tests]]
@@ -30,3 +33,4 @@ covers = ["core/src", "api/src/main", "neoforge/src"]
 # The example mod's key is unbound by default.
 [client_options]
 Slim = ["key_key.anatomica_example.overdrive:key.keyboard.g"]
+Wide = ["showSubtitles:true"]

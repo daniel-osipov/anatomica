@@ -30,7 +30,7 @@ $PT run body-model-and-commands
 
 Open every picture listed under `LOOK` and record it with `$PT --state-dir DIR judge NAME pass|fail "what you see"`.
 
-Its server has only the `anatomica` jar, without `anatomica_example`; the clients have both. Moved so far: a missing arm and its reset, seen by a second player. For everything else the scripts and recipes below stay the proof. Delete one only when a scenario proves the same.
+Its server has only the `anatomica` jar, without `anatomica_example`; the clients have both. So the scenarios bring their own implants in a datapack (`scenarios/_pack.py`). They cover what players notice: missing parts, implants, the ability menu, HUD, zoom, mobs, corpses, items and the jar. For everything else, such as the inspection screen, the scripts and recipes below stay the proof. Delete one only when a scenario proves the same.
 
 ## Launch
 

@@ -57,7 +57,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
 - **Client-only (blocked headless).** Manual `./gradlew :neoforge:runClient` (with the example mod; not yet run for M4):
   - `/anatomica set left_eye missing` → left half black; add `right_eye` → whole screen black; F1 hides the overlay.
   - Ears: one missing → sounds mirrored (client config `hearing_mode` ONE_SIDED) or straight ahead (MONO); both → silence and no subtitles.
-  - `/anatomica set heart missing` → action bar "Vital failure in N s" + pulsing red vignette (`grace_vignette`); death message "… body gave out"; relog mid-countdown keeps the remaining time.
+  - `/anatomica set heart missing` → action bar "Vital failure in N s" + the whole screen pulses red (`grace_vignette`); death message "… body gave out"; relog mid-countdown keeps the remaining time.
   - Right arm missing → main arm flips left and back when restored; toggling `auto_main_arm` off keeps the Vanilla choice.
   - Both arms missing: doors open, items cannot be used, a sword hit deals 1 damage.
   - `/gamerule keepInventory false` + death → corpse with the player's skin and missing limbs; `/anatomica corpse clear` removes it.

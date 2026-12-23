@@ -1,3 +1,6 @@
+import re
+import zipfile
+
 from playtest import scenario
 
 INTERNAL = "neoforge/src/main/java/io/github/danielosipov/anatomica/internal"
@@ -20,3 +23,20 @@ def others_see_a_missing_arm(t):
     t.expect("Unmodified: true", "anatomica inspect Slim")
     t.sleep(1.5)  # until the other client shows it
     wide.shot("arm_back", "the same player from the front with both arms")
+
+
+@scenario("api-boundary-and-packaging", covers=["neoforge/src/main/templates", "neoforge/src/main/resources/META-INF", "neoforge/build.gradle"], needs=[],
+          source="README.md; features/api-boundary-and-packaging.md")
+def one_jar_is_enough(t):
+    """The mod's jar holds core, api and data, says which version it is, and nothing of the example mod."""
+    t.sh(*t.mod.build)
+    with zipfile.ZipFile(t.mod.jar) as jar:
+        names, about = jar.namelist(), jar.read("META-INF/neoforge.mods.toml").decode()
+    package = "io/github/danielosipov/anatomica"
+    for part in (f"{package}/core/", f"{package}/api/", f"{package}/internal/", "data/anatomica/anatomica/deficit/", "META-INF/accesstransformer.cfg", "LICENSE",
+                 "COPYING.LESSER", "NOTICE"):
+        t.check(f"has {part}", any(part in name for name in names), t.mod.jar)
+    version = re.search(r"^mod_version=(.+)$", (t.repo / "gradle.properties").read_text(), re.M)[1]
+    t.check("names its version", f'version="{version}"' in about and "${" not in about, about)
+    foreign = [name for name in names if "anatomica/example" in name or "anatomica_example" in name or "spike" in name.lower()]
+    t.check("nothing foreign", not foreign, foreign)
