@@ -276,6 +276,23 @@ class ImplantJsonLoaderTest {
         assertEquals(1, errors.size(), errors.toString());
     }
 
+    @Test
+    void usingAnImplantItemAttachesItOnlyIfTheDefinitionSaysSo() {
+        Map<AnatomicaId, NamedJson> implants = baseImplants();
+        implants.put(BLADE, named("ex:arm_blade", """
+                { "kind": "extension", "slot_categories": ["ex:arm_mount"], "attach_on_use": true,
+                  "variants": { "surgical": { "attach_on_use": false }, "sharp": {} } }"""));
+        List<String> errors = new ArrayList<>();
+        Map<AnatomicaId, ImplantDefinition> defs = load(implants, List.of(), errors).implants();
+        assertEquals(List.of(), errors);
+        assertFalse(defs.get(CYBER_ARM).attachOnUse());
+        for (ImplantDefinition blade : List.of(defs.get(BLADE), onClient(defs.get(BLADE)))) {
+            assertTrue(blade.attachOnUse());
+            assertTrue(blade.variant(Optional.of("sharp")).attachOnUse());
+            assertFalse(blade.variant(Optional.of("surgical")).attachOnUse());
+        }
+    }
+
     private static ImplantDefinition onClient(ImplantDefinition def) {
         return ImplantJsonLoader.parseClient(def.id(),
                 new NamedJson("client", ImplantJsonLoader.clientProjection(def)), SCHEMA, Set.of(ARM_MOUNT));

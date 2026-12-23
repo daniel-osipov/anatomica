@@ -30,6 +30,8 @@ the new version.
   when their key goes up.
 - Effect `anatomica:cover_sight`: darkens half of the owner's screen, or all of it, without a deficit.
   `BodyView.isSightCovered` and `BodyView.isBlind` tell mods about it.
+- Implant field `attach_on_use`, and the item tag `anatomica:attach_on_use` for body parts: a right click attaches the item to
+  its user. Both are off by default.
 - `ValidationResult.lostFunctions()`. The `function_lost` warning behind it is now documented.
 
 ### Changed

@@ -30,11 +30,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -184,6 +186,47 @@ public final class ExampleItemsGameTests {
         helper.assertTrue(AnatomicaApi.procedures().validate(swap).lostFunctions().isEmpty(),
                 "The final body counts, and the new arm has a hand");
         helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_items_usingAnImplantAttachesIt(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExAttachOnUse");
+        sp.setGameMode(GameType.SURVIVAL);
+        sp.getFoodData().setFoodLevel(10);
+        SlotAddress leftEye = new SlotAddress.PartTarget(BodyParts.LEFT_EYE);
+        SlotAddress rightEye = new SlotAddress.PartTarget(BodyParts.RIGHT_EYE);
+        helper.assertTrue(runAll(sp, BENCH, ProcedureStep.detach(leftEye), ProcedureStep.detach(rightEye)).isValid(), "Blind");
+        sp.getInventory().clearContent();
+        sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SPIDER_EYE, 4));
+
+        sp.setShiftKeyDown(true);
+        use(sp);
+        helper.assertTrue(isImplant(sp, rightEye) && !isImplant(sp, leftEye), "Sneaking starts at the other end");
+        helper.assertTrue(sp.getMainHandItem().getCount() == 3 && !sp.isUsingItem(), "It took one and ate none");
+        helper.assertTrue(runAll(sp, BENCH, ProcedureStep.detach(rightEye)).isValid(), "Out again");
+        sp.setShiftKeyDown(false);
+        use(sp);
+        helper.assertTrue(isImplant(sp, leftEye) && !isImplant(sp, rightEye), "The first free place is the left eye");
+        use(sp);
+        helper.assertTrue(isImplant(sp, rightEye), "Then the right one");
+        int left = sp.getMainHandItem().getCount();
+        use(sp);
+        helper.assertTrue(sp.isUsingItem() && sp.getMainHandItem().getCount() == left, "No place left, so it is food");
+        sp.stopUsingItem();
+
+        sp.setItemInHand(InteractionHand.MAIN_HAND, items().createImplant(ex("battery")));
+        use(sp);
+        helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().implants().size() == 2 && !sp.getMainHandItem().isEmpty(),
+                "Without attach_on_use nothing happens, although both bays are free");
+        helper.succeed();
+    }
+
+    private static void use(ServerPlayer sp) {
+        sp.gameMode.useItem(sp, sp.level(), sp.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    private static boolean isImplant(ServerPlayer sp, SlotAddress address) {
+        return AnatomicaApi.body(sp).orElseThrow().implantAt(address).isPresent();
     }
 
     private static void assertPlaces(GameTestHelper helper, BodyView body, ItemStack stack, List<SlotAddress> expected) {

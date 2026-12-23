@@ -76,6 +76,7 @@ public final class AnatomicaGameTests {
         event.register(M7GameTests.class);
         event.register(M8GameTests.class);
         event.register(M8ProcedureGameTests.class);
+        event.register(AttachOnUseGameTests.class);
         event.register(M9GameTests.class);
         event.register(M9bGameTests.class);
         event.register(M10GameTests.class);

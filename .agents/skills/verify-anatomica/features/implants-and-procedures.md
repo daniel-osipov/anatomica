@@ -8,6 +8,7 @@ Verify that Anatomica loads implant and slot-category definitions from every nam
 - `procedure-api` validates (`ProcedureService.validate`), starts with acknowledged warnings, and completes procedures atomically; extensions cascade when their host slot or condition breaks; `Validate`/`Start`/`Complete`/`Abort` events fire.
 - `conditions` evaluates built-in condition types (`and`/`or`/`not`, `part_state`, `has_implant` incl. `self`, `has_tag`, `marker`, `body_unmodified`, `origin_matches_recipient`, `function_present`) plus mod types registered in `anatomica:condition_type`.
 - `items` provides `anatomica:implant` and `anatomica:body_part` items with `anatomica:implant`/`anatomica:body_part`/`anatomica:origin` components and `custom_model_data` from the definition; a definition's `item` replaces the generic item (example: `guardian_chip`, `spider_eye`), and an unknown one is reported on load; unknown implant IDs survive save/load.
+- `attach-on-use` attaches an item to its user with a right click: implants with `"attach_on_use": true` (example: `cyber_arm`, `spider_eye`), and body parts once `anatomica:body_part` is in the item tag `anatomica:attach_on_use` (empty by default). First free place, sneaking from the other end, never a replacement, fatal procedures refused. GameTests: `example_items_usingAnImplantAttachesIt`, `AttachOnUseGameTests`.
 - `procedure-commands` drives `/anatomica install|remove|validate|marker|data dump` and the `Slots` line of `inspect`.
 - `unknown-implant-resilience` (negative) keeps instances of unloaded implants in storage while evaluating them as absent.
 
@@ -48,6 +49,7 @@ Preconditions:
   - `/anatomica install anatomica_example:cyber_arm "anatomica:right_arm"` gives a `Body Part` item for your own arm. **The arm stays rendered**: a REPLACED part is drawn, because only MISSING parts are hidden. `inspect` shows `anatomica:right_arm=replaced(repl=anatomica_example:cyber_arm)`.
   - `/anatomica install anatomica_example:arm_blade` auto-slots into the arm's `forearm` slot.
   - `/anatomica remove "anatomica:right_arm"` shows the translated warnings `⚠ Extension anatomica_example:arm_blade (...) will also be removed: host_removed` and `⚠ The body will lose anatomica:right_hand`. Only now does the arm disappear in third person, and both implants return to the inventory.
+  - `attach-on-use`, in Survival: `/anatomica set anatomica:left_eye missing`, then hold two spider eyes and use them. The first becomes the left eye with a leather sound; the second is eaten if you are hungry, and `There is no free place for Spider Eye` shows above the hotbar. The hand does not play the eating animation for the first one.
   - `/give @s anatomica:implant[anatomica:implant="removed_mod:ghost_eye"]` shows the tooltip `Unknown implant: removed_mod:ghost_eye` without errors.
   - The Spike 8 `custom_model_data` override check needs `./gradlew :spikes:runClient`. In the `:neoforge` client, `anatomica_spikes:implant` is an `Unknown item`.
 

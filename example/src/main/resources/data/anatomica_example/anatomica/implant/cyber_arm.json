@@ -4,6 +4,7 @@
   "targets": ["anatomica:left_arm", "anatomica:right_arm"],
   "tags": ["anatomica_example:mechanical"],
   "custom_model_data": 1001,
+  "attach_on_use": true,
   "visual": {
     "_doc": "64x64 player-skin-format texture; the placeholder is solid grey, so the outer layer is off",
     "texture": "anatomica:textures/entity/placeholder_limb.png",

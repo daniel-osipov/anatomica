@@ -385,6 +385,7 @@ public final class ImplantJsonLoader {
                 .onDeath(onDeath(f.objectOrEmpty("on_death")))
                 .items(items(f))
                 .item(f.optionalId("item"))
+                .attachOnUse(f.bool("attach_on_use", false))
                 .upkeep(upkeep(f, context.resources()))
                 .hud(hud(f, id, effectSet, context.resources(), checkCosts))
                 .visual(f.optionalObject("visual").map(visual -> visual(visual, kind, targets, schema)))

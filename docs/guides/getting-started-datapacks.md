@@ -214,6 +214,24 @@ The action `anatomica:procedure` changes the holder's body from a hook or an abi
 - `item` is the one item the implant is when it did not come from an item, for example as mob loot or after
   `/anatomica install`. Without it, that is the generic implant item. A variant can set its own.
 
+### Attaching with a right click
+
+By default, items do nothing when they are used. Two switches let players attach them to themselves:
+
+- **An implant:** `"attach_on_use": true` in its JSON. A variant can set its own value.
+- **Body parts:** add them to the item tag, in `data/anatomica/tags/item/attach_on_use.json`:
+
+  ```json
+  { "values": ["anatomica:body_part"] }
+  ```
+
+  This counts for the whole world. A pack that is loaded later turns it off again with `"replace": true` and empty `values`.
+
+The item goes to the first free place, or to the last one while the player sneaks, so an arm goes to the left side first
+and to the right one when sneaking. Nothing is ever replaced: the old arm has to come off first. Without a free place, the item
+is used normally, so a spider eye can still be eaten. Conditions apply as in every procedure, spoiled parts are refused, and
+so is anything that would kill the player.
+
 ### Looks
 
 ```json

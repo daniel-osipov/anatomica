@@ -662,11 +662,16 @@ Because the natural body belongs to the library, the library defines the **defau
 - If several definitions claim the same item, the one with the lexically first ID wins and a load warning names the conflict. An item that carries the implant component always uses that component.
 - `items` is a true list and patchable with `$add`/`$remove` (14.5).
 
+### 14.2.2 Attaching by Use (0.2.0)
+- Using an item can attach it to its user without tools or a surgeon. This is **off by default**. An implant opts in with **`"attach_on_use": true`** in its definition (a variant can differ). Natural body parts are switched on for the whole world by adding `anatomica:body_part` to the item tag **`anatomica:attach_on_use`**, which ships empty.
+- The item goes to the first free place in body order, or to the last one while sneaking. It never replaces anything. Without a free place the user gets a message and the item is used normally, so a spider eye stays edible.
+- It is an ordinary procedure with the user as patient and surgeon and the cause `surgery`: conditions, spoilage and events apply. Using the item accepts every warning except a fatal one, which refuses the procedure. Reasons are shown above the hotbar. Who cannot use items (9.4) cannot attach them.
+
 ### 14.3 Datapack vs. Config (Refined in v0.9)
 
 | Location | Contents |
 |---|---|
-| **Datapack JSON** | Natural body, functions, deficit rules, grace period, legless locomotion, one-eye/one-ear parameters, hitbox dimensions, decay, corpse settings, slot categories, resources, implants, `two_handed` item tag, all numeric tuning values |
+| **Datapack JSON** | Natural body, functions, deficit rules, grace period, legless locomotion, one-eye/one-ear parameters, hitbox dimensions, decay, corpse settings, slot categories, resources, implants, `two_handed` and `attach_on_use` item tags, all numeric tuning values |
 | **NeoForge Config (TOML)** | Server: self-termination command toggle, compatibility flags. Client: render options, one-ear audio mode (one-sided vs. Mono), auto main-hand swap toggle, radial menu mode (`HOLD`/`TOGGLE`, v0.10) |
 
 ### 14.4 Directory Layout (Draft)
@@ -687,6 +692,7 @@ data/anatomica/
 │   ├── mob_loadout/       Humanoid mob bodies: entity type/tag → weighted part/implant sets (v0.10, 4.1); patches in mob_loadout_patches/, server-only
 │   └── corpse.json        Corpse enable flag (OR-merged) & defaults (see 14.5, 16.2)
 ├── tags/item/
+│   ├── attach_on_use.json Empty; body parts in it attach on use (14.2.2)
 │   └── two_handed.json    Bow, crossbow
 ├── tags/anatomica/implant/  Implant tag files, merged with inline tags (v0.10, 5.2)
 ├── damage_type/

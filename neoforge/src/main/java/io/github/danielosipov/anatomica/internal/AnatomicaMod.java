@@ -9,6 +9,7 @@ import io.github.danielosipov.anatomica.internal.mob.MobLoadoutEvents;
 import io.github.danielosipov.anatomica.internal.procedure.ProcedureLifecycleEvents;
 import io.github.danielosipov.anatomica.internal.client.AnatomicaClient;
 import io.github.danielosipov.anatomica.internal.content.AnatomicaContent;
+import io.github.danielosipov.anatomica.internal.content.AttachOnUse;
 import io.github.danielosipov.anatomica.internal.command.AnatomicaCommands;
 import io.github.danielosipov.anatomica.internal.data.AnatomicaDataReloadListener;
 import io.github.danielosipov.anatomica.internal.gametest.AnatomicaGameTests;
@@ -81,6 +82,8 @@ public final class AnatomicaMod {
         gameBus.addListener(DeficitEnforcement::onLoggedOut);
         gameBus.addListener(DeficitEnforcement::onClientInformationUpdated);
         gameBus.addListener(DeficitEnforcement::onRightClickItem);
+        // After it, so that who has no hands to use an item cannot attach one either.
+        gameBus.addListener(AttachOnUse::onRightClickItem);
         gameBus.addListener(DeficitEnforcement::onRightClickBlock);
         gameBus.addListener(DeficitEnforcement::onUseItemStart);
         gameBus.addListener(DeficitEnforcement::onUseItemTick);

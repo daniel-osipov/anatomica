@@ -110,6 +110,10 @@ ITEMS.registerItem("cyber_arm", props -> new Item(props.component(
 Then name it in the implant's JSON, `"item": "yourmod:cyber_arm"`. `createImplant`, mob loot and the creative tab use it
 instead of the generic implant item.
 
+Players attach the item with a right click if the implant's JSON has `"attach_on_use": true`, so your item class needs no
+`use` method for that. Your mod can also switch it on for body parts, see "Attaching with a right click" in the datapack
+guide.
+
 An installed implant keeps the whole item it came from. Removal and death drops return that item, with its type,
 name and data, and with the implant's running cooldowns, maturation progress and hotkeys stored on it. Reinstalling
 the item restores them, so removing and reinstalling an implant cannot reset a `prevent_death` cooldown. If the item's

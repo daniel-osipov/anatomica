@@ -39,6 +39,7 @@ import java.util.Set;
  * @param items item IDs and {@code #tags} that count as this implant without its component (Spec 14.2.1)
  * @param item the item the implant is when it did not come from one, e.g. on a mob; empty for the generic one
  *             (Spec 14.2)
+ * @param attachOnUse whether using the item puts the implant into the first free place of its user (Spec 14.2.2)
  * @param variants the effective definition of each variant (Spec 5.1); a variant has none of its own
  * @param upkeep what the implant draws from a pool to stay powered (server only, Spec 6.2)
  * @param hud rows the implant adds to its owner's HUD, keyed by row ID (Spec 13)
@@ -64,6 +65,7 @@ public record ImplantDefinition(
         Optional<ImplantVisual> visual,
         List<String> items,
         Optional<AnatomicaId> item,
+        boolean attachOnUse,
         Map<String, ImplantDefinition> variants,
         Optional<Upkeep> upkeep,
         Map<String, HudItem> hud
@@ -136,7 +138,7 @@ public record ImplantDefinition(
     public ImplantDefinition withVariants(Map<String, ImplantDefinition> newVariants, JsonObject newRawJson) {
         return new ImplantDefinition(id, kind, targets, slotCategories, tags, condition, providedSlots, inheritFunctions,
                 providedFunctions, effects, customModelData, newRawJson, effectSet, resourceUses, maturation, onDeath,
-                visual, items, item, newVariants, upkeep, hud);
+                visual, items, item, attachOnUse, newVariants, upkeep, hud);
     }
 
     /** Builds a definition without variants; unset fields are empty or keep their JSON default. */
@@ -160,6 +162,7 @@ public record ImplantDefinition(
         private Optional<ImplantVisual> visual = Optional.empty();
         private List<String> items = List.of();
         private Optional<AnatomicaId> item = Optional.empty();
+        private boolean attachOnUse;
         private Optional<Upkeep> upkeep = Optional.empty();
         private Map<String, HudItem> hud = Map.of();
 
@@ -253,6 +256,11 @@ public record ImplantDefinition(
             return this;
         }
 
+        public Builder attachOnUse(boolean attachOnUse) {
+            this.attachOnUse = attachOnUse;
+            return this;
+        }
+
         public Builder upkeep(Optional<Upkeep> upkeep) {
             this.upkeep = upkeep;
             return this;
@@ -266,7 +274,7 @@ public record ImplantDefinition(
         public ImplantDefinition build() {
             return new ImplantDefinition(id, kind, targets, slotCategories, tags, condition, providedSlots,
                     inheritFunctions, providedFunctions, effects, customModelData, rawJson, effectSet, resourceUses,
-                    maturation, onDeath, visual, items, item, Map.of(), upkeep, hud);
+                    maturation, onDeath, visual, items, item, attachOnUse, Map.of(), upkeep, hud);
         }
     }
 }

@@ -5,6 +5,7 @@
   "targets": ["anatomica:left_eye", "anatomica:right_eye"],
   "items": ["minecraft:spider_eye"],
   "item": "minecraft:spider_eye",
+  "attach_on_use": true,
   "tags": ["anatomica_example:biological", "anatomica:biological"],
   "effects": {
     "night_eyes": { "type": "anatomica:mob_effect", "effect": "minecraft:night_vision" }
