@@ -18,6 +18,20 @@ Verify Anatomica end-to-end against a real headless NeoForge 1.21.1 dedicated se
 - **Isolation:** Two smoke instances **cannot** run concurrently because `:neoforge:runSmokeServer` hardcodes `neoforge/run-smoke/` and ports `25567`/`25577`. `smoke_rcon.py start` checks both ports and any tracked `server.pid` and refuses to double-drive a running server.
 - **Secrets:** No external secrets or logins are required. `smoke_rcon.py start` generates a per-run random RCON password via `secrets.token_hex(16)` and stores it mode `0600` in `$VERIFY_DIR/rcon.password` (outside the repository).
 
+## Playtest in the real game
+
+The global `playtest` skill reads [playtest.toml](playtest.toml) and [scenarios/](scenarios). It also runs the JUnit tests and the `:neoforge` GameTests. The person types `/playtest` for the whole job.
+
+```bash
+PT="python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py"   # from the repository root
+$PT plan        # what changed since it last passed, and what nothing covers
+$PT run body-model-and-commands
+```
+
+Open every picture listed under `LOOK` and record it with `$PT --state-dir DIR judge NAME pass|fail "what you see"`.
+
+Its server has only the `anatomica` jar, without `anatomica_example`; the clients have both. Moved so far: a missing arm and its reset, seen by a second player. For everything else the scripts and recipes below stay the proof. Delete one only when a scenario proves the same.
+
 ## Launch
 
 Choose a unique run ID and an evidence directory outside git tracking, then start from an empty world directory (`neoforge/run-smoke/world` is wiped unless `--keep-world` is passed):

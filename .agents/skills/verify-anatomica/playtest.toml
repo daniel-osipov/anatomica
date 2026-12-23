@@ -1,0 +1,28 @@
+# Read by the /playtest skill. Fields: references/config.md of that skill. {name} comes from gradle.properties.
+mod_id = "anatomica"
+gradle_project = ":neoforge"
+build = ["./gradlew", ":neoforge:jar", "--console=plain"]
+jar = "neoforge/build/libs/{mod_id}-neoforge-{minecraft_version}-{mod_version}.jar"
+# The jar holds all three. The server runs without the example mod; the clients have it, because runClient loads it.
+sources = ["core/src/main", "api/src/main", "neoforge/src/main"]
+ignore = ["neoforge/src/main/java/**/gametest/**"]
+resources = ["neoforge/src/main/resources"]
+always = ["gradle.properties", "settings.gradle", "neoforge/build.gradle", "core/build.gradle", "api/build.gradle"]
+spec = ["docs/SPEC.md", "README.md", "CHANGELOG.md"]
+ready = ["Anatomica initialized (API bootstrap active)", "Loaded Anatomica data:"]
+reset = ["anatomica reset {player}"]
+
+[[tests]]
+name = "gametests"
+command = ["./gradlew", ":neoforge:runGameTestServer", "--console=plain"]
+expect = 'All (\d+) required tests passed'
+minimum = 143
+covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/main"]
+
+# Gradle does not print how many tests ran, so the reports are counted.
+[[tests]]
+name = "junit"
+command = ["sh", "-c", "./gradlew :core:test --rerun :neoforge:test --rerun --console=plain && echo JUnit tests: $(cat core/build/test-results/test/*.xml neoforge/build/test-results/test/*.xml | grep -c '<testcase ')"]
+expect = 'JUnit tests: (\d+)'
+minimum = 422
+covers = ["core/src", "api/src/main", "neoforge/src"]
