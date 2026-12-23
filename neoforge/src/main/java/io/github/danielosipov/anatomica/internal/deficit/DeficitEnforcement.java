@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.CandleCakeBlock;
 import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -161,6 +162,13 @@ public final class DeficitEnforcement {
         if ((block instanceof CakeBlock || block instanceof CandleCakeBlock)
                 && DeficitAccess.enforced(event.getEntity()).noNutrition().isPresent()) {
             event.setUseBlock(TriState.FALSE);
+        }
+    }
+
+    /** Who sees nothing cannot stare at an Enderman (Spec 9.10). */
+    public static void onEnderManAnger(EnderManAngerEvent event) {
+        if (DeficitAccess.sight(event.getPlayer()).isBlind()) {
+            event.setCanceled(true);
         }
     }
 

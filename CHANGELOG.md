@@ -27,9 +27,12 @@ the new version.
 - `RegisterAbilityKeysEvent`: give an ability a key of your mod's own, which works without assigning a hotkey first.
 - `AbilityEvent.Released`, `on_release` actions in `active_ability`, and `AbilityKeys.isHeld` on the client: abilities know
   when their key goes up.
+- Effect `anatomica:cover_sight`: darkens half of the owner's screen, or all of it, without a deficit.
+  `BodyView.isSightCovered` and `BodyView.isBlind` tell mods about it.
 - `ValidationResult.lostFunctions()`. The `function_lost` warning behind it is now documented.
 
 ### Changed
+- Endermen ignore the look of a player who sees nothing, whether the eyes are covered or missing.
 - `BodyView.slots()` lists the slots of a part in the order of the body files.
 - The guides cover Gradle setup from the GitHub releases, textures that end a limb early, and cuboid coordinates.
 

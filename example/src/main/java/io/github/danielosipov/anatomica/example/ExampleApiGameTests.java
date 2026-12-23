@@ -8,7 +8,6 @@ import io.github.danielosipov.anatomica.api.body.Functions;
 import io.github.danielosipov.anatomica.api.body.PartOrigin;
 import io.github.danielosipov.anatomica.api.body.PartView;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
-import io.github.danielosipov.anatomica.api.body.SlotInfo;
 import io.github.danielosipov.anatomica.api.item.ItemService;
 import io.github.danielosipov.anatomica.api.procedure.Procedure;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
@@ -206,7 +205,7 @@ public final class ExampleApiGameTests {
         BodyView batteries = AnatomicaApi.body(other).orElseThrow();
         helper.assertTrue(!b1.instanceId().equals(b2.instanceId()) && batteries.implants().size() == 2, "Distinct instances");
         helper.assertTrue(batteries.countImplantsWithTag(ex("power")) == 2, "implant_patches added the power tag");
-        helper.assertTrue(batteries.slots().values().stream().noneMatch(SlotInfo::isFree), "Both bays occupied");
+        helper.assertTrue(!batteries.isFree(bayA) && !batteries.isFree(bayB), "Both bays occupied");
         helper.succeed();
     }
 

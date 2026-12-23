@@ -80,7 +80,7 @@ boolean canSeeLeft = AnatomicaApi.body(player)
   someone else's full body in a GUI, open an inspection (section 6). A mob has a body here only while it looks
   different from a natural one.
 - Useful queries: `parts()`, `functions()`, `implants()`, `slots()`, `markers()`, `resources()`,
-  `abilities(instanceId)`, `hotkeys(instanceId)`, `activeDeficits()`, `isUnmodified()`, `isSkinless()`,
+  `abilities(instanceId)`, `hotkeys(instanceId)`, `activeDeficits()`, `isBlind()`, `isSightCovered(sight)`, `isUnmodified()`, `isSkinless()`,
   `countImplantsWithTag(tag)`.
 
 ## 3. Add content with JSON

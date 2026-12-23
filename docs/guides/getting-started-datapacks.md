@@ -148,6 +148,20 @@ Hooks react to events, `requirements` gate any effect, and a toggle switches eff
 - Both run on the client, so they take no `requirements`. To make a zoom cost energy, let a toggle ability with
   `drain_per_tick` list it in `controls`.
 
+### Covering the sight
+
+```json
+"dark": { "type": "anatomica:cover_sight", "side": "host", "coverage": 0.46, "soft_edge": 0.08 }
+```
+
+- Darkens the owner's screen like a missing eye, but the eye stays healthy: no function is lost and no deficit starts. It
+  works in Creative too.
+- `side` is `host` (default: the side of the part or slot the implant is on), `left`, `right` or `both`. A slot on the head
+  has to name its side, see [Looks](#looks).
+- `coverage` and `soft_edge` are fractions of the screen width; without them `model/sight.json` counts.
+- With both halves covered or lost, the whole screen is black and Endermen ignore the player's look.
+- Like `fov` and `zoom` it takes no `requirements`. Let a toggle control it to make it switchable.
+
 ### The HUD
 
 Abilities with a hotkey show in the HUD by themselves. A `hud` block on the implant shows more:

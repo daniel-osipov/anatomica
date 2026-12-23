@@ -1,0 +1,11 @@
+{
+  "_source": "Example: one slot in front of each eye; the head has no side, so the slots name theirs",
+  "parts": {
+    "anatomica:head": {
+      "slots": {
+        "left_brow": { "category": "anatomica_example:brow", "side": "left" },
+        "right_brow": { "category": "anatomica_example:brow", "side": "right" }
+      }
+    }
+  }
+}

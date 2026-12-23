@@ -122,6 +122,28 @@ public interface BodyView {
     }
 
     /**
+     * Returns whether an implant covers this half of the owner's sight ({@code anatomica:cover_sight}, Spec 9.10). A
+     * cover is not a deficit: the body keeps the function, and {@link #hasFunction} does not tell. Always {@code false}
+     * for appearance-only views.
+     *
+     * @param sight {@link Functions#LEFT_SIGHT} or {@link Functions#RIGHT_SIGHT}
+     * @return {@code true} if that half is covered; {@code false} for any other function
+     */
+    default boolean isSightCovered(ResourceLocation sight) {
+        return false;
+    }
+
+    /**
+     * Returns whether the owner sees nothing, because each half of the sight is covered or lost to a deficit (Spec 9.10).
+     * This describes the body alone, whatever the game mode. Always {@code false} for appearance-only views.
+     *
+     * @return {@code true} if the body is blind
+     */
+    default boolean isBlind() {
+        return false;
+    }
+
+    /**
      * Returns the active implants with a {@code visual} block, in install order. Unlike {@link #implants()} this is
      * also filled for appearance-only views, so client renderers can use it for every player and corpse.
      *

@@ -2,8 +2,13 @@ package io.github.danielosipov.anatomica.internal.storage;
 
 import io.github.danielosipov.anatomica.api.AnatomicaApiProvider;
 import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Functions;
 import io.github.danielosipov.anatomica.api.decay.FreshnessApi;
 import io.github.danielosipov.anatomica.api.mob.MobBodyService;
+import io.github.danielosipov.anatomica.core.data.ModelSections;
+import io.github.danielosipov.anatomica.core.deficit.DeficitConsequence.Side;
+import io.github.danielosipov.anatomica.core.deficit.DeficitProfile;
+import io.github.danielosipov.anatomica.core.view.SightCover;
 import io.github.danielosipov.anatomica.internal.body.BodyHolders;
 import io.github.danielosipov.anatomica.internal.decay.FreshnessServiceImpl;
 import io.github.danielosipov.anatomica.api.body.ImplantInstance;
@@ -359,6 +364,23 @@ public final class BodyApiImpl implements AnatomicaApiProvider {
         @Override
         public List<VisibleImplant> visibleImplants() {
             return toApiVisible(evaluated.appearance());
+        }
+
+        @Override
+        public boolean isSightCovered(ResourceLocation sight) {
+            Objects.requireNonNull(sight, "sight");
+            return sight.equals(Functions.LEFT_SIGHT) && sightCover().covers(Side.LEFT)
+                    || sight.equals(Functions.RIGHT_SIGHT) && sightCover().covers(Side.RIGHT);
+        }
+
+        @Override
+        public boolean isBlind() {
+            return sightCover().withLost(DeficitProfile.of(pack.deficits(), evaluated).sightLoss(),
+                    pack.model(ModelSections.SIGHT)).isBlind();
+        }
+
+        private SightCover sightCover() {
+            return SightCover.of(pack, records, evaluated);
         }
 
         @Override

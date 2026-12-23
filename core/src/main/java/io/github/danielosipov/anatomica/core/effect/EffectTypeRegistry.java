@@ -37,6 +37,7 @@ public final class EffectTypeRegistry {
     public static final AnatomicaId EFFECT_IMMUNITY = CoreIds.id("effect_immunity");
     public static final AnatomicaId CONCEAL = CoreIds.id("conceal");
     public static final AnatomicaId FOV = CoreIds.id("fov");
+    public static final AnatomicaId COVER_SIGHT = CoreIds.id("cover_sight");
     public static final AnatomicaId ZOOM = CoreIds.id("zoom");
     public static final AnatomicaId DAMAGE = CoreIds.id("damage");
     public static final AnatomicaId HEAL = CoreIds.id("heal");
@@ -62,7 +63,8 @@ public final class EffectTypeRegistry {
 
     static {
         java.util.Set<AnatomicaId> ids = new java.util.LinkedHashSet<>(Set.of(PROVIDES_FUNCTION, ATTRIBUTE_MODIFIER,
-                MOB_EFFECT, ACTIVE_ABILITY, PREVENT_DEATH, EFFECT_IMMUNITY, CONCEAL, FOV, ZOOM));
+                MOB_EFFECT, ACTIVE_ABILITY, PREVENT_DEATH, EFFECT_IMMUNITY, CONCEAL, FOV, ZOOM,
+                COVER_SIGHT));
         ids.addAll(CORE_ACTIONS);
         for (EffectBlock.HookKind kind : EffectBlock.HookKind.values()) {
             ids.add(CoreIds.id(kind.typePath()));

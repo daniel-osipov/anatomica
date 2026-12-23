@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -170,9 +171,10 @@ public final class EffectParser {
             throw f.error(REQUIREMENTS,
                     "provides_function takes no requirements; gate it with conditions, toggles or inactive reasons");
         }
-        if (block instanceof EffectBlock.Fov || block instanceof EffectBlock.Zoom) {
-            throw f.error(REQUIREMENTS,
-                    "fov and zoom run on the client and take no requirements; gate them with a toggle's controls");
+        if (block instanceof EffectBlock.Fov || block instanceof EffectBlock.Zoom
+                || block instanceof EffectBlock.CoverSight) {
+            throw f.error(REQUIREMENTS, "fov, zoom and cover_sight run on the client and take no requirements; "
+                    + "gate them with a toggle's controls");
         }
         JsonFields req = f.object(REQUIREMENTS);
         Optional<Condition> body = req.raw("body").map(el ->
@@ -273,6 +275,14 @@ public final class EffectParser {
         if (type.equals(EffectTypeRegistry.ZOOM)) {
             requirePlacement(f, type, placement == Placement.IMPLANT);
             return Optional.of(zoom(f));
+        }
+        if (type.equals(EffectTypeRegistry.COVER_SIGHT)) {
+            requirePlacement(f, type, placement == Placement.IMPLANT);
+            return Optional.of(new EffectBlock.CoverSight(
+                    f.choice("side", EffectBlock.CoverSide.HOST, EffectBlock.CoverSide.values(),
+                            EffectBlock.CoverSide::wireName),
+                    f.has("coverage") ? OptionalDouble.of(f.positiveFraction("coverage")) : OptionalDouble.empty(),
+                    f.has("soft_edge") ? OptionalDouble.of(f.fraction("soft_edge")) : OptionalDouble.empty()));
         }
         for (EffectBlock.HookKind kind : EffectBlock.HookKind.values()) {
             if (type.equals(CoreIds.id(kind.typePath()))) {

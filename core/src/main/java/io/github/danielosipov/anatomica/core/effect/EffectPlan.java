@@ -224,6 +224,7 @@ public final class EffectPlan {
                     case EffectBlock.Conceal conceal -> conceals.add(conceal);
                     case EffectBlock.Fov ignored -> { }
                     case EffectBlock.Zoom ignored -> { }
+                    case EffectBlock.CoverSight ignored -> { }
                     case EffectBlock.Hook ignored -> { }
                     case EffectBlock.ProvidesFunction ignored -> { }
                     case EffectBlock.ActiveAbility ignored -> { }

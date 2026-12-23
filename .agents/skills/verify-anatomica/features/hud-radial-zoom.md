@@ -4,7 +4,7 @@ Verify M9b: abilities and zooms get **free hotkeys** stored per implant instance
 
 ## Sub-features
 
-- `m9b-datapack-load` loads 16 implants, `model/view.json` and `model/hud.json`. Broken `fov`, `zoom` and `hud` blocks are skipped with an error that names the file and field.
+- `m9b-datapack-load` loads 17 implants, `model/view.json` and `model/hud.json`. Broken `fov`, `zoom` and `hud` blocks are skipped with an error that names the file and field.
 - `hotkeys` covers `ability bind <key> <ref> <ability>` and `unbind`, travel on the item, one key for several abilities, the rate limit per ability, and rejected packets. Old slot bindings are dropped.
 - `ability-release` covers a mod's own key (`key.anatomica_example.overdrive`, unbound by default), holding, `on_release` and the first ready implant.
 - `radial-menu` covers hold and toggle mode, assigning, clearing, conflicts, pages, and movement while open.
@@ -43,9 +43,9 @@ Preconditions:
   ```
   Expect:
   - `Skipping implant 'verify:bad_level'` at `effects.z.levels[0]`: `Expected a FOV factor in (0, 1]`
-  - `Skipping implant 'verify:bad_requirements'` at `effects.f.requirements`: `fov and zoom run on the client and take no requirements`
+  - `Skipping implant 'verify:bad_requirements'` at `effects.f.requirements`: `fov, zoom and cover_sight run on the client and take no requirements`
   - `Skipping implant 'verify:bad_hud'` at `hud.h.ability`: `Expected the effect key of a toggle ability of this implant`
-  - The `Loaded Anatomica data:` line still reports `16 implants`.
+  - The `Loaded Anatomica data:` line still reports `17 implants`.
 - **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/hud-radial-zoom.log"`. Expect `All 143 required tests passed :)` and exit code `0`. The M9b tests live in `M9bGameTests`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `HotkeyTest`, `HotkeyMatcherTest`, `HotkeyPolicyTest`, `RadialLayoutTest`, `ZoomMathTest`, `ViewPlanTest`, `HudLayoutTest`, `HudRowsTest`, `NotificationQueueTest` and `InactiveDiffTest`.
 - **Client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** The checklist is in `docs/spikes/spike-19-radial-hotkeys-zoom.md`.

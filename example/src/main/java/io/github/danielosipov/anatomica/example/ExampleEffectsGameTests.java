@@ -7,6 +7,8 @@ import static io.github.danielosipov.anatomica.example.ExampleApiGameTests.runAl
 
 import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.BodyParts;
+import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Functions;
 import io.github.danielosipov.anatomica.api.body.ImplantInstance;
 import io.github.danielosipov.anatomica.api.body.InactiveReasons;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
@@ -30,6 +32,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -140,6 +146,54 @@ public final class ExampleEffectsGameTests {
         helper.assertTrue(EVENTS.remove(sp.getUUID()).equals(List.of(
                 "end:" + emp + ":REMOVED:false", "end:" + InactiveReasons.DISABLED + ":REMOVED:true")),
                 "End fires per reason");
+        helper.succeed();
+    }
+
+    private static SlotAddress brow(String side) {
+        return new SlotAddress.PartSlot(BodyParts.HEAD, side + "_brow");
+    }
+
+    /** Whether an Enderman would take {@code sp}'s look for a stare. */
+    private static boolean angers(GameTestHelper helper, ServerPlayer sp) {
+        EnderMan enderman = helper.spawnWithNoFreeWill(EntityType.ENDERMAN, 2, 1, 2);
+        boolean calm = CommonHooks.shouldSuppressEnderManAnger(enderman, sp, ItemStack.EMPTY);
+        enderman.discard();
+        return !calm;
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_sight_twoCoversBlindWithoutADeficit(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExBlinder");
+        helper.assertTrue(angers(helper, sp), "Two healthy eyes stare");
+        runAll(sp, BENCH, ProcedureStep.addExtension(AnatomicaApi.items().createImplant(ex("blinder")), brow("left")));
+        BodyView one = AnatomicaApi.body(sp).orElseThrow();
+        helper.assertTrue(one.isSightCovered(Functions.LEFT_SIGHT) && !one.isSightCovered(Functions.RIGHT_SIGHT),
+                "The slot names the side");
+        helper.assertTrue(!one.isBlind() && angers(helper, sp), "One eye still stares");
+
+        runAll(sp, BENCH, ProcedureStep.addExtension(AnatomicaApi.items().createImplant(ex("blinder")), brow("right")));
+        BodyView two = AnatomicaApi.body(sp).orElseThrow();
+        helper.assertTrue(two.isBlind() && !angers(helper, sp), "Nothing is seen, so nothing is stared at");
+        helper.assertTrue(two.hasFunction(Functions.LEFT_SIGHT) && two.activeDeficits().isEmpty(), "The eyes are healthy");
+
+        AnatomicaApi.runtime().disable(sp, two.implants().getFirst().instanceId(), 20);
+        helper.assertTrue(!AnatomicaApi.body(sp).orElseThrow().isBlind(), "An inactive cover covers nothing");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_sight_missingEyesCountAsCovered(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExEyeless");
+        runAll(sp, BENCH, ProcedureStep.remove(BodyParts.LEFT_EYE));
+        helper.assertTrue(angers(helper, sp), "One eye is left");
+        runAll(sp, BENCH, ProcedureStep.addExtension(AnatomicaApi.items().createImplant(ex("blinder")), brow("right")));
+        helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().isBlind() && !angers(helper, sp), "One missing, one covered");
+
+        ServerPlayer eyeless = patient(helper, "ExNoEyes");
+        runAll(eyeless, BENCH, ProcedureStep.remove(BodyParts.LEFT_EYE), ProcedureStep.remove(BodyParts.RIGHT_EYE));
+        BodyView body = AnatomicaApi.body(eyeless).orElseThrow();
+        helper.assertTrue(body.isBlind() && !body.isSightCovered(Functions.LEFT_SIGHT) && !angers(helper, eyeless),
+                "Both missing");
         helper.succeed();
     }
 }

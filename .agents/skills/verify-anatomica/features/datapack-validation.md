@@ -64,7 +64,7 @@ Preconditions:
   - `Skipping implant 'verify:bad_version'` at `schema_version`: `Unsupported schema_version 99 (max 1)`
   - No line names `good_null`, and the load line reports `17 implants` and `1 implant patches`: the good file loaded next to the broken ones.
   - The dump still shows `ProcedureConfig[defaultTotemMode=GUARANTEED_SUCCESS, vitalGraceTicks=200]`: one bad field discards the whole model file, also its valid `survive_only`.
-  - After the cleanup reload the load line reports `16 implants` again.
+  - After the cleanup reload the load line reports `17 implants` again.
 - **Pure Java.** `./gradlew :core:test :neoforge:test --rerun --console=plain 2>&1 | tee -a "$VERIFY_DIR/datapack-validation.log"` (use `set -o pipefail`). `JsonFieldsTest` covers the reading rules, `AnatomicaDataPackLoaderTest` and `DatapackSectionsTest` the fallback per section and the load order, `RuntimeModelConfigsTest` and `ModelConfigLoaderTest` the model files, and `ResourceManagerSourceTest` file names and IDs.
 
 ## Gotchas

@@ -109,6 +109,11 @@ public record EffectSet(Map<String, EffectBlock> blocks, Map<String, Requirement
         return ofType(EffectBlock.Zoom.class);
     }
 
+    /** {@code cover_sight} blocks keyed by their effect key. */
+    public Map<String, EffectBlock.CoverSight> sightCovers() {
+        return ofType(EffectBlock.CoverSight.class);
+    }
+
     /** Active abilities keyed by ability ID. */
     public Map<AnatomicaId, AbilityDefinition> abilities() {
         Map<AnatomicaId, AbilityDefinition> out = new LinkedHashMap<>();

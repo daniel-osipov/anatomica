@@ -88,6 +88,7 @@ public final class AnatomicaMod {
         gameBus.addListener(DeficitEnforcement::onAttackEntity);
         gameBus.addListener(DeficitEnforcement::onItemPickup);
         gameBus.addListener(DeficitEnforcement::onEffectApplicable);
+        gameBus.addListener(DeficitEnforcement::onEnderManAnger);
         gameBus.addListener(BreathingEnforcement::onBreathe);
         gameBus.addListener(BreathingEnforcement::onDrown);
         gameBus.addListener(DecayEvents::onPlayerTick);

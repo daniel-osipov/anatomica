@@ -28,7 +28,7 @@ Preconditions:
 - `$RUN_ID` and `$VERIFY_DIR` are exported outside the repository (`mkdir -p "$VERIFY_DIR"`).
 - Smoke server started cleanly via `smoke_rcon.py --state-dir "$VERIFY_DIR" start`, and `doctor` exited `0`.
 
-- **Verify data load.** Run `grep "Loaded Anatomica data:\|Skipping implant" neoforge/run-smoke/logs/latest.log | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `16 implants` and no `Skipping implant` line.
+- **Verify data load.** Run `grep "Loaded Anatomica data:\|Skipping implant" neoforge/run-smoke/logs/latest.log | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `17 implants` and no `Skipping implant` line.
 - **Predicate and functions are registered.** Run each with `python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/effects-2.log" "<command>"`:
   - `execute if predicate anatomica_example:crouching` → `Test failed` (known predicate; RCON has no `this` entity).
   - `function anatomica_example:lens_online` → `Running function anatomica_example:lens_online`.
@@ -54,7 +54,7 @@ Preconditions:
   - `verify:bad_sound` at `effects.h.actions.s`: `No key pitch in MapLike[...]; No key volume in MapLike[...]`. This message comes from the vanilla `PlaySoundEffect` codec.
   - `verify:bad_toggle` at `effects.t.controls`: `Unknown effect key 'missing'`
 
-  The `Loaded Anatomica data:` line still reports `16 implants`.
+  The `Loaded Anatomica data:` line still reports `17 implants`.
 - **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `All 143 required tests passed :)`, exit code `0`, and one log line `Spike 14: predicate requirement <n> ns/test, plan rebuild <n> us` (about 1.5 µs and 20–24 µs on the dev machine). The M7 tests are:
   - `m7_platingneedscrouchscalesandreflects`: standing loses the full 4.0 and the attacker is untouched. Crouched loses 2.0, and the zombie attacker is hurt by reflect. Generic damage passes the projectile filter untouched.
   - `m7_scaledstackingcountscopiesonce`: two copies, crouched, lose 1.0.

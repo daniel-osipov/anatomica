@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -211,6 +212,36 @@ public sealed interface EffectBlock {
             Objects.requireNonNull(overlay, "overlay");
             Objects.requireNonNull(soundIn, "soundIn");
             Objects.requireNonNull(soundOut, "soundOut");
+        }
+    }
+
+    /** Which half of the screen a cover darkens, by its JSON name. */
+    enum CoverSide {
+        /** The side of the part or slot the implant is on. */
+        HOST("host"), LEFT("left"), RIGHT("right"), BOTH("both");
+
+        private final String wireName;
+
+        CoverSide(String wireName) {
+            this.wireName = wireName;
+        }
+
+        public String wireName() {
+            return wireName;
+        }
+    }
+
+    /**
+     * {@code anatomica:cover_sight} (implants only): darkens the owner's screen like a missing eye, without a deficit.
+     *
+     * @param coverage fraction of the screen width; empty uses {@code model/sight.json}
+     * @param softEdge fraction of the screen width for the gradient; empty uses {@code model/sight.json}
+     */
+    record CoverSight(CoverSide side, OptionalDouble coverage, OptionalDouble softEdge) implements EffectBlock {
+        public CoverSight {
+            Objects.requireNonNull(side, "side");
+            Objects.requireNonNull(coverage, "coverage");
+            Objects.requireNonNull(softEdge, "softEdge");
         }
     }
 

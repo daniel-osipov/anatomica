@@ -4,7 +4,7 @@ Verify M8: implants with **`upkeep`** lose power by priority when a pool runs em
 
 ## Sub-features
 
-- `m8-datapack-load` loads 16 implants, `model/power.json`, `model/death.json` and `tags/anatomica/implant/mechanical.json`. Broken M8 definitions are skipped with an error that names the file and field; a broken variant drops only that variant.
+- `m8-datapack-load` loads 17 implants, `model/power.json`, `model/death.json` and `tags/anatomica/implant/mechanical.json`. Broken M8 definitions are skipped with an error that names the file and field; a broken variant drops only that variant.
 - `power-upkeep` covers shedding in the exact tick the pool runs empty, no restart below `restart_above`, a relog that does not restart anything, and events that `ImplantInactiveEvent.Start` cancellation cannot stop. An unpowered heart starts the grace timer.
 - `free-power` covers Creative and Spectator: no pool is consumed, nothing is unpowered, and the time there is not charged afterwards.
 - `max-attribute` covers gear that raises a pool's max, and a pool that is not clamped by a relog.
@@ -27,7 +27,7 @@ Preconditions:
 - `$RUN_ID` and `$VERIFY_DIR` are exported outside the repository (`mkdir -p "$VERIFY_DIR"`).
 - Smoke server started cleanly via `smoke_rcon.py --state-dir "$VERIFY_DIR" start`, and `doctor` exited `0`.
 
-- **Verify data load.** Run `grep "Loaded Anatomica data:\|Skipping implant" neoforge/run-smoke/logs/latest.log | tee -a "$VERIFY_DIR/power-items-surgery.log"`. Expect `16 implants` and no `Skipping implant` line.
+- **Verify data load.** Run `grep "Loaded Anatomica data:\|Skipping implant" neoforge/run-smoke/logs/latest.log | tee -a "$VERIFY_DIR/power-items-surgery.log"`. Expect `17 implants` and no `Skipping implant` line.
 - **Dump the tuning.** Run each with `python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/power-items-surgery.log" "<command>"`:
   - `anatomica data dump power` → `Power: PowerConfig[defaultRestartAbove=0.25, maxCatchUpSteps=4096]`.
   - `anatomica data dump death` → `Death: DeathConfig[keepImplants=FOLLOW_KEEP_INVENTORY]`.
@@ -59,7 +59,7 @@ Preconditions:
   - `Implant tag 'verify:loop' names unknown implant 'verify:nothing'` and `... is part of a cycle through '#verify:loop'`
   - `Item 'minecraft:spider_eye' is claimed by implants 'anatomica_example:spider_eye' and 'verify:eye_thief'; using 'anatomica_example:spider_eye'`
 
-  The `Loaded Anatomica data:` line reports `18 implants` (`bad_variant` and `eye_thief` load), and `16 implants` again after the cleanup reload.
+  The `Loaded Anatomica data:` line reports `19 implants` (`bad_variant` and `eye_thief` load), and `17 implants` again after the cleanup reload.
 - **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/power-items-surgery.log"`. Expect `All 143 required tests passed :)` and exit code `0`. The M8 tests live in `M8GameTests` (power), `M8ProcedureGameTests` (procedures, causes, refusals, drop chance, `on_death`), `ExampleItemsGameTests` and `ExampleSurgeryGameTests` (API only).
 - **Pure Java.** `set -o pipefail; ./gradlew :core:test --rerun --console=plain 2>&1 | tee -a "$VERIFY_DIR/power-items-surgery.log"`. Covers `PowerMathTest` (incl. the comparison with a tick-by-tick reference over random bodies, Spike 16), `ImplantVariantTest`, `ProcedureActionTest` and the `on_death` chance and `keep_implants` cases in the death tests.
 - **Client-only (blocked headless).** Needs a manual `./gradlew :neoforge:runClient` check; last done for M8 on 2026-12-15:

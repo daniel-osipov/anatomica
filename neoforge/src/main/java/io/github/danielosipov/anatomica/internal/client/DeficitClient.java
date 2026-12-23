@@ -9,6 +9,7 @@ import io.github.danielosipov.anatomica.core.data.WarningConfig;
 import io.github.danielosipov.anatomica.core.deficit.DeficitConsequence.Side;
 import io.github.danielosipov.anatomica.core.deficit.DeficitProfile;
 import io.github.danielosipov.anatomica.core.deficit.GraceTimers;
+import io.github.danielosipov.anatomica.core.view.SightCover;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.deficit.DeficitAccess;
@@ -34,8 +35,8 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Client side of deficits (Spec 9.6, 9.7, Spike 4): screen halves for lost sight, one-sided, mono or no hearing, and
- * the vital grace warning. Everything reads {@link DeficitAccess#enforced}, so Creative and Spectator are unaffected.
+ * Client side of deficits (Spec 9.6, 9.7, Spike 4): screen halves for lost or covered sight, one-sided, mono or no hearing, and
+ * the vital grace warning. Everything but covers reads {@link DeficitAccess#enforced}, so Creative and Spectator are unaffected.
  */
 public final class DeficitClient {
     private static final ResourceLocation SIGHT_LAYER = ResourceLocation.fromNamespaceAndPath(AnatomicaMod.MOD_ID, "sight");
@@ -59,20 +60,24 @@ public final class DeficitClient {
     }
 
     private static void renderSight(GuiGraphics g) {
-        DeficitProfile profile = profile();
-        if (profile.sightLoss().isEmpty()) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
             return;
         }
+        SightCover cover = DeficitAccess.sight(player);
+        if (cover.isBlind()) {
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), OPAQUE);
+            return;
+        }
+        cover.left().ifPresent(dark -> renderHalf(g, dark, true));
+        cover.right().ifPresent(dark -> renderHalf(g, dark, false));
+    }
+
+    private static void renderHalf(GuiGraphics g, SightConfig dark, boolean left) {
         int w = g.guiWidth();
         int h = g.guiHeight();
-        if (profile.sightLost(Side.BOTH)) {
-            g.fill(0, 0, w, h, OPAQUE);
-            return;
-        }
-        SightConfig config = AnatomicaRuntime.body().dataPack(true).model(ModelSections.SIGHT);
-        int covered = (int) (w * config.coverage());
-        int soft = (int) (w * config.softEdge());
-        boolean left = profile.sightLost(Side.LEFT);
+        int covered = (int) (w * dark.coverage());
+        int soft = (int) (w * dark.softEdge());
         if (left) {
             g.fill(0, 0, covered, h, OPAQUE);
         } else {
