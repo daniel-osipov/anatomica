@@ -665,7 +665,7 @@ Because the natural body belongs to the library, the library defines the **defau
 ### 14.2.2 Attaching by Use (0.2.0)
 - Using an item can attach it to its user without tools or a surgeon. This is **off by default**. An implant opts in with **`"attach_on_use": true`** in its definition (a variant can differ). Natural body parts are switched on for the whole world by adding `anatomica:body_part` to the item tag **`anatomica:attach_on_use`**, which ships empty.
 - The item goes to the first free place in body order, or to the last one while sneaking. It never replaces anything. Without a free place the user gets a message and the item is used normally, so a spider eye stays edible.
-- It is an ordinary procedure with the user as patient and surgeon and the cause `surgery`: conditions, spoilage and events apply. Using the item accepts every warning except a fatal one, which refuses the procedure. Reasons are shown above the hotbar. Who cannot use items (9.4) cannot attach them.
+- It is an ordinary procedure with the user as patient and surgeon and the cause `surgery`: conditions, spoilage and events apply. Using the item accepts every warning except a fatal one, which refuses the procedure. Reasons are shown above the hotbar. Who cannot use items (9.4) cannot attach them, and the fake players of machines never do.
 
 ### 14.3 Datapack vs. Config (Refined in v0.9)
 

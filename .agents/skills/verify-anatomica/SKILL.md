@@ -93,7 +93,7 @@ python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$V
 ## Run Modes & Reporting
 
 - **Scoped run** (after a feature or fix): run the relevant Gradle/JUnit check plus `start` → `doctor` → drive the affected `features/<name>.md` recipe(s) → `stop`.
-- **Full regression pass** (before milestone or release completion): run all mapped Gradle checks (`:core:test :api:javadoc :neoforge:test :example:compileJava :spikes:compileJava :api:jar :neoforge:jar`, `:neoforge:runGameTestServer` — expect `All 143 required tests passed` — and `:spikes:runGameTestServer` — expect 21) plus `python3 -I scripts/test_smoke_harness.py`, `python3 -I spikes/scripts/test_spike13.py`, `python3 -I scripts/test_bot_journey.py`, `bot_journey.py --state-dir "$VERIFY_DIR"` and then `bot_view.py --state-dir "$VERIFY_DIR"`, and drive every feature file in `features/` against a clean smoke server boot.
+- **Full regression pass** (before milestone or release completion): run all mapped Gradle checks (`:core:test :api:javadoc :neoforge:test :example:compileJava :spikes:compileJava :api:jar :neoforge:jar`, `:neoforge:runGameTestServer` — expect `All 153 required tests passed` — and `:spikes:runGameTestServer` — expect 21) plus `python3 -I scripts/test_smoke_harness.py`, `python3 -I spikes/scripts/test_spike13.py`, `python3 -I scripts/test_bot_journey.py`, `bot_journey.py --state-dir "$VERIFY_DIR"` and then `bot_view.py --state-dir "$VERIFY_DIR"`, and drive every feature file in `features/` against a clean smoke server boot.
 - **Summary format:** Report each feature with `pass` / `fail` / `blocked` (naming the exact unmet precondition for `blocked`) plus exact artifact paths under `$VERIFY_DIR`.
 
 ## Helpers

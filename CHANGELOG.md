@@ -5,16 +5,15 @@ separately:
 
 | Version | Current |
 |---|---|
-| Mod / API | `0.1.0` |
+| Mod / API | `0.2.0` |
 | JSON schema (`schema_version`) | `1` |
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `10` (client and server must match) |
 
-## Unreleased
+## 0.2.0
 
 The API and JSON changes are additive, and worlds from 0.1.0 load unchanged. Anatomica 0.1.0 ignores the new JSON fields
-without a message, so require the next version if you use them. The network protocol changed: client and server both need
-the new version.
+without a message, so require 0.2.0 if you use them. The network protocol changed: client and server both need 0.2.0.
 
 ### Added
 - Implant field `item`: the item an implant is when it did not come from one (mob loot, `createImplant`, the creative tab).

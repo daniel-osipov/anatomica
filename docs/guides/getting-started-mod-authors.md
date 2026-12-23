@@ -34,13 +34,13 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.danielosipov.anatomica:anatomica-api-1.21.1:0.1.0'
-    runtimeOnly 'io.github.danielosipov.anatomica:anatomica-neoforge-1.21.1:0.1.0' // dev runs; instead of run/mods/
+    compileOnly 'io.github.danielosipov.anatomica:anatomica-api-1.21.1:0.2.0'
+    runtimeOnly 'io.github.danielosipov.anatomica:anatomica-neoforge-1.21.1:0.2.0' // dev runs; instead of run/mods/
 }
 ```
 
 To use your own build, run `./gradlew :api:assemble :neoforge:assemble` in the Anatomica repository and use
-`compileOnly files('libs/anatomica-api-1.21.1-0.1.0.jar')`.
+`compileOnly files('libs/anatomica-api-1.21.1-0.2.0.jar')`.
 
 Declare the dependency in `neoforge.mods.toml`:
 
@@ -48,7 +48,7 @@ Declare the dependency in `neoforge.mods.toml`:
 [[dependencies.yourmod]]
     modId="anatomica"
     type="required"        # or "optional", see below
-    versionRange="[0.1.0,)"
+    versionRange="[0.2.0,)"
     ordering="AFTER"
     side="BOTH"
 ```

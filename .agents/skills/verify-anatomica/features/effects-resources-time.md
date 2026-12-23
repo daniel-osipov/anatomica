@@ -43,7 +43,7 @@ Preconditions:
   rm -rf "$D" && python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/effects-resources-time.log" reload
   ```
   Expect `Skipping resource 'verify:bad': ... at field 'base_max': Expected a finite number >= 0` and `Skipping resource 'verify:bad_tier': ... at field 'overflow_tiers.x.effects.f.type': Effect type 'anatomica:provides_function' is not allowed here`, and the `Loaded Anatomica data:` line still reports `2 resources`.
-- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-resources-time.log"`. Expect `All 143 required tests passed :)`, including:
+- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-resources-time.log"`. Expect `All 153 required tests passed :)`, including:
   - `m3_runtimecommandsandinspect`: disable, enable, `resource set`; an allocation `set` fails; `maturation set` hits stage 2; ability bind, activate, then cooldown; `inspect`; the dumps.
   - `m3_abilitypacketsrejectabuse`: a foreign instance, a malformed ID, a bad slot, the rate limit, and a spectator.
   - `m3_doublesneakisdetectedserverside`.

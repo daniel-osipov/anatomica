@@ -16,7 +16,7 @@ reset = ["anatomica reset {player}"]
 name = "gametests"
 command = ["./gradlew", ":neoforge:runGameTestServer", "--console=plain"]
 expect = 'All (\d+) required tests passed'
-minimum = 143
+minimum = 153
 covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/main"]
 
 # Gradle does not print how many tests ran, so the reports are counted.
@@ -24,5 +24,9 @@ covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/mai
 name = "junit"
 command = ["sh", "-c", "./gradlew :core:test --rerun :neoforge:test --rerun --console=plain && echo JUnit tests: $(cat core/build/test-results/test/*.xml neoforge/build/test-results/test/*.xml | grep -c '<testcase ')"]
 expect = 'JUnit tests: (\d+)'
-minimum = 422
+minimum = 435
 covers = ["core/src", "api/src/main", "neoforge/src"]
+
+# The example mod's key is unbound by default.
+[client_options]
+Slim = ["key_key.anatomica_example.overdrive:key.keyboard.g"]
