@@ -10,9 +10,14 @@ import io.github.danielosipov.anatomica.api.procedure.ProcedureCause;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureEvent;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
+import io.github.danielosipov.anatomica.core.CoreIds;
+import io.github.danielosipov.anatomica.core.body.BodyState;
+import io.github.danielosipov.anatomica.core.body.CorePartState;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
+import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.content.AnatomicaContent;
 import io.github.danielosipov.anatomica.internal.content.AttachOnUse;
+import io.github.danielosipov.anatomica.internal.storage.BodyAttachments;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -31,6 +36,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -77,6 +83,24 @@ public final class AttachOnUseGameTests {
             use(sp);
             helper.assertTrue(isMissing(sp, BodyParts.LEFT_ARM), "Without hands nobody can attach anything");
         });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void attachonuse_machinesDoNotOperateOnThemselves(GameTestHelper helper) {
+        ServerPlayer machine = FakePlayerFactory.getMinecraft(helper.getLevel());
+        machine.setData(BodyAttachments.BODY, BodyState.empty().withPartState(
+                AnatomicaRuntime.body().serverDataPack().schema(), CoreIds.LEFT_ARM, CorePartState.MISSING));
+        boolean kept;
+        try {
+            machine.setItemInHand(InteractionHand.MAIN_HAND, part(BodyParts.LEFT_ARM));
+            withTag(() -> use(machine));
+            kept = isMissing(machine, BodyParts.LEFT_ARM) && !machine.getMainHandItem().isEmpty();
+        } finally {
+            machine.getInventory().clearContent();
+            machine.removeData(BodyAttachments.BODY);
+        }
+        helper.assertTrue(kept, "The item of a machine's fake player stays an item");
         helper.succeed();
     }
 

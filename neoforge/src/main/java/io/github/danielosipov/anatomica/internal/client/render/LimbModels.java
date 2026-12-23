@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import org.joml.Vector3f;
 
 /**
  * Wide and slim player models used to draw single limbs with another texture (Spike 3): foreign skins, replacement
@@ -24,17 +25,17 @@ public final class LimbModels {
     }
 
     /**
-     * The x of the middle of {@code bone}'s box in model pixels, seen from the bone. An arm turns around a point beside its
-     * middle, and how far beside depends on its width.
+     * The middle of {@code bone}'s box in model pixels, seen from the bone. An arm turns around a point beside its middle,
+     * and how far beside depends on its width.
      */
-    static float centerX(ModelPart bone) {
-        float[] center = new float[1];
+    static Vector3f center(ModelPart bone) {
+        Vector3f center = new Vector3f();
         bone.visit(new PoseStack(), (pose, path, index, cube) -> {
             if (path.isEmpty() && index == 0) {
-                center[0] = (cube.minX + cube.maxX) / 2.0F;
+                center.set(cube.minX + cube.maxX, cube.minY + cube.maxY, cube.minZ + cube.maxZ).div(2.0F);
             }
         });
-        return center[0];
+        return center;
     }
 
     /** The model of the requested width, or {@code null} before the first resource load. */

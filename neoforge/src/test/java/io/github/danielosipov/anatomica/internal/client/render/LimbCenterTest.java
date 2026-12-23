@@ -21,13 +21,13 @@ class LimbCenterTest {
         for (boolean slim : List.of(false, true)) {
             float arm = slim ? 0.5F : 1.0F;
             Map.of("head", 0.0F, "body", 0.0F, "left_leg", 0.0F, "right_leg", 0.0F, "left_arm", arm, "right_arm", -arm)
-                    .forEach((bone, center) -> assertEquals(center, LimbModels.centerX(player(slim).getChild(bone)),
+                    .forEach((bone, center) -> assertEquals(center, LimbModels.center(player(slim).getChild(bone)).x(),
                             1.0E-4F, bone + (slim ? " slim" : " wide")));
         }
     }
 
     @Test
     void aBoneWithoutABoxIsItsOwnMiddle() {
-        assertEquals(0.0F, LimbModels.centerX(new ModelPart(List.of(), Map.of())));
+        assertEquals(0.0F, LimbModels.center(new ModelPart(List.of(), Map.of())).x());
     }
 }

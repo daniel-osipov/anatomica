@@ -43,7 +43,8 @@ public final class AttachOnUse {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
-        if (!isEnabled(stack, player.level().isClientSide())) {
+        // A machine that uses items would lose them in the body of its fake player.
+        if (player.isFakePlayer() || !isEnabled(stack, player.level().isClientSide())) {
             return;
         }
         Optional<BodyView> body = AnatomicaApi.body(player);

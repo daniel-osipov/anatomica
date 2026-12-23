@@ -375,7 +375,7 @@ public final class BodyApiImpl implements AnatomicaApiProvider {
 
         @Override
         public boolean isBlind() {
-            return sightCover().withLost(DeficitProfile.of(pack.deficits(), evaluated).sightLoss(),
+            return sightCover().with(DeficitProfile.of(pack.deficits(), evaluated).sightLoss(),
                     pack.model(ModelSections.SIGHT)).isBlind();
         }
 

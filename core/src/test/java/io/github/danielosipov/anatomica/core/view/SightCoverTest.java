@@ -111,12 +111,12 @@ class SightCoverTest {
     void lostSightCountsLikeACover() {
         SightConfig config = new SightConfig(0.5, 0.0);
         SightCover covered = cover(pack("host"), with(lid(A, "left_eye")));
-        SightCover both = covered.withLost(Set.of(Side.RIGHT), config);
+        SightCover both = covered.with(Set.of(Side.RIGHT), config);
         assertTrue(both.isBlind());
         assertEquals(Optional.of(config), both.right());
         assertEquals(new SightCover(Optional.of(new SightConfig(0.5, 0.1)), Optional.empty()),
-                covered.withLost(Set.of(Side.LEFT), config), "The wider one of each");
-        assertEquals(SightCover.NONE, SightCover.NONE.withLost(Set.of(), config));
+                covered.with(Set.of(Side.LEFT), config), "The wider one of each");
+        assertEquals(SightCover.NONE, SightCover.NONE.with(Set.of(), config));
     }
 
     @Test

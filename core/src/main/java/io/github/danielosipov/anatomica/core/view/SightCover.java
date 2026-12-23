@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * Which halves of the owner's screen are dark, and how (Spec 9.10): from {@code anatomica:cover_sight} blocks, and with
- * {@link #withLost} also from lost sight. A cover is no deficit: the eye below it still works.
+ * {@link #with} also from lost sight. A cover is no deficit: the eye below it still works.
  *
  * @param left the darkness on the left, if any
  * @param right the darkness on the right, if any
@@ -60,11 +60,6 @@ public record SightCover(Optional<SightConfig> left, Optional<SightConfig> right
         return out;
     }
 
-    /** Adds the sides whose sight is lost; they are dark as {@code config} says. */
-    public SightCover withLost(Set<Side> lost, SightConfig config) {
-        return with(lost, config);
-    }
-
     public boolean covers(Side side) {
         return switch (side) {
             case LEFT -> left.isPresent();
@@ -78,7 +73,8 @@ public record SightCover(Optional<SightConfig> left, Optional<SightConfig> right
         return left.isPresent() && right.isPresent();
     }
 
-    private SightCover with(Set<Side> sides, SightConfig config) {
+    /** Darkens {@code sides} too, as {@code config} says; what is darker already stays so. */
+    public SightCover with(Set<Side> sides, SightConfig config) {
         return new SightCover(sides.contains(Side.LEFT) ? darker(left, config) : left,
                 sides.contains(Side.RIGHT) ? darker(right, config) : right);
     }

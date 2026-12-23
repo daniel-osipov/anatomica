@@ -66,7 +66,6 @@ public record CuboidSpec(
     public CuboidSpec mirrored() {
         return new CuboidSpec(id, new Vec3(-(from.x() + size.x()), from.y(), from.z()), size, u, v, texture, textureWidth,
                 textureHeight, new Vec3(-pivot.x(), pivot.y(), pivot.z()),
-                new Vec3(rotation.x(), -rotation.y(), -rotation.z()), inflate, center,
-                mirror);
+                new Vec3(rotation.x(), -rotation.y(), -rotation.z()), inflate, center, mirror);
     }
 }

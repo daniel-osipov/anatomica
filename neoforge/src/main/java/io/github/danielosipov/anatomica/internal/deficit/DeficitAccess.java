@@ -35,7 +35,7 @@ public final class DeficitAccess {
         }
         AnatomicaDataPack pack = AnatomicaRuntime.body().dataPack(player.level().isClientSide());
         return SightCover.of(pack, player.getData(BodyAttachments.BODY).implants(), AnatomicaRuntime.body().evaluate(player))
-                .withLost(enforced(player).sightLoss(), pack.model(ModelSections.SIGHT));
+                .with(enforced(player).sightLoss(), pack.model(ModelSections.SIGHT));
     }
 
     /** Whether deficits do nothing: in Creative and Spectator (Spec 9.7), and always on mobs (Spec 4.1). */

@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import org.joml.Vector3f;
 
 /**
  * Draws arm and leg body part items as a 3D limb with the origin player's skin, slim or wide (Spec 12). Organs keep
@@ -77,12 +78,12 @@ public final class BodyPartItemRenderer extends BlockEntityWithoutLevelRenderer 
             return;
         }
         ModelPart bone = limb.get().bone(model);
-        float[] center = centerInPixels(bone);
+        Vector3f center = LimbModels.center(bone);
         pose.pushPose();
         // Item space is a unit cube; model space has y and z flipped (as vanilla's shield and trident items).
         pose.translate(0.5F, 0.5F, 0.5F);
         pose.scale(1.0F, -1.0F, -1.0F);
-        pose.translate(-center[0] / PIXELS_PER_BLOCK, -center[1] / PIXELS_PER_BLOCK, -center[2] / PIXELS_PER_BLOCK);
+        pose.translate(-center.x() / PIXELS_PER_BLOCK, -center.y() / PIXELS_PER_BLOCK, -center.z() / PIXELS_PER_BLOCK);
         for (ModelPart part : new ModelPart[] {bone, limb.get().playerOuter(model)}) {
             part.resetPose();
             part.x = 0.0F;
@@ -93,22 +94,6 @@ public final class BodyPartItemRenderer extends BlockEntityWithoutLevelRenderer 
             part.resetPose();
         }
         pose.popPose();
-    }
-
-    /** The limb's cube center, in model pixels relative to its pivot. */
-    private static float[] centerInPixels(ModelPart limb) {
-        float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE,
-                -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
-        limb.visit(new PoseStack(), (p, path, index, cube) -> {
-            bounds[0] = Math.min(bounds[0], cube.minX);
-            bounds[1] = Math.min(bounds[1], cube.minY);
-            bounds[2] = Math.min(bounds[2], cube.minZ);
-            bounds[3] = Math.max(bounds[3], cube.maxX);
-            bounds[4] = Math.max(bounds[4], cube.maxY);
-            bounds[5] = Math.max(bounds[5], cube.maxZ);
-        });
-        return new float[] {(bounds[0] + bounds[3]) / 2.0F, (bounds[1] + bounds[4]) / 2.0F,
-                (bounds[2] + bounds[5]) / 2.0F};
     }
 
     /** The limb of the stack's body part; empty for organs and systems, whose bone only says where they sit. */

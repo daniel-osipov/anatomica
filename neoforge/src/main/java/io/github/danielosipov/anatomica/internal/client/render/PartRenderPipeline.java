@@ -227,7 +227,7 @@ public final class PartRenderPipeline {
             float partialTick, boolean firstPerson, boolean baby, Function<RenderBone, ModelPart> bones,
             Function<RenderBone, ModelPart> boxes) {
         float centerX(RenderBone bone) {
-            return LimbModels.centerX(boxes.apply(bone));
+            return LimbModels.center(boxes.apply(bone)).x();
         }
 
         boolean draws(RenderBone bone) {
