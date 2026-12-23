@@ -229,7 +229,9 @@ The action `anatomica:procedure` changes the holder's body from a hook or an abi
 - `texture` is a 64×64 skin. Only the pixels of the replaced limb count. Transparent pixels stay empty, so a limb can end
   early, for example above a hook. A replacement without `texture` looks like the natural limb.
 - Cuboids use the pixels of the limb's bone: for an arm, the shoulder is at y = -2, the hand ends at y = 10, and -z is
-  forward. The middle of an arm is one pixel beside its bone, at x = -1 on the right and x = 1 on the left.
+  forward. The middle of an arm is one pixel beside its bone, at x = -1 on the right and x = 1 on the left (0.5 for slim arms).
+- With `"center": true`, x = 0 is the middle of the limb instead. Use it for anything around an arm: slim arms have another
+  middle than wide ones, and the box then fits both. It combines with `mirror`.
 - With `"mirror": true`, model the box for the right side; on the left it is mirrored. A slot on the head or torso can say
   which side it is on: `"slots": {"left_brow": {"category": "mypack:brow", "side": "left"}}`.
 

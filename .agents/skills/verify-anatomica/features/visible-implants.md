@@ -4,6 +4,7 @@ Verify that implants with a `visual` block (64×64 skin-format replacement textu
 
 ## Sub-features
 
+- `centered-cuboids`: `"center": true` (example `arm_blade`) puts a box on the middle of the arm, slim or wide; `LimbCenterTest` checks the numbers.
 - `visual-datapack-load` parses `visual` (`texture`, `arm_model` wearer|slim|wide, `outer_layer`, ID-keyed `cuboids`) and body part `render_bone`; invalid cuboids or a skin texture on an extension or non-limb replacement are skipped with an error naming file and field; `implant_patches/` can add or remove cuboids by ID.
 - `appearance-privacy` lists only active implants with a `visual` block (`BodyView.visibleImplants()`, wire `BodyAppearance.visibleImplants`), resolves the host part through implant-provided slots, and resyncs trackers when such an implant is disabled.
 - `limb-rendering` draws natural limbs with a player origin in that player's skin (slim/wide from the resolved donor skin, config `render_foreign_skins`) and replacements with `visual.texture`; mob origins use the wearer's skin.

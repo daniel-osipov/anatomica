@@ -72,6 +72,8 @@ public final class PartRenderPipeline {
     /** {@link #renderBody} color that leaves the textures untinted (opaque white). */
     public static final int NO_TINT = -1;
 
+    private static final float PIXELS_PER_BLOCK = 16.0F;
+
     private PartRenderPipeline() {}
 
     /** Every bone and outer layer {@link #hideLimbs} may hide, in a fixed order. */
@@ -134,7 +136,7 @@ public final class PartRenderPipeline {
             pose.popPose();
         }
         Frame frame = new Frame(holder, pose, buffers, light, overlay, partialTick, false, parent.young,
-                bone -> boneOf(parent, bone));
+                bone -> boneOf(parent, bone), bone -> drawnBone(parent, bone, appearance, wearer, pack));
         renderExtras(frame, appearance, pack);
     }
 
@@ -205,14 +207,29 @@ public final class PartRenderPipeline {
             }
         }
         Frame frame = new Frame(player, pose, buffers, light, OverlayTexture.NO_OVERLAY, partialTick, true,
-                false, b -> b == armBone ? bone : null);
+                false, b -> b == armBone ? bone : null, b -> bone);
         renderExtras(frame, appearance, pack);
         return true;
     }
 
-    /** One holder's draw call. {@code bones} returns {@code null} for bones not drawn now. */
+    /** The bone whose box is on the screen: this pipeline's own if it redraws the limb, else {@code parent}'s. */
+    private static ModelPart drawnBone(HumanoidModel<?> parent, RenderBone bone, BodyAppearance appearance,
+            Wearer wearer, AnatomicaDataPack pack) {
+        return Limb.of(bone).flatMap(limb -> limbOverride(appearance, limb.partId, wearer, pack)
+                .map(override -> LimbModels.get(override.slim())).map(limb::bone)).orElseGet(() -> boneOf(parent, bone));
+    }
+
+    /**
+     * One holder's draw call. {@code bones} returns {@code null} for bones not drawn now, and {@code boxes} the bone that
+     * has the box drawn there.
+     */
     private record Frame(Entity holder, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
-            float partialTick, boolean firstPerson, boolean baby, Function<RenderBone, ModelPart> bones) {
+            float partialTick, boolean firstPerson, boolean baby, Function<RenderBone, ModelPart> bones,
+            Function<RenderBone, ModelPart> boxes) {
+        float centerX(RenderBone bone) {
+            return LimbModels.centerX(boxes.apply(bone));
+        }
+
         boolean draws(RenderBone bone) {
             return bones.apply(bone) != null;
         }
@@ -242,6 +259,9 @@ public final class PartRenderPipeline {
                         .orElse(BodySide.NONE);
                 for (CuboidModelCache.BakedCuboid cuboid : CuboidModelCache.get(def.visual().get(), side)) {
                     frame.pushBone(bone);
+                    if (cuboid.center()) {
+                        frame.pose().translate(frame.centerX(bone) / PIXELS_PER_BLOCK, 0.0F, 0.0F);
+                    }
                     cuboid.part().render(frame.pose(),
                             frame.buffers().getBuffer(RenderType.entityCutoutNoCull(cuboid.texture())),
                             frame.light(), frame.overlay());
@@ -271,7 +291,7 @@ public final class PartRenderPipeline {
             ResourceLocation partId, Optional<VisibleImplant> implant, RenderBone bone) {
         for (BodyPartRenderLayer layer : layers) {
             frame.pushBone(bone);
-            layer.render(new Context(frame, view, partId, implant, frame.bones().apply(bone)));
+            layer.render(new Context(frame, view, partId, implant, bone, frame.bones().apply(bone)));
             frame.pose().popPose();
         }
     }
@@ -368,7 +388,12 @@ public final class PartRenderPipeline {
     }
 
     private record Context(Frame frame, BodyViewHolder view, ResourceLocation partId,
-            Optional<VisibleImplant> implant, ModelPart bone) implements BodyPartRenderContext {
+            Optional<VisibleImplant> implant, RenderBone renderBone, ModelPart bone) implements BodyPartRenderContext {
+        @Override
+        public float limbCenterX() {
+            return frame.centerX(renderBone);
+        }
+
         @Override
         public Entity entity() {
             return frame.holder();

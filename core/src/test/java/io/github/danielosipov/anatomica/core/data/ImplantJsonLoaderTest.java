@@ -236,17 +236,22 @@ class ImplantJsonLoaderTest {
     }
 
     @Test
-    void mirrorIsPerCuboidAndReachesClients() {
+    void mirrorAndCenterArePerCuboidAndReachClients() {
         Map<AnatomicaId, NamedJson> implants = baseImplants();
         implants.put(BLADE, named("ex:arm_blade", """
                 { "kind": "extension", "slot_categories": ["ex:arm_mount"], "visual": { "cuboids": {
                   "edge": { "from": [0,0,0], "size": [1,1,1], "texture": "ex:textures/entity/b.png", "texture_size": [16,16],
-                            "mirror": true } } } }"""));
+                            "mirror": true },
+                  "ring": { "from": [0,0,0], "size": [1,1,1], "texture": "ex:textures/entity/b.png", "texture_size": [16,16],
+                            "center": true } } } }"""));
         List<String> errors = new ArrayList<>();
         ImplantDefinition blade = load(implants, List.of(), errors).implants().get(BLADE);
         assertEquals(List.of(), errors);
-        assertTrue(blade.visual().orElseThrow().cuboids().get("edge").mirror());
-        assertTrue(onClient(blade).visual().orElseThrow().cuboids().get("edge").mirror());
+        for (ImplantDefinition def : List.of(blade, onClient(blade))) {
+            Map<String, CuboidSpec> cuboids = def.visual().orElseThrow().cuboids();
+            assertTrue(cuboids.get("edge").mirror() && !cuboids.get("edge").center());
+            assertTrue(cuboids.get("ring").center() && !cuboids.get("ring").mirror());
+        }
     }
 
     @Test

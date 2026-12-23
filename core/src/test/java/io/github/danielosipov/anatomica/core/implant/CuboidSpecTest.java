@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class CuboidSpecTest {
     private static CuboidSpec hook(Vec3 from, Vec3 pivot, Vec3 rotation) {
         return new CuboidSpec("hook", from, new Vec3(2f, 5f, 1f), 3, 4, AnatomicaId.of("ex", "textures/entity/hook.png"),
-                32, 16, pivot, rotation, 0.25f, true);
+                32, 16, pivot, rotation, 0.25f, true, true);
     }
 
     @Test

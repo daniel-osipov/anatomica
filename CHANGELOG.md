@@ -22,6 +22,7 @@ the new version.
 - `on_death.mob`: a separate route and chance for implants on mobs. Without it, `no_keep_inventory` still applies.
 - Cuboid field `mirror`: model a box for the right side and have it mirrored on the left. Slots of a body part can set their
   own `side`.
+- Cuboid field `center` and `BodyPartRenderContext.limbCenterX()`: place gear on the middle of an arm, slim or wide.
 - `ItemService.places(body, stack)`, `BodyView.isFree(address)`, `ProcedureStep.attach(stack, address)` and
   `detach(address)`: put an item where it fits without telling parts and slots apart.
 - `RegisterAbilityKeysEvent`: give an ability a key of your mod's own, which works without assigning a hotkey first.

@@ -45,6 +45,8 @@ Steps:
   - `skinless_foreign_arms.png`: both are muscle all over, the foreign arms too. The arms have the width of the body they are on.
   - `spectators.png`: two translucent heads. `Wide` has no skin, but the head shows as in Vanilla.
   - `sleeve_off.png`, `sleeve_on.png`, `sleeve_off_again.png`: the left arm of `Wide` is gray metal, then natural, then gray again. The small arm in the right hand of `Wide` is a severed body part item.
+  - `housings.png`: a darker box sits around the gray left arm of `Slim`, a skeleton and `Wide`, and sticks out equally far on both sides.
+  - `housing_first_person.png`: the gray right arm with the same box around it.
   - `legless.png`, `legless_dying.png`: `Slim` stands without legs, then falls over and lies **on** the ground, not in it. `Wide` stays unchanged.
 - **Watching.** Both scripts take `--watch`. A Minecraft window opens on the desktop, you are a spectator named `Viewer` and can fly around, the camera only jumps when the active player is more than 16 blocks away, the boss bar names the step, and the chat shows every result. Each step waits 2.5 seconds. Closing the window does not stop `bot_journey.py`; `bot_view.py` needs its client and fails. Use runs without `--watch` as proof.
 - **Evidence.** `$VERIFY_DIR/bot-journey.log` holds every call and reply, `bot-server-1.log` and `bot-server-2.log` the two server runs. `bot_view.py` writes `bot-view.log`, `bot-view-server.log` and `bot-view-client.log`.

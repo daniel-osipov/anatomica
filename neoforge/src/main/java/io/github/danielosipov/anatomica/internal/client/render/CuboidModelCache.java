@@ -22,8 +22,8 @@ import net.minecraft.util.Mth;
  * is on, so a datapack reload that changes a visual bakes it anew; cleared on logout.
  */
 public final class CuboidModelCache {
-    /** One baked cuboid and the texture it samples. */
-    public record BakedCuboid(ModelPart part, ResourceLocation texture) {}
+    /** One baked cuboid and the texture it samples; {@code center} moves it to the middle of the limb when drawn. */
+    public record BakedCuboid(ModelPart part, ResourceLocation texture, boolean center) {}
 
     private record Key(ImplantVisual visual, boolean leftSide) {}
 
@@ -57,7 +57,7 @@ public final class CuboidModelCache {
                             c.rotation().x() * Mth.DEG_TO_RAD, c.rotation().y() * Mth.DEG_TO_RAD,
                             c.rotation().z() * Mth.DEG_TO_RAD));
             ModelPart root = LayerDefinition.create(mesh, c.textureWidth(), c.textureHeight()).bakeRoot();
-            out.add(new BakedCuboid(root, IdConvert.toMc(c.texture())));
+            out.add(new BakedCuboid(root, IdConvert.toMc(c.texture()), c.center()));
         }
         return List.copyOf(out);
     }

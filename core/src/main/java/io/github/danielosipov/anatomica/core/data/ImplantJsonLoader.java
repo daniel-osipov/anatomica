@@ -453,7 +453,8 @@ public final class ImplantJsonLoader {
         return new CuboidSpec(id, from, size, uv[0], uv[1], f.id("texture"), textureSize[0], textureSize[1],
                 f.has("pivot") ? vec3(f, "pivot") : CuboidSpec.Vec3.ZERO,
                 f.has("rotation") ? vec3(f, "rotation") : CuboidSpec.Vec3.ZERO,
-                f.has("inflate") ? f.floatNumber("inflate") : 0f, f.bool("mirror", false));
+                f.has("inflate") ? f.floatNumber("inflate") : 0f, f.bool("center", false),
+                f.bool("mirror", false));
     }
 
     private static CuboidSpec.Vec3 vec3(JsonFields f, String key) {

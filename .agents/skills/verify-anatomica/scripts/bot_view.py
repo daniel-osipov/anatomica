@@ -7,6 +7,7 @@ Needs Linux with mutter, dbus-run-session and Xwayland. Exit code 0 means every 
 import argparse
 import gzip
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -92,6 +93,43 @@ def death_time(server: Server, name: str) -> int:
     return int(found.group(1)) if found else -1
 
 
+def housings(server: Server, client: Client, check: Checks, slim: Player, wide: Player) -> None:
+    """Shows the centered housing of the arm blade on every kind of arm. A disabled blade leaves only the housing."""
+    pack = server.game_dir / "world" / "datapacks" / "bot-view"
+    loadout = pack / "data" / "bot_view" / "anatomica" / "mob_loadout" / "bladed_skeleton.json"
+    loadout.parent.mkdir(parents=True, exist_ok=True)
+    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 48, "description": "bot_view.py"}}))
+    loadout.write_text(json.dumps({"schema_version": 1, "entities": ["minecraft:skeleton"], "chance": 0, "sets": [
+        {"weight": 1, "implants": [{"id": "anatomica_example:cyber_arm", "part": "anatomica:left_arm"},
+                                   {"id": "anatomica_example:arm_blade"}]}]}))
+    server.command("reload")
+    server.command(f"summon minecraft:skeleton 0.5 {STAGE_Y} 0.5 {{NoAI:1b,Silent:1b,Rotation:[0f,0f],"
+                   "ArmorItems:[{},{},{},{id:\"minecraft:glass\"}]}")
+    reply = server.command("anatomica mob assign @e[type=minecraft:skeleton] bot_view:bladed_skeleton")
+    check("the skeleton gets its implants", "1" in reply, reply)
+    for bot in (slim, wide):
+        bot.run("anatomica reset")
+        bot.run('anatomica install anatomica_example:cyber_arm "anatomica:left_arm"')
+        bot.run("anatomica install anatomica_example:arm_blade")
+        bot.run('anatomica disable "anatomica_example:arm_blade" 2000')
+    client.shot("housings")
+    server.scene("Housings around a slim, a skeleton's and a wide arm")
+    server.command("kill @e[type=minecraft:skeleton]")
+
+    server.command("gamemode survival Viewer")
+    server.command('execute as Viewer run anatomica install anatomica_example:cyber_arm "anatomica:right_arm"')
+    server.command("execute as Viewer run anatomica install anatomica_example:arm_blade")
+    server.command('execute as Viewer run anatomica disable "anatomica_example:arm_blade" 2000')
+    # The removed natural arm would be held in front of the new one.
+    server.command("clear Viewer")
+    client.shot("housing_first_person")
+    server.scene("The housing in first person")
+    server.command("execute as Viewer run anatomica reset")
+    server.command("gamemode spectator Viewer")
+    for bot in (slim, wide):
+        bot.run("anatomica reset")
+
+
 def look(server: Server, client: Client, check: Checks) -> None:
     for command in ("gamerule doMobSpawning false", "gamerule doDaylightCycle false", "time set 6000",
                     "kill @e[type=!minecraft:player]", "gamemode spectator Viewer"):
@@ -136,6 +174,8 @@ def look(server: Server, client: Client, check: Checks) -> None:
         check(f"the hologram switches for {name}", reply.endswith("SUCCESS"), reply)
         client.shot(name)
         server.scene(name.replace("_", " ").capitalize())
+
+    housings(server, client, check, slim, wide)
 
     # Slow ticks stretch the one second in which a dying player is visible. Without a corpse nothing hides them.
     for leg in ("left_leg", "right_leg"):

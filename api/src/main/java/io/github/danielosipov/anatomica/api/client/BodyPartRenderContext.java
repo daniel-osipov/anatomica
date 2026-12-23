@@ -53,6 +53,17 @@ public interface BodyPartRenderContext {
     ModelPart bone();
 
     /**
+     * Returns where the middle of the drawn limb is, seen from the bone, in model pixels (16 per block) along x. Head, torso
+     * and legs turn around their middle, so this is 0. An arm's is beside its bone, by a distance that depends on whether
+     * the arm drawn here is slim or wide.
+     *
+     * @return x of the limb's middle; divide by 16 to translate {@link #poseStack()}
+     */
+    default float limbCenterX() {
+        return 0.0F;
+    }
+
+    /**
      * Returns the pose stack, already in the bone's space. Push and pop around your own changes.
      *
      * @return the pose stack

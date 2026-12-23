@@ -12,7 +12,8 @@
         "uv": [0, 0],
         "texture": "anatomica:textures/entity/placeholder_attachment.png",
         "texture_size": [16, 16],
-        "inflate": 0.25
+        "inflate": 0.25,
+        "center": true
       }
     }
   },

@@ -1,5 +1,6 @@
 package io.github.danielosipov.anatomica.internal.client.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Function;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -20,6 +21,20 @@ public final class LimbModels {
     public static void bake(Function<ModelLayerLocation, ModelPart> baker) {
         wide = new PlayerModel<>(baker.apply(ModelLayers.PLAYER), false);
         slim = new PlayerModel<>(baker.apply(ModelLayers.PLAYER_SLIM), true);
+    }
+
+    /**
+     * The x of the middle of {@code bone}'s box in model pixels, seen from the bone. An arm turns around a point beside its
+     * middle, and how far beside depends on its width.
+     */
+    static float centerX(ModelPart bone) {
+        float[] center = new float[1];
+        bone.visit(new PoseStack(), (pose, path, index, cube) -> {
+            if (path.isEmpty() && index == 0) {
+                center[0] = (cube.minX + cube.maxX) / 2.0F;
+            }
+        });
+        return center[0];
     }
 
     /** The model of the requested width, or {@code null} before the first resource load. */
