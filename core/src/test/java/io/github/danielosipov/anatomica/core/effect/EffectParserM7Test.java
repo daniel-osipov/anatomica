@@ -221,4 +221,18 @@ class EffectParserM7Test {
                 {"c":{"type":"anatomica:conceal","implants":"ex:a","show_as":"gone"}}""")).getMessage()
                 .contains("show_as"));
     }
+
+    @Test
+    void anAbilityCanActOnRelease() {
+        AbilityDefinition ability = implant("""
+                {"hook":{"type":"anatomica:active_ability",
+                         "actions":{"fire":{"type":"anatomica:heal","amount":1}},
+                         "on_release":{"drop":{"type":"anatomica:heal","amount":2}}}}""")
+                .abilities().values().iterator().next();
+        assertEquals(Set.of("fire"), ability.actions().keySet());
+        assertEquals(Set.of("drop"), ability.releaseActions().keySet());
+        DataValidationException ex = assertThrows(DataValidationException.class, () -> implant("""
+                {"t":{"type":"anatomica:active_ability","mode":"toggle","on_release":{}}}"""));
+        assertTrue(ex.getMessage().contains("on_release"), ex.getMessage());
+    }
 }

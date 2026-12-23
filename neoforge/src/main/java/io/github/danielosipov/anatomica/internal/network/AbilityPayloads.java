@@ -27,13 +27,48 @@ public final class AbilityPayloads {
         return ResourceLocation.fromNamespaceAndPath(AnatomicaMod.MOD_ID, path);
     }
 
-    /** An ability was triggered by its hotkey or from the radial menu. */
-    public record Activate(UUID instanceId, ResourceLocation abilityId) implements CustomPacketPayload {
+    /**
+     * An ability was triggered by its hotkey or from the radial menu.
+     *
+     * @param held whether a key is down for it, so that a {@link Release} follows
+     */
+    public record Activate(UUID instanceId, ResourceLocation abilityId, boolean held) implements CustomPacketPayload {
         public static final Type<Activate> TYPE = new Type<>(id("ability_activate"));
         public static final StreamCodec<ByteBuf, Activate> STREAM_CODEC = StreamCodec.composite(
                 UUIDUtil.STREAM_CODEC, Activate::instanceId,
                 ResourceLocation.STREAM_CODEC, Activate::abilityId,
+                ByteBufCodecs.BOOL, Activate::held,
                 Activate::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** A mod's key was pressed: activate {@code abilityId} on the first implant that is ready. */
+    public record ActivateKey(ResourceLocation abilityId) implements CustomPacketPayload {
+        public static final Type<ActivateKey> TYPE = new Type<>(id("ability_activate_key"));
+        public static final StreamCodec<ByteBuf, ActivateKey> STREAM_CODEC =
+                ResourceLocation.STREAM_CODEC.map(ActivateKey::new, ActivateKey::abilityId);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * A key went up.
+     *
+     * @param instanceId the instance whose hotkey it was; empty for a mod's key
+     */
+    public record Release(ResourceLocation abilityId, Optional<UUID> instanceId) implements CustomPacketPayload {
+        public static final Type<Release> TYPE = new Type<>(id("ability_release"));
+        public static final StreamCodec<ByteBuf, Release> STREAM_CODEC = StreamCodec.composite(
+                ResourceLocation.STREAM_CODEC, Release::abilityId,
+                ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Release::instanceId,
+                Release::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

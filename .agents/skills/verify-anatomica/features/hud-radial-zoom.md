@@ -6,6 +6,7 @@ Verify M9b: abilities and zooms get **free hotkeys** stored per implant instance
 
 - `m9b-datapack-load` loads 16 implants, `model/view.json` and `model/hud.json`. Broken `fov`, `zoom` and `hud` blocks are skipped with an error that names the file and field.
 - `hotkeys` covers `ability bind <key> <ref> <ability>` and `unbind`, travel on the item, one key for several abilities, the rate limit per ability, and rejected packets. Old slot bindings are dropped.
+- `ability-release` covers a mod's own key (`key.anatomica_example.overdrive`, unbound by default), holding, `on_release` and the first ready implant.
 - `radial-menu` covers hold and toggle mode, assigning, clearing, conflicts, pages, and movement while open.
 - `hud` covers abilities, relevant pools, the example's element, and notifications.
 - `zoom` covers holding, levels, vignette, hidden hand, mouse speed, and the radial switch. Several zooms on one key act as one switch.
@@ -80,6 +81,7 @@ Preconditions:
      - `zoom_end.png`: `Zoom OFF`, normal view, hand visible.
   6. **Assigning in the menu.** Run `ci sleep:.3 down:r sleep:.4 abs:640,500 sleep:.3 key:e sleep:.3 shot:taken down:Control_L key:e up:Control_L sleep:.4 shot:assigned abs:640,360 sleep:.2 up:r`, then `rc 'anatomica inspect Tester'`. Expect `taken.png` to refuse `E` with a red line about the inventory key, `assigned.png` to show the new combination, and the `Hotkeys:` line to contain `ctrl+e=anatomica_example:overdrive`.
   7. **Edge path: a disabled implant.** Run `rc 'anatomica disable "anatomica_example:cyber_arm" 400 Tester'`, then `ci sleep:.3 shot:inactive`. Expect a red `inactive` after `Overdrive` in the HUD and the notification `Cyber Arm stopped working (disabled)`.
+     Then wait for the implant, bind the example's own key with `key_key.anatomica_example.overdrive:key.keyboard.j` in `options.txt` before the client starts, and run `ci down:j sleep:.5`, `rc 'data get entity Tester active_effects'`, `ci up:j sleep:.2` and the query again. Expect `minecraft:strength` alone while `J` is down and `minecraft:glowing` (1 s) right after it goes up.
   8. **Edge path: two toggle zooms on one key.** They act as one switch: a press turns one on, the next turns it off. The example's zoom is a held one, so a temporary datapack makes it a toggle.
      ```bash
      D=neoforge/run-smoke/world/datapacks/verify_toggle_zoom

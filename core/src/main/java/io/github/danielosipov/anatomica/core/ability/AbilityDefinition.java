@@ -15,6 +15,7 @@ import java.util.Set;
  * namespace plus the block key. A {@linkplain #toggle() toggle} switches on and off instead of running once.
  *
  * @param costs pool resources spent per activation (for a toggle: per switch-on)
+ * @param releaseActions run when the holder lets go of it; empty for a toggle
  */
 public record AbilityDefinition(
         AnatomicaId id,
@@ -22,6 +23,7 @@ public record AbilityDefinition(
         long cooldownTicks,
         Map<AnatomicaId, Double> costs,
         Map<String, EffectAction> actions,
+        Map<String, EffectAction> releaseActions,
         Optional<Toggle> toggle
 ) {
     /**
@@ -46,13 +48,8 @@ public record AbilityDefinition(
         }
         costs = Collections.unmodifiableMap(new LinkedHashMap<>(costs));
         actions = Collections.unmodifiableMap(new LinkedHashMap<>(actions));
+        releaseActions = Collections.unmodifiableMap(new LinkedHashMap<>(releaseActions));
         Objects.requireNonNull(toggle, "toggle");
-    }
-
-    /** A one-shot ability. */
-    public AbilityDefinition(AnatomicaId id, AbilityInput input, long cooldownTicks, Map<AnatomicaId, Double> costs,
-            Map<String, EffectAction> actions) {
-        this(id, input, cooldownTicks, costs, actions, Optional.empty());
     }
 
     public boolean isToggle() {

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * C-&gt;S ability input payloads.
  */
 public final class AnatomicaNetwork {
-    private static final String PROTOCOL_VERSION = "9";
+    private static final String PROTOCOL_VERSION = "10";
 
     private AnatomicaNetwork() {}
 
@@ -60,7 +60,13 @@ public final class AnatomicaNetwork {
         registrar.playToServer(AbilityPayloads.Activate.TYPE, AbilityPayloads.Activate.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         AbilityServerHandler.onActivate((ServerPlayer) context.player(), payload.instanceId(),
-                                payload.abilityId())));
+                                payload.abilityId(), payload.held())));
+        registrar.playToServer(AbilityPayloads.ActivateKey.TYPE, AbilityPayloads.ActivateKey.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        AbilityServerHandler.onActivateKey((ServerPlayer) context.player(), payload.abilityId())));
+        registrar.playToServer(AbilityPayloads.Release.TYPE, AbilityPayloads.Release.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> AbilityServerHandler.onRelease(
+                        (ServerPlayer) context.player(), payload.abilityId(), payload.instanceId())));
         registrar.playToServer(AbilityPayloads.VanillaTrigger.TYPE, AbilityPayloads.VanillaTrigger.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         AbilityServerHandler.onTrigger((ServerPlayer) context.player(), payload.trigger())));

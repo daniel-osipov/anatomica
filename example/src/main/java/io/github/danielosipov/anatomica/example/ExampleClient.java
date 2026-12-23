@@ -1,5 +1,6 @@
 package io.github.danielosipov.anatomica.example;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.danielosipov.anatomica.api.body.BodyParts;
@@ -7,8 +8,10 @@ import io.github.danielosipov.anatomica.api.body.BodyView;
 import io.github.danielosipov.anatomica.api.body.VisibleImplant;
 import io.github.danielosipov.anatomica.api.client.BodyPartRenderContext;
 import io.github.danielosipov.anatomica.api.client.HudElement;
+import io.github.danielosipov.anatomica.api.client.RegisterAbilityKeysEvent;
 import io.github.danielosipov.anatomica.api.client.RegisterBodyPartLayersEvent;
 import io.github.danielosipov.anatomica.api.client.RegisterHudElementsEvent;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -19,9 +22,10 @@ import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 /**
- * Client half of the example: an API-only HUD element and body part render layer (Spec 13, 17.2). The arm blade's JSON
+ * Client half of the example: an API-only ability key, HUD element and body part render layer (Spec 13, 17.2). The arm blade's JSON
  * cuboid draws the housing; this layer draws the extended blade, and retracts it while the implant is disabled.
  */
 @EventBusSubscriber(modid = AnatomicaExampleMod.MOD_ID, value = Dist.CLIENT)
@@ -32,7 +36,21 @@ public final class ExampleClient {
     private static final float HAND_Y = 0.125F;
     private static final float HAND_Z = -0.625F;
 
+    /** Activates the cyber arm's overdrive; unbound, so that it takes no key from anyone. */
+    private static final KeyMapping OVERDRIVE = new KeyMapping("key.anatomica_example.overdrive",
+            InputConstants.UNKNOWN.getValue(), "key.categories.anatomica_example");
+
     private ExampleClient() {}
+
+    @SubscribeEvent
+    static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(OVERDRIVE);
+    }
+
+    @SubscribeEvent
+    static void onRegisterAbilityKeys(RegisterAbilityKeysEvent event) {
+        event.register(OVERDRIVE, ResourceLocation.fromNamespaceAndPath(AnatomicaExampleMod.MOD_ID, "overdrive"));
+    }
 
     @SubscribeEvent
     static void onRegisterLayers(RegisterBodyPartLayersEvent event) {

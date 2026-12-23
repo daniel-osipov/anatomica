@@ -88,6 +88,26 @@ public abstract class AbilityEvent extends Event {
     }
 
     /**
+     * Fired when the holder lets go of an ability, before its {@code on_release} actions run. Every {@link Activated} of an
+     * ability that is not a toggle is followed by exactly one. It comes when the key goes up, or earlier if the holder
+     * opens a screen, dies, becomes a spectator or logs out, or if the implant is removed or becomes inactive. Without a
+     * key to hold (the radial menu, a Vanilla input, {@link RuntimeService#activateAbility}) it comes right after the
+     * ability's actions. The implant may be gone by then.
+     */
+    public static final class Released extends AbilityEvent {
+        /**
+         * Creates the event.
+         *
+         * @param holder the body holder
+         * @param instanceId the instance offering the ability
+         * @param abilityId the ability
+         */
+        public Released(LivingEntity holder, UUID instanceId, ResourceLocation abilityId) {
+            super(holder, instanceId, abilityId);
+        }
+    }
+
+    /**
      * Fired after a toggle ability switched (Spec 8.3): by activation, {@link RuntimeService#setToggle}, or a
      * depleted pool switching a draining toggle off. While off, the effects it controls are inactive with reason
      * {@link io.github.danielosipov.anatomica.api.body.InactiveReasons#TOGGLED_OFF}.

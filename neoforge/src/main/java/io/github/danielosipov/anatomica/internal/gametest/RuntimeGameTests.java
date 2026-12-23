@@ -124,8 +124,8 @@ public final class RuntimeGameTests {
         AbilityServerHandler.onAssignHotkey(sp, arm, ex("nope"), g);
         AbilityServerHandler.onAssignHotkey(sp, arm, ex("overdrive"), Optional.of("not a key!"));
         AbilityServerHandler.onAssignHotkey(sp, arm, ex("overdrive"), Optional.of("key_341"));
-        AbilityServerHandler.onActivate(sp, UUID.randomUUID(), ex("overdrive"));
-        AbilityServerHandler.onActivate(sp, arm, ex("nope"));
+        AbilityServerHandler.onActivate(sp, UUID.randomUUID(), ex("overdrive"), false);
+        AbilityServerHandler.onActivate(sp, arm, ex("nope"), false);
         AbilityServerHandler.onTrigger(sp, 99);
         AbilityServerHandler.onTrigger(sp, -5);
         helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().hotkeys(arm).isEmpty(),
@@ -137,7 +137,7 @@ public final class RuntimeGameTests {
                 "The second assignment in the same tick is rate-limited");
 
         sp.setGameMode(GameType.SPECTATOR);
-        AbilityServerHandler.onActivate(sp, arm, ex("overdrive"));
+        AbilityServerHandler.onActivate(sp, arm, ex("overdrive"), false);
         helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().abilities(arm).getFirst().cooldownRemainingTicks() == 0,
                 "Spectators cannot activate abilities");
         helper.succeed();

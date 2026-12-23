@@ -8,12 +8,13 @@ separately:
 | Mod / API | `0.1.0` |
 | JSON schema (`schema_version`) | `1` |
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
-| Network protocol | `9` (client and server must match) |
+| Network protocol | `10` (client and server must match) |
 
 ## Unreleased
 
-Everything here is additive. Anatomica 0.1.0 ignores the new JSON fields without a message, so require the next version
-if you use them.
+The API and JSON changes are additive, and worlds from 0.1.0 load unchanged. Anatomica 0.1.0 ignores the new JSON fields
+without a message, so require the next version if you use them. The network protocol changed: client and server both need
+the new version.
 
 ### Added
 - Implant field `item`: the item an implant is when it did not come from one (mob loot, `createImplant`, the creative tab).
@@ -23,6 +24,9 @@ if you use them.
   own `side`.
 - `ItemService.places(body, stack)`, `BodyView.isFree(address)`, `ProcedureStep.attach(stack, address)` and
   `detach(address)`: put an item where it fits without telling parts and slots apart.
+- `RegisterAbilityKeysEvent`: give an ability a key of your mod's own, which works without assigning a hotkey first.
+- `AbilityEvent.Released`, `on_release` actions in `active_ability`, and `AbilityKeys.isHeld` on the client: abilities know
+  when their key goes up.
 - `ValidationResult.lostFunctions()`. The `function_lost` warning behind it is now documented.
 
 ### Changed

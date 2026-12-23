@@ -38,6 +38,7 @@ public final class EffectParser {
     /** Effect keys become parts of attribute modifier IDs, so they use resource-location path characters. */
     private static final Pattern KEY_PATTERN = Pattern.compile("[a-z0-9_.-]+");
     private static final String REQUIREMENTS = "requirements";
+    private static final String ON_RELEASE = "on_release";
     private static final List<String> RESULT_KEYS = List.of("cancel", "scale", "add", "reflect");
 
     /**
@@ -293,11 +294,16 @@ public final class EffectParser {
                     }
                     yield Optional.empty();
                 }
-                case "toggle" -> Optional.of(toggle(f));
+                case "toggle" -> {
+                    if (f.json().has(ON_RELEASE)) {
+                        throw f.error(ON_RELEASE, "A \"mode\": \"toggle\" ability stays on when its key is released");
+                    }
+                    yield Optional.of(toggle(f));
+                }
                 default -> throw f.error("mode", "Expected \"activate\" or \"toggle\"");
             };
             AbilityDefinition ability = new AbilityDefinition(AnatomicaId.of(namespace, key), input, cooldown, costs,
-                    actions.actions(f), toggle);
+                    actions.actions(f), actions.actions(f, ON_RELEASE), toggle);
             return Optional.of(new EffectBlock.ActiveAbility(ability));
         }
         if (type.equals(EffectTypeRegistry.PREVENT_DEATH)) {

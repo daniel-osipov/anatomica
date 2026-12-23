@@ -6,6 +6,8 @@ package io.github.danielosipov.anatomica.api.effect;
 public enum EffectTrigger {
     /** An active ability was activated. */
     ABILITY,
+    /** The holder let go of an ability ({@code on_release}). */
+    ABILITY_RELEASE,
     /** The holder took damage ({@code on_damage_taken}). */
     DAMAGE_TAKEN,
     /** The holder damaged another entity ({@code on_attack}). */

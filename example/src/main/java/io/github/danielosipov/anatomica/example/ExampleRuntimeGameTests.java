@@ -55,6 +55,7 @@ public final class ExampleRuntimeGameTests {
     private static final Map<UUID, List<ImplantInactiveEvent.Cause>> DISABLE_ENDS = new HashMap<>();
     private static final Map<UUID, List<String>> STAGES = new HashMap<>();
     private static final Set<UUID> CANCEL_ABILITIES = new HashSet<>();
+    private static final Map<UUID, List<ResourceLocation>> RELEASED = new HashMap<>();
 
     private ExampleRuntimeGameTests() {}
 
@@ -69,6 +70,12 @@ public final class ExampleRuntimeGameTests {
             List<String> log = STAGES.get(e.holder().getUUID());
             if (log != null) {
                 log.add(e.counter() + ":" + e.stage());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((AbilityEvent.Released e) -> {
+            List<ResourceLocation> log = RELEASED.get(e.holder().getUUID());
+            if (log != null) {
+                log.add(e.abilityId());
             }
         });
         NeoForge.EVENT_BUS.addListener((AbilityEvent.Activate e) -> {
@@ -265,6 +272,20 @@ public final class ExampleRuntimeGameTests {
         runAll(sp, BENCH, ProcedureStep.remove(BodyParts.RIGHT_ARM));
         helper.assertTrue(AnatomicaApi.body(sp).orElseThrow().hotkeys(arm).isEmpty(),
                 "A removed instance takes its hotkeys along");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_runtime_activatingWithoutAKeyLetsGoAtOnce(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExRelease");
+        RELEASED.put(sp.getUUID(), new ArrayList<>());
+        runAll(sp, BENCH, ProcedureStep.replace(AnatomicaApi.items().createImplant(ex("cyber_arm")), BodyParts.LEFT_ARM));
+        UUID arm = only(sp, "cyber_arm").instanceId();
+        helper.assertTrue(runtime().activateAbility(sp, arm, ex("overdrive")) == ActivationResult.SUCCESS, "Overdrive fires");
+        helper.assertTrue(RELEASED.get(sp.getUUID()).equals(List.of(ex("overdrive"))), "Released once");
+        helper.assertTrue(sp.hasEffect(MobEffects.GLOWING), "on_release ran");
+        runtime().activateAbility(sp, arm, ex("overdrive"));
+        helper.assertTrue(RELEASED.remove(sp.getUUID()).size() == 1, "On cooldown, so nothing was activated or released");
         helper.succeed();
     }
 

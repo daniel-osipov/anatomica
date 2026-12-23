@@ -180,7 +180,20 @@ AnatomicaApi.notifications().send(player, new Notification(new ItemStack(Items.R
         Component.translatable("yourmod.low_power"), 0xFFFFFF));
 ```
 
-Players assign hotkeys to abilities themselves in the radial menu, so your mod needs no key mappings for them.
+Players assign hotkeys to abilities themselves in the radial menu, so your mod needs no key mappings for them. If an ability
+should have a key from the start, register a normal `KeyMapping` and connect it on the client's mod bus:
+
+```java
+@SubscribeEvent
+static void onRegisterAbilityKeys(RegisterAbilityKeysEvent event) {
+    event.register(FIRE_HOOK, ResourceLocation.fromNamespaceAndPath("yourmod", "hook")); // implant namespace + effect key
+}
+```
+
+Anatomica then sends the activation, and needs no packet of yours. With two such implants, the first one that is ready
+answers. `AbilityEvent.Released` follows every activation exactly once, when the key goes up or the player can no longer hold
+it. On the client, `AbilityKeys.isHeld(instanceId, abilityId)` tells whether the key is still down.
+
 
 Events are NeoForge events on `NeoForge.EVENT_BUS`. The example's `AnatomicaExampleMod` registers listeners for:
 

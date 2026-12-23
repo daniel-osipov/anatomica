@@ -1,9 +1,11 @@
 package io.github.danielosipov.anatomica.internal.client;
 
+import io.github.danielosipov.anatomica.api.client.AbilityKeys;
 import io.github.danielosipov.anatomica.api.client.BodyWidget;
 import io.github.danielosipov.anatomica.api.client.ClientNotifications;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.client.ability.AbilityInputHandler;
+import io.github.danielosipov.anatomica.internal.client.ability.HeldKeys;
 import io.github.danielosipov.anatomica.internal.client.ability.RadialMenu;
 import io.github.danielosipov.anatomica.internal.client.ability.ZoomController;
 import io.github.danielosipov.anatomica.internal.client.gui.BodyWidgetImpl;
@@ -37,6 +39,7 @@ public final class AnatomicaClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         BodyWidget.setFactory(BodyWidgetImpl::new);
         ClientNotifications.setSink(HudNotifications::show);
+        AbilityKeys.setTracker(HeldKeys::isHeld);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, AnatomicaArmorLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, AnatomicaBodyLayer::onAddLayers);
         modBus.addListener(MobBodyLayers::onAddLayers);
@@ -48,6 +51,7 @@ public final class AnatomicaClient {
         modBus.addListener(DeficitClient::onRegisterGuiLayers);
         modBus.addListener(AnatomicaHudLayer::onRegisterGuiLayers);
         modBus.addListener(AnatomicaHudLayer::onClientSetup);
+        modBus.addListener(HeldKeys::onClientSetup);
         modBus.addListener(ZoomController::onRegisterGuiLayers);
         modBus.addListener(RadialMenu::onRegisterGuiLayers);
         modBus.addListener(DeficitClient::onConfigReloading);
@@ -91,6 +95,7 @@ public final class AnatomicaClient {
         InspectedBodies.clear();
         HudNotifications.reset();
         ZoomController.reset();
+        HeldKeys.reset();
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

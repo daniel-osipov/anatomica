@@ -104,6 +104,9 @@ Hooks react to events, `requirements` gate any effect, and a toggle switches eff
   `on_incoming_damage` has `scale`, `add`, `cancel`, `reflect`), `on_death`, `on_jump`, `on_eat`, `on_tick`, and the
   lifecycle hooks `on_install`, `on_remove`, `on_inactive`, `on_active`, `on_respawn`. Actions target `self`,
   `attacker` or `target`.
+- An ability runs `actions` when it is activated and `on_release` when the player lets go of the key. From the radial menu,
+  or with an `input` other than `keybind`, `on_release` follows at once. It does not run if the implant stopped working in
+  the meantime. Toggles have no `on_release`.
 - Numbers may be level-based (`linear`, `clamped`, `lookup`, `fraction`, `levels_squared`, as in vanilla
   enchantments). The level is the number of copies of the implant on the body. `"stacking": "scaled"` at the top of the
   implant applies the effects once at that level instead of once per copy.

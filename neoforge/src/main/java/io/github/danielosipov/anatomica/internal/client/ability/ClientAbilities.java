@@ -132,7 +132,7 @@ public final class ClientAbilities {
         if (entry.zoom().isPresent()) {
             ZoomController.toggle(entry);
         } else {
-            send(new AbilityPayloads.Activate(entry.instanceId(), IdConvert.toMc(entry.id())));
+            send(new AbilityPayloads.Activate(entry.instanceId(), IdConvert.toMc(entry.id()), false));
         }
     }
 
@@ -141,7 +141,7 @@ public final class ClientAbilities {
                 hotkey.map(Hotkey::toString)));
     }
 
-    private static void send(CustomPacketPayload payload) {
+    static void send(CustomPacketPayload payload) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection != null) {
             AbilityClientInput.send(connection, payload);

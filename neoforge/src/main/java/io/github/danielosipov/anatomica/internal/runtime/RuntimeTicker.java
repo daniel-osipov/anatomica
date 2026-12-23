@@ -35,7 +35,11 @@ public final class RuntimeTicker {
     private RuntimeTicker() {}
 
     public static void onPlayerTickPost(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        AbilityServerHandler.releaseLost(player);
+        if (!player.isAlive()) {
             return;
         }
         long now = RuntimeClocks.worldTime(player.server);
@@ -88,10 +92,10 @@ public final class RuntimeTicker {
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             RuntimeServiceImpl.checkpointQuietly(player);
+            AbilityServerHandler.forget(player);
             PowerWatch.forget(player);
         }
         EffectReconciler.forget(event.getEntity());
-        AbilityServerHandler.forget(event.getEntity().getUUID());
         AnatomicaRuntime.body().forget(event.getEntity());
     }
 
@@ -114,7 +118,7 @@ public final class RuntimeTicker {
         if (event.getEntity() instanceof ServerPlayer player) {
             EffectReconciler.forget(player);
             PowerWatch.forget(player);
-            AbilityServerHandler.forget(player.getUUID());
+            AbilityServerHandler.forget(player);
         } else if (!(event.getEntity() instanceof Player)) {
             AnatomicaRuntime.body().forget(event.getEntity());
         }

@@ -278,6 +278,19 @@ public final class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public ActivationResult activateAbility(LivingEntity holder, UUID instanceId, ResourceLocation abilityId) {
+        boolean toggle = isToggle(holder, instanceId, abilityId);
+        ActivationResult result = activate(holder, instanceId, abilityId);
+        if (result == ActivationResult.SUCCESS && !toggle) {
+            release(holder, instanceId, abilityId);
+        }
+        return result;
+    }
+
+    /**
+     * {@link #activateAbility} for an ability that is held: unless it is a toggle, the caller has to {@link #release} it,
+     * once, after a success.
+     */
+    ActivationResult activate(LivingEntity holder, UUID instanceId, ResourceLocation abilityId) {
         Objects.requireNonNull(instanceId, "instanceId");
         Objects.requireNonNull(abilityId, "abilityId");
         if (!(holder instanceof ServerPlayer)) {
@@ -313,6 +326,36 @@ public final class RuntimeServiceImpl implements RuntimeService {
                 Optional.empty(), OptionalDouble.empty(), Optional.empty(), Optional.empty(), level),
                 done.get().ability().actions());
         return ActivationResult.SUCCESS;
+    }
+
+    /**
+     * Ends the activation of an ability that is not a toggle (Spec 8.3). The {@code on_release} actions need a living
+     * holder and the implant to be installed and working still.
+     */
+    void release(LivingEntity holder, UUID instanceId, ResourceLocation abilityId) {
+        AnatomicaId ability = IdConvert.toCore(abilityId);
+        NeoForge.EVENT_BUS.post(new AbilityEvent.Released(holder, instanceId, abilityId));
+        Optional<AbilityDefinition> working = definition(holder, instanceId, ability);
+        if (working.isEmpty() || !holder.isAlive() || holder.isSpectator()
+                || !AnatomicaRuntime.body().evaluate(holder).isEffective(instanceId)) {
+            return;
+        }
+        ImplantInstanceRecord inst = state(holder).implants().get(instanceId);
+        ActionExecutor.run(holder, new EffectContext(holder, Optional.of(instanceId),
+                Optional.of(IdConvert.toMc(inst.implantId())), EffectTrigger.ABILITY_RELEASE, Optional.empty(),
+                OptionalDouble.empty(), Optional.empty(), Optional.empty(), EffectHookDispatcher.level(holder, inst)),
+                working.get().releaseActions());
+    }
+
+    /** False for an unknown ability; activating it changes nothing either way. */
+    static boolean isToggle(LivingEntity holder, UUID instanceId, ResourceLocation abilityId) {
+        return holder instanceof ServerPlayer
+                && definition(holder, instanceId, IdConvert.toCore(abilityId)).filter(AbilityDefinition::isToggle).isPresent();
+    }
+
+    private static Optional<AbilityDefinition> definition(LivingEntity holder, UUID instanceId, AnatomicaId ability) {
+        return Optional.ofNullable(state(holder).implants().get(instanceId)).flatMap(pack()::implant)
+                .map(def -> def.abilities().get(ability));
     }
 
     @Override

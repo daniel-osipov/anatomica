@@ -139,7 +139,8 @@ public interface RuntimeService {
     /**
      * Activates an ability after the library's checks (attached, no inactive reason, requirements, cooldown, resources)
      * and {@link AbilityEvent.Activate}, then runs its actions. A toggle ability switches instead (costs only when
-     * switching on) and fires {@link AbilityEvent.Toggled}.
+     * switching on) and fires {@link AbilityEvent.Toggled}. Any other ability is let go of at once, see
+     * {@link AbilityEvent.Released}.
      *
      * @param holder the body holder
      * @param instanceId the installed instance

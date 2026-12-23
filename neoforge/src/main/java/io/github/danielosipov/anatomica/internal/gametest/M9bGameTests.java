@@ -12,6 +12,7 @@ import io.github.danielosipov.anatomica.api.procedure.Procedure;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSource;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
 import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
+import io.github.danielosipov.anatomica.api.runtime.AbilityEvent;
 import io.github.danielosipov.anatomica.api.runtime.ActivationResult;
 import io.github.danielosipov.anatomica.api.runtime.BindResult;
 import io.github.danielosipov.anatomica.api.runtime.Hotkey;
@@ -28,6 +29,7 @@ import io.github.danielosipov.anatomica.internal.network.AnatomicaNetwork;
 import io.github.danielosipov.anatomica.internal.network.BodyStreamCodecs;
 import io.github.danielosipov.anatomica.internal.network.NotificationPayload;
 import io.github.danielosipov.anatomica.internal.runtime.AbilityServerHandler;
+import io.github.danielosipov.anatomica.internal.runtime.RuntimeTicker;
 import io.github.danielosipov.anatomica.internal.storage.BodyAttachments;
 import io.github.danielosipov.anatomica.internal.storage.OwnerResources;
 import io.netty.buffer.ByteBuf;
@@ -39,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -46,9 +49,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -170,13 +177,101 @@ public final class M9bGameTests {
         }
         for (UUID arm : arms) {
             helper.assertTrue(body(sp).hotkeys(arm).equals(Map.of(OVERDRIVE, Hotkey.key('G'))), "Same key on both");
-            AbilityServerHandler.onActivate(sp, arm, OVERDRIVE);
+            AbilityServerHandler.onActivate(sp, arm, OVERDRIVE, false);
         }
         for (UUID arm : arms) {
             helper.assertTrue(AnatomicaApi.runtime().activateAbility(sp, arm, OVERDRIVE) == ActivationResult.ON_COOLDOWN,
                     "Both activations passed the rate limit");
         }
         helper.succeed();
+    }
+
+    /** Logs every ability {@code sp} lets go of from now on, by instance. */
+    private static List<UUID> released(ServerPlayer sp) {
+        List<UUID> log = new ArrayList<>();
+        UUID player = sp.getUUID();
+        NeoForge.EVENT_BUS.addListener((AbilityEvent.Released e) -> {
+            if (e.holder().getUUID().equals(player)) {
+                log.add(e.instanceId());
+            }
+        });
+        return log;
+    }
+
+    private static UUID armOn(GameTestHelper helper, ServerPlayer sp) {
+        operate(helper, sp, ProcedureStep.replace(implant("cyber_arm"), BodyParts.LEFT_ARM));
+        return only(sp, "cyber_arm");
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void m9b_aHeldHotkeyIsReleasedOnce(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "M9bHolder");
+        UUID arm = armOn(helper, sp);
+        List<UUID> released = released(sp);
+        AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.of(arm));
+        helper.assertTrue(released.isEmpty(), "Nothing was held yet");
+        AbilityServerHandler.onActivate(sp, arm, OVERDRIVE, true);
+        RuntimeTicker.onPlayerTickPost(new PlayerTickEvent.Post(sp));
+        helper.assertTrue(released.isEmpty() && !sp.hasEffect(MobEffects.GLOWING), "Still held");
+        AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.empty());
+        helper.assertTrue(released.isEmpty(), "Another key");
+        AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.of(arm));
+        AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.of(arm));
+        helper.assertTrue(released.equals(List.of(arm)) && sp.hasEffect(MobEffects.GLOWING), "Once: " + released);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void m9b_whoCannotHoldAnyLongerLetsGo(GameTestHelper helper) {
+        Map<String, BiConsumer<ServerPlayer, UUID>> endings = Map.of(
+                "M9bRemoved", (sp, arm) -> operate(helper, sp, ProcedureStep.remove(BodyParts.LEFT_ARM)),
+                "M9bDisabled", (sp, arm) -> AnatomicaApi.runtime().disable(sp, arm, 50),
+                "M9bSpectator", (sp, arm) -> sp.setGameMode(GameType.SPECTATOR),
+                "M9bDead", (sp, arm) -> sp.setHealth(0.0F));
+        endings.forEach((name, ending) -> {
+            ServerPlayer sp = patient(helper, name);
+            UUID arm = armOn(helper, sp);
+            List<UUID> released = released(sp);
+            AbilityServerHandler.onActivate(sp, arm, OVERDRIVE, true);
+            ending.accept(sp, arm);
+            RuntimeTicker.onPlayerTickPost(new PlayerTickEvent.Post(sp));
+            RuntimeTicker.onPlayerTickPost(new PlayerTickEvent.Post(sp));
+            AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.of(arm));
+            helper.assertTrue(released.equals(List.of(arm)), name + ": " + released);
+            helper.assertTrue(!sp.hasEffect(MobEffects.GLOWING), name + ": no on_release without a working implant");
+        });
+        ServerPlayer sp = patient(helper, "M9bLeaver");
+        UUID arm = armOn(helper, sp);
+        List<UUID> released = released(sp);
+        AbilityServerHandler.onActivate(sp, arm, OVERDRIVE, true);
+        RuntimeTicker.onLoggedOut(new PlayerEvent.PlayerLoggedOutEvent(sp));
+        helper.assertTrue(released.equals(List.of(arm)), "Logged out: " + released);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void m9b_aModsKeyActivatesTheFirstImplantThatIsReady(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "M9bModKey");
+        operate(helper, sp, ProcedureStep.replace(implant("cyber_arm"), BodyParts.LEFT_ARM),
+                ProcedureStep.replace(implant("cyber_arm"), BodyParts.RIGHT_ARM));
+        List<UUID> arms = body(sp).implants().stream().map(ImplantInstance::instanceId).toList();
+        List<UUID> released = released(sp);
+        AbilityServerHandler.onActivateKey(sp, ex("nope"));
+        AbilityServerHandler.onActivateKey(sp, OVERDRIVE);
+        helper.assertTrue(cooldown(sp, arms.get(0)) > 0 && cooldown(sp, arms.get(1)) == 0, "Only the first one");
+        AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.empty());
+        helper.assertTrue(released.equals(arms.subList(0, 1)), "The key held the first one: " + released);
+        helper.runAfterDelay(20, () -> {
+            AbilityServerHandler.onActivateKey(sp, OVERDRIVE);
+            helper.assertTrue(cooldown(sp, arms.get(1)) > 0, "The first one cools down, so the second one answers");
+            AbilityServerHandler.onRelease(sp, OVERDRIVE, Optional.empty());
+            helper.assertTrue(released.equals(arms), "Then the second: " + released);
+            helper.succeed();
+        });
+    }
+
+    private static long cooldown(ServerPlayer sp, UUID arm) {
+        return body(sp).abilities(arm).getFirst().cooldownRemainingTicks();
     }
 
     /** A hotkey travels on the item, so a modified client could take the next owner's left click. */

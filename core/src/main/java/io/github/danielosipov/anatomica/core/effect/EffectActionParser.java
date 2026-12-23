@@ -28,8 +28,13 @@ final class EffectActionParser {
 
     /** Parses the {@code actions} object of a hook or ability, keyed by action key. */
     Map<String, EffectAction> actions(JsonFields f) {
+        return actions(f, "actions");
+    }
+
+    /** Parses the actions in {@code field}, keyed by action key. */
+    Map<String, EffectAction> actions(JsonFields f, String field) {
         Map<String, EffectAction> out = new LinkedHashMap<>();
-        f.objects("actions").forEach((key, action) ->
+        f.objects(field).forEach((key, action) ->
                 action(action, action.id("type")).ifPresent(a -> out.put(key, a)));
         return out;
     }

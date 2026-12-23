@@ -6,8 +6,8 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The radial menu key. Abilities have no key mappings: their hotkeys belong to the implants and are assigned in the
- * menu (Spec 8.3).
+ * The radial menu key. Anatomica has none for abilities: their hotkeys belong to the implants and are assigned in the
+ * menu, and mods may register keys of their own (Spec 8.3).
  */
 public final class AnatomicaKeyMappings {
     public static final KeyMapping RADIAL = new KeyMapping("key.anatomica.radial_menu", InputConstants.Type.KEYSYM,

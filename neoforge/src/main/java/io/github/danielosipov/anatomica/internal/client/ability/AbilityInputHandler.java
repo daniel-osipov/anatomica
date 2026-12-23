@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.danielosipov.anatomica.core.ability.Hotkey;
 import io.github.danielosipov.anatomica.core.ability.HotkeyMatcher;
 import io.github.danielosipov.anatomica.internal.client.AnatomicaKeyMappings;
+import io.github.danielosipov.anatomica.internal.data.IdConvert;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -22,6 +23,7 @@ public final class AbilityInputHandler {
         InputConstants.Key key = InputConstants.getKey(event.getKey(), event.getScanCode());
         if (event.getAction() == GLFW.GLFW_RELEASE) {
             ClientKeys.released(key);
+            HeldKeys.released(key);
         } else {
             ClientKeys.drainAll();
         }
@@ -32,10 +34,13 @@ public final class AbilityInputHandler {
 
     /** Fires before the key mappings see the button. A release is never cancelled, or a mapping would stay down. */
     public static void onMouseButton(InputEvent.MouseButton.Pre event) {
+        boolean press = event.getAction() == GLFW.GLFW_PRESS;
+        if (!press) {
+            HeldKeys.released(InputConstants.Type.MOUSE.getOrCreate(event.getButton()));
+        }
         if (!inGame()) {
             return;
         }
-        boolean press = event.getAction() == GLFW.GLFW_PRESS;
         if (handle(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), press, event.getModifiers()) && press) {
             event.setCanceled(true);
         }
@@ -60,6 +65,7 @@ public final class AbilityInputHandler {
 
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         ClientKeys.drainAll();
+        HeldKeys.tick();
         while (AnatomicaKeyMappings.RADIAL.consumeClick()) {
             // the menu reacts to the key events; repeated clicks of a held key must not reopen it
         }
@@ -91,6 +97,7 @@ public final class AbilityInputHandler {
         if (AnatomicaKeyMappings.RADIAL.isActiveAndMatches(key)) {
             return RadialMenu.open();
         }
+        HeldKeys.pressRegistered(key);
         return hotkey.isPresent() && trigger(key, hotkey.get());
     }
 
@@ -98,7 +105,8 @@ public final class AbilityInputHandler {
         List<ClientAbilities.Entry> assigned = ClientAbilities.groups(Minecraft.getInstance().player).stream()
                 .flatMap(List::stream).filter(entry -> entry.hotkey().isPresent()).toList();
         List<ClientAbilities.Entry> matches = HotkeyMatcher.match(pressed, assigned, entry -> entry.hotkey().orElseThrow());
-        matches.stream().filter(entry -> entry.zoom().isEmpty()).forEach(ClientAbilities::use);
+        matches.stream().filter(entry -> entry.zoom().isEmpty())
+                .forEach(entry -> HeldKeys.pressHotkey(key, entry.instanceId(), IdConvert.toMc(entry.id())));
         ZoomController.press(matches.stream().filter(entry -> entry.zoom().isPresent()).toList());
         // The combination is taken from its key's own mapping, such as the inventory for Ctrl+E.
         if (key.getType() != InputConstants.Type.MOUSE

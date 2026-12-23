@@ -37,6 +37,9 @@
       "cooldown": 200,
       "actions": {
         "surge": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:strength", "duration": 100, "amplifier": 0 }
+      },
+      "on_release": {
+        "vent": { "type": "anatomica:apply_mob_effect", "effect": "minecraft:glowing", "duration": 20, "amplifier": 0 }
       }
     }
   }
