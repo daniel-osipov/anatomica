@@ -45,6 +45,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(AnatomicaMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class LifecycleAndDecayGameTests {
+    /** A server stop aborts every procedure, also those of tests that run at the same time. */
+    private static final String SERVER_STOP = "server_stop";
+
     private static final Map<UUID, List<ProcedureEvent.Abort.Reason>> ABORTS = new HashMap<>();
     private static final ProcedureItemSink DISCARD = ProcedureItemSink.CONSUME;
     private static final java.util.Set<UUID> THROW_ON_VALIDATE = new java.util.HashSet<>();
@@ -89,7 +92,7 @@ public final class LifecycleAndDecayGameTests {
         return ProcedureServiceImpl.INSTANCE.start(op, ProcedureServiceImpl.INSTANCE.validate(op).warnings());
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
+    @GameTest(batch = SERVER_STOP, template = "empty", timeoutTicks = 20)
     public static void m2b_logoutAndServerStopAbortOnce(GameTestHelper helper) {
         ServerPlayer patient = enrolled(helper, "M2bPatient");
         ServerPlayer surgeon = enrolled(helper, "M2bSurgeon");
@@ -211,7 +214,7 @@ public final class LifecycleAndDecayGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
+    @GameTest(batch = SERVER_STOP, template = "empty", timeoutTicks = 20)
     public static void m2b_abortListenerAbortingAnotherProcedureDuringStop(GameTestHelper helper) {
         ServerPlayer first = enrolled(helper, "M2bChainA");
         ServerPlayer second = enrolled(helper, "M2bChainB");
@@ -223,7 +226,7 @@ public final class LifecycleAndDecayGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
+    @GameTest(batch = SERVER_STOP, template = "empty", timeoutTicks = 20)
     public static void m2b_throwingUnlockStillAbortsEveryProcedure(GameTestHelper helper) {
         ServerPlayer jammed = enrolled(helper, "M2bJammed");
         ServerPlayer other = enrolled(helper, "M2bOther");
