@@ -38,7 +38,8 @@ final class ProcedureStepTypeBridge {
                 : AnatomicaContent.PROCEDURE_STEP_TYPES.entrySet()) {
             ProcedureStepType type = entry.getValue();
             out.put(IdConvert.toCore(entry.getKey().location()), (params, body, state, inputs) -> {
-                var view = BodyApiImpl.fullView(body, state.implants().values(), AnatomicaRuntime.body().serverDataPack());
+                var view = BodyApiImpl.fullView(body, state.implants().values(),
+                        AnatomicaRuntime.body().serverDataPack(), BodyApiImpl.RuntimeInputs.none());
                 ProcedureStepType.Expansion expansion = type.expand(params.deepCopy(), view,
                         inputs.stream().map(p -> stacks.get(p).copy()).toList());
                 if (expansion.rejection().isPresent()) {

@@ -1,5 +1,6 @@
 package io.github.danielosipov.anatomica.core.effect;
 
+import java.util.function.Function;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.levelValue;
 
 import io.github.danielosipov.anatomica.core.AnatomicaId;
@@ -12,6 +13,25 @@ import java.util.function.Consumer;
 
 /** Parses the actions that run inside hooks and abilities (Spec 8.2). */
 final class EffectActionParser {
+    /** Every built-in action but {@code apply_mob_effect}, which may be skipped. */
+    private static final Map<AnatomicaId, Function<JsonFields, EffectAction>> READERS = Map.ofEntries(
+            Map.entry(EffectTypeRegistry.DAMAGE, f ->
+                    new EffectAction.Damage(levelValue(f, "amount"), f.id("damage_type"), target(f))),
+            Map.entry(EffectTypeRegistry.HEAL, f -> new EffectAction.Heal(levelValue(f, "amount"), target(f))),
+            Map.entry(EffectTypeRegistry.REMOVE_MOB_EFFECT, f ->
+                    new EffectAction.RemoveMobEffect(f.idOrTagList("effects", true), target(f))),
+            Map.entry(EffectTypeRegistry.AIR, EffectActionParser::air),
+            Map.entry(EffectTypeRegistry.FOOD, f -> new EffectAction.Food(levelValue(f, "hunger", 0.0),
+                    levelValue(f, "saturation", 0.0), levelValue(f, "exhaustion", 0.0), target(f))),
+            Map.entry(EffectTypeRegistry.IMPULSE, EffectActionParser::impulse),
+            Map.entry(EffectTypeRegistry.IGNITE, f -> new EffectAction.Ignite(levelValue(f, "duration"), target(f))),
+            Map.entry(EffectTypeRegistry.EXTINGUISH, f -> new EffectAction.Extinguish(target(f))),
+            Map.entry(EffectTypeRegistry.RUN_FUNCTION, f -> new EffectAction.RunFunction(f.id("function"), target(f))),
+            Map.entry(EffectTypeRegistry.DISABLE, EffectActionParser::disable),
+            Map.entry(EffectTypeRegistry.RESOURCE_CHANGE, f ->
+                    new EffectAction.ResourceChange(f.id("resource"), levelValue(f, "amount"))),
+            Map.entry(EffectTypeRegistry.PROCEDURE, SurgeryParser::parse));
+
     private final EffectTypeRegistry types;
     private final EffectParser.Options options;
     private final Consumer<String> warnings;
@@ -41,72 +61,11 @@ final class EffectActionParser {
 
     private Optional<EffectAction> action(JsonFields f, AnatomicaId type) {
         if (type.equals(EffectTypeRegistry.APPLY_MOB_EFFECT)) {
-            AnatomicaId effect = f.id("effect");
-            LevelValue duration = levelValue(f, "duration");
-            LevelValue amplifier = levelValue(f, "amplifier", 0.0);
-            EffectAction.Target target = target(f);
-            if (!mobEffectKnown(f, effect)) {
-                return Optional.empty();
-            }
-            return Optional.of(new EffectAction.ApplyMobEffect(effect, duration, amplifier, target));
+            return applyMobEffect(f);
         }
-        if (type.equals(EffectTypeRegistry.DAMAGE)) {
-            return Optional.of(new EffectAction.Damage(
-                    levelValue(f, "amount"),
-                    f.id("damage_type"), target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.HEAL)) {
-            return Optional.of(new EffectAction.Heal(
-                    levelValue(f, "amount"), target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.REMOVE_MOB_EFFECT)) {
-            return Optional.of(new EffectAction.RemoveMobEffect(f.idOrTagList("effects", true),
-                    target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.AIR)) {
-            boolean set = f.either("mode", "set", "add", false);
-            return Optional.of(new EffectAction.Air(
-                    levelValue(f, "amount"), set,
-                    target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.FOOD)) {
-            return Optional.of(new EffectAction.Food(levelValue(f, "hunger", 0.0),
-                    levelValue(f, "saturation", 0.0), levelValue(f, "exhaustion", 0.0),
-                    target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.IMPULSE)) {
-            double[] xyz = f.vec3("vector");
-            boolean look = f.either("relative_to", "look", "world", false);
-            return Optional.of(new EffectAction.Impulse(xyz[0], xyz[1], xyz[2], levelValue(f, "scale", 1.0),
-                    look, target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.IGNITE)) {
-            return Optional.of(new EffectAction.Ignite(
-                    levelValue(f, "duration"), target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.EXTINGUISH)) {
-            return Optional.of(new EffectAction.Extinguish(target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.RUN_FUNCTION)) {
-            return Optional.of(new EffectAction.RunFunction(f.id("function"),
-                    target(f)));
-        }
-        if (type.equals(EffectTypeRegistry.DISABLE)) {
-            EffectAction.DisableTarget target = f.choice("target", EffectAction.DisableTarget.SELF,
-                    EffectAction.DisableTarget.values(), EffectAction.DisableTarget::wireName);
-            Optional<AnatomicaId> id = target == EffectAction.DisableTarget.SELF
-                    ? Optional.empty()
-                    : Optional.of(f.id("id"));
-            boolean random = f.either("select", "random", "all", false);
-            long duration = f.integer("duration", 1, Integer.MAX_VALUE);
-            return Optional.of(new EffectAction.Disable(target, id, random, duration));
-        }
-        if (type.equals(EffectTypeRegistry.RESOURCE_CHANGE)) {
-            return Optional.of(new EffectAction.ResourceChange(f.id("resource"),
-                    levelValue(f, "amount")));
-        }
-        if (type.equals(EffectTypeRegistry.PROCEDURE)) {
-            return Optional.of(SurgeryParser.parse(f));
+        Function<JsonFields, EffectAction> reader = READERS.get(type);
+        if (reader != null) {
+            return Optional.of(reader.apply(f));
         }
         Optional<EffectTypeRegistry.ActionFactory> factory = types.action(type);
         if (factory.isPresent()) {
@@ -130,6 +89,38 @@ final class EffectActionParser {
             throw f.error("type", "Effect block '" + type + "' is not an action");
         }
         throw f.error("type", "Unknown action type '" + type + "'");
+    }
+
+    private Optional<EffectAction> applyMobEffect(JsonFields f) {
+        AnatomicaId effect = f.id("effect");
+        LevelValue duration = levelValue(f, "duration");
+        LevelValue amplifier = levelValue(f, "amplifier", 0.0);
+        EffectAction.Target target = target(f);
+        if (!mobEffectKnown(f, effect)) {
+            return Optional.empty();
+        }
+        return Optional.of(new EffectAction.ApplyMobEffect(effect, duration, amplifier, target));
+    }
+
+    private static EffectAction.Air air(JsonFields f) {
+        boolean set = f.either("mode", "set", "add", false);
+        return new EffectAction.Air(levelValue(f, "amount"), set, target(f));
+    }
+
+    private static EffectAction.Impulse impulse(JsonFields f) {
+        double[] xyz = f.vec3("vector");
+        boolean look = f.either("relative_to", "look", "world", false);
+        return new EffectAction.Impulse(xyz[0], xyz[1], xyz[2], levelValue(f, "scale", 1.0), look, target(f));
+    }
+
+    private static EffectAction.Disable disable(JsonFields f) {
+        EffectAction.DisableTarget target = f.choice("target", EffectAction.DisableTarget.SELF,
+                EffectAction.DisableTarget.values(), EffectAction.DisableTarget::wireName);
+        Optional<AnatomicaId> id = target == EffectAction.DisableTarget.SELF
+                ? Optional.empty()
+                : Optional.of(f.id("id"));
+        boolean random = f.either("select", "random", "all", false);
+        return new EffectAction.Disable(target, id, random, f.integer("duration", 1, Integer.MAX_VALUE));
     }
 
     boolean mobEffectKnown(JsonFields f, AnatomicaId effect) {

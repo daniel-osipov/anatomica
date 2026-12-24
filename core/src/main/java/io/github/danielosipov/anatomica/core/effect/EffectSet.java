@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -44,7 +45,7 @@ public record EffectSet(Map<String, EffectBlock> blocks, Map<String, Requirement
             }
         });
         requirements = Collections.unmodifiableMap(nonEmpty);
-        java.util.Objects.requireNonNull(stacking, "stacking");
+        Objects.requireNonNull(stacking, "stacking");
     }
 
     /** Blocks without requirements, stacking {@code each}. */

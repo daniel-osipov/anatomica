@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.CoreIds;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -62,7 +63,7 @@ public final class EffectTypeRegistry {
     public static final Set<AnatomicaId> BUILT_INS;
 
     static {
-        java.util.Set<AnatomicaId> ids = new java.util.LinkedHashSet<>(Set.of(PROVIDES_FUNCTION, ATTRIBUTE_MODIFIER,
+        Set<AnatomicaId> ids = new LinkedHashSet<>(Set.of(PROVIDES_FUNCTION, ATTRIBUTE_MODIFIER,
                 MOB_EFFECT, ACTIVE_ABILITY, PREVENT_DEATH, EFFECT_IMMUNITY, CONCEAL, FOV, ZOOM,
                 COVER_SIGHT));
         ids.addAll(CORE_ACTIONS);

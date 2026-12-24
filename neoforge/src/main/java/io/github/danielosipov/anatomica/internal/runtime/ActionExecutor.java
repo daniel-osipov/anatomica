@@ -4,11 +4,11 @@ import io.github.danielosipov.anatomica.api.effect.EffectContext;
 import io.github.danielosipov.anatomica.api.effect.EffectTrigger;
 import io.github.danielosipov.anatomica.api.effect.EffectType;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
-import io.github.danielosipov.anatomica.core.body.BodyEvaluator;
 import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.effect.EffectAction;
 import io.github.danielosipov.anatomica.core.runtime.InactiveMath;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
+import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,11 +57,6 @@ public final class ActionExecutor {
                         holder.getScoreboardName(), ex);
             }
         }
-    }
-
-    /** A context for {@code instanceId} of {@code holder}'s body (its implant looked up), or a tier when empty. */
-    public static Optional<AnatomicaId> implantOf(LivingEntity holder, Optional<UUID> instanceId) {
-        return instanceId.map(id -> RuntimeServiceImpl.state(holder).implants().get(id)).map(i -> i.implantId());
     }
 
     private static void runOne(LivingEntity holder, EffectContext ctx, EffectAction action) {
@@ -140,8 +135,8 @@ public final class ActionExecutor {
             case EffectAction.Disable disable -> {
                 BodyState state = RuntimeServiceImpl.state(holder);
                 List<UUID> targets = InactiveMath.targets(RuntimeServiceImpl.pack(),
-                        BodyEvaluator.evaluate(state, RuntimeServiceImpl.pack(), holder.getUUID()),
-                        state, ctx.instanceId(), disable, bound -> holder.getRandom().nextInt(bound));
+                        AnatomicaRuntime.body().evaluate(holder), state, ctx.instanceId(), disable,
+                        bound -> holder.getRandom().nextInt(bound));
                 int ticks = (int) Math.min(Integer.MAX_VALUE, disable.durationTicks());
                 for (UUID target : targets) {
                     RuntimeServiceImpl.INSTANCE.disable(holder, target, ticks);

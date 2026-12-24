@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
-import io.github.danielosipov.anatomica.core.CoreIds;
 import io.github.danielosipov.anatomica.core.body.BodySchema;
 import io.github.danielosipov.anatomica.core.body.ImplantKind;
 import io.github.danielosipov.anatomica.core.body.PartDefinition;
@@ -33,6 +32,7 @@ import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
 import io.github.danielosipov.anatomica.core.implant.ImplantVisual;
 import io.github.danielosipov.anatomica.core.implant.Upkeep;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +49,6 @@ import java.util.regex.Pattern;
  */
 public final class ImplantJsonLoader {
     public static final int SCHEMA_VERSION = 1;
-    public static final AnatomicaId PROVIDES_FUNCTION = CoreIds.id("provides_function");
     private static final String TAGS = "tags";
     private static final String ITEMS = "items";
     private static final String VARIANTS = "variants";
@@ -63,7 +62,7 @@ public final class ImplantJsonLoader {
      */
     public record Result(Map<AnatomicaId, ImplantDefinition> implants, int patchCount) {
         public Result {
-            implants = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(implants));
+            implants = Collections.unmodifiableMap(new LinkedHashMap<>(implants));
         }
     }
 

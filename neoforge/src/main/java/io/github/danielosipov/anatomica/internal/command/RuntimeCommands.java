@@ -214,7 +214,8 @@ final class RuntimeCommands {
         return def.hud() == ResourceHud.AUTO ? "" : ",hud=" + def.hud().wireName();
     }
 
-    private static int dumpModel(CommandContext<CommandSourceStack> ctx, String label, Object model) {
+    /** Prints a model config for {@code data dump}. */
+    static int dumpModel(CommandContext<CommandSourceStack> ctx, String label, Object model) {
         ctx.getSource().sendSuccess(() -> Component.literal(label + ": " + model), false);
         return Command.SINGLE_SUCCESS;
     }

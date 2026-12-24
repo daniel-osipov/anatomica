@@ -1,5 +1,7 @@
 package io.github.danielosipov.anatomica.internal.command;
 
+import static io.github.danielosipov.anatomica.internal.command.RuntimeCommands.dumpModel;
+
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -50,9 +52,11 @@ public final class DeathCommands {
                         .executes(ctx -> clear(ctx.getSource(), EntityArgument.getEntities(ctx, "targets"))))));
         root.then(Commands.literal("data").then(Commands.literal("dump")
                 .then(Commands.literal("deficit").executes(DeathCommands::dumpDeficits))
-                .then(Commands.literal("corpse").executes(DeathCommands::dumpCorpse))
-                .then(Commands.literal("death").executes(DeathCommands::dumpDeath))
-                .then(Commands.literal("skin").executes(DeathCommands::dumpSkin))));
+                .then(Commands.literal("corpse").executes(ctx -> dumpModel(ctx, "Corpse", pack().corpse())))
+                .then(Commands.literal("death").executes(ctx -> dumpModel(ctx, "Death",
+                        pack().model(ModelSections.DEATH))))
+                .then(Commands.literal("skin").executes(ctx -> dumpModel(ctx, "Skin",
+                        pack().model(ModelSections.SKIN))))));
     }
 
     private static int die(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -67,18 +71,6 @@ public final class DeathCommands {
                     "You cannot die right now (spawn protection or invulnerability)"));
             return 0;
         }
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int dumpDeath(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Death: " + AnatomicaRuntime.body().serverDataPack().model(ModelSections.DEATH)), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int dumpSkin(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Skin: " + AnatomicaRuntime.body().serverDataPack().model(ModelSections.SKIN)), false);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -122,11 +114,6 @@ public final class DeathCommands {
                 .collect(Collectors.joining("\n"));
         ctx.getSource().sendSuccess(() -> Component.literal("Deficits (" + rules.size() + "):\n"
                 + (body.isEmpty() ? "<none>" : body)), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int dumpCorpse(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal("Corpse: " + pack().corpse()), false);
         return Command.SINGLE_SUCCESS;
     }
 

@@ -5,17 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.BodyView;
-import io.github.danielosipov.anatomica.api.body.ImplantInstance;
-import io.github.danielosipov.anatomica.api.body.PartOrigin;
 import io.github.danielosipov.anatomica.api.body.PartState;
-import io.github.danielosipov.anatomica.api.body.PartView;
-import io.github.danielosipov.anatomica.api.body.SlotAddress;
-import io.github.danielosipov.anatomica.api.body.SlotInfo;
 import io.github.danielosipov.anatomica.api.client.BodyWidget;
 import io.github.danielosipov.anatomica.api.procedure.ValidationMessage;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.body.BodySchema;
-import io.github.danielosipov.anatomica.core.body.PartDefinition;
 import io.github.danielosipov.anatomica.core.body.RenderBone;
 import io.github.danielosipov.anatomica.core.picking.BodyPicker;
 import io.github.danielosipov.anatomica.core.picking.PartSelection;
@@ -23,7 +17,6 @@ import io.github.danielosipov.anatomica.core.picking.PickBox;
 import io.github.danielosipov.anatomica.core.picking.PickableParts;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.corpse.CorpseEntity;
-import io.github.danielosipov.anatomica.internal.content.DisplayNames;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
 import io.github.danielosipov.anatomica.internal.inspection.InspectedBodies;
 import io.github.danielosipov.anatomica.internal.inspection.InspectionPayloads;
@@ -33,15 +26,12 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.SequencedSet;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,10 +43,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -75,7 +62,6 @@ public final class BodyWidgetImpl extends BodyWidget {
     /** Share of the widget width used by the panel. */
     private static final float PANEL_SHARE = 0.45F;
     private static final int PAD = 4;
-    private static final int INDENT = 8;
     /** Blocks of model height that fit the view at zoom 1 (a standing player plus margin). */
     private static final float VIEW_BLOCKS = 2.4F;
     private static final float ZOOM_STEP = 1.1F;
@@ -96,12 +82,6 @@ public final class BodyWidgetImpl extends BodyWidget {
     private static final int COLOR_GHOST = 0xFF707070;
     private static final int ROW_SELECTED = 0x6040FF40;
     private static final int ROW_HOVER = 0x60FF4040;
-    private static final int COLOR_TEXT = 0xFFFFFFFF;
-    private static final int COLOR_DIM = 0xFFA0A0A0;
-    private static final int COLOR_ERROR = 0xFFFF5555;
-    private static final int COLOR_WARNING = 0xFFFFAA00;
-    private static final int COLOR_OK = 0xFF55FF55;
-    private static final int COLOR_REPLACED = 0xFF55FFFF;
 
     private final Entity target;
     private final PartSelection selection = new PartSelection(PartSelection.Mode.SINGLE);
@@ -121,12 +101,9 @@ public final class BodyWidgetImpl extends BodyWidget {
 
     private List<PickBox> present = List.of();
     private List<PickBox> ghosts = List.of();
-    private List<Line> lines = List.of();
+    private List<BodyPanelText.Line> lines = List.of();
     private Optional<AnatomicaId> hoveredOnModel = Optional.empty();
     private Optional<AnatomicaId> hoveredRow = Optional.empty();
-
-    /** One panel line; {@code part} is set for part-list rows. */
-    private record Line(FormattedCharSequence text, int color, int indent, Optional<AnatomicaId> part) {}
 
     public BodyWidgetImpl(int x, int y, int width, int height, Entity target) {
         super(x, y, width, height, Component.translatable("anatomica.gui.body.narration", target.getDisplayName()));
@@ -239,7 +216,8 @@ public final class BodyWidgetImpl extends BodyWidget {
         g.disableScissor();
 
         Font font = Minecraft.getInstance().font;
-        lines = buildPanel(font, view);
+        lines = new BodyPanelText(font, panelWidth() - 2 * PAD, schema, pickable, view, messages())
+                .build(target, selection.selected());
         drawPanel(g, font, mouseX, mouseY);
     }
 
@@ -408,7 +386,7 @@ public final class BodyWidgetImpl extends BodyWidget {
 
         g.enableScissor(modelRight(), getY(), getRight(), getBottom());
         for (int i = scroll; i < lines.size() && i < scroll + visible; i++) {
-            Line line = lines.get(i);
+            BodyPanelText.Line line = lines.get(i);
             int y = top + (i - scroll) * lineHeight;
             if (line.part().isPresent()) {
                 if (hoveredRow.equals(line.part()) || hoveredOnModel.equals(line.part())) {
@@ -417,7 +395,7 @@ public final class BodyWidgetImpl extends BodyWidget {
                     g.fill(modelRight(), y - 1, getRight(), y + lineHeight - 1, ROW_SELECTED);
                 }
             }
-            g.drawString(font, line.text(), left + line.indent() * INDENT, y, line.color());
+            g.drawString(font, line.text(), left + line.indent() * BodyPanelText.INDENT, y, line.color());
         }
         g.disableScissor();
     }
@@ -428,187 +406,9 @@ public final class BodyWidgetImpl extends BodyWidget {
         return index >= 0 && index < lines.size() ? lines.get(index).part() : Optional.empty();
     }
 
-    private List<Line> buildPanel(Font font, Optional<BodyView> view) {
-        List<Line> out = new ArrayList<>();
-        int textWidth = panelWidth() - 2 * PAD;
-        add(out, font, textWidth, target.getDisplayName().copy().withStyle(ChatFormatting.BOLD), COLOR_TEXT, 0);
-        String status = target.isRemoved() ? "anatomica.gui.body.gone"
-                : view.isEmpty() || view.get().isAppearanceOnly() ? "anatomica.gui.body.outside" : "anatomica.gui.body.full";
-        add(out, font, textWidth, Component.translatable(status), COLOR_DIM, 0);
-        List<ValidationMessage> messages = messages();
-
-        SequencedSet<AnatomicaId> selected = selection.selected();
-        for (AnatomicaId part : pickable.listOrder()) {
-            if (!isListed(part, selected)) {
-                continue;
-            }
-            MutableComponent row = partName(part).copy();
-            int color = COLOR_TEXT;
-            Optional<PartView> partView = view.flatMap(v -> v.part(IdConvert.toMc(part)));
-            if (partView.isPresent() && partView.get().state() == PartState.MISSING) {
-                row.append(" ").append(Component.translatable("anatomica.gui.part.missing"));
-                color = COLOR_ERROR;
-            } else if (partView.isPresent() && partView.get().state() == PartState.REPLACED) {
-                color = COLOR_REPLACED;
-            }
-            if (messages.stream().anyMatch(m -> m.isError() && concerns(m, part))) {
-                row.append(Component.literal(" !").withStyle(ChatFormatting.RED));
-            }
-            out.add(new Line(row.getVisualOrderText(), color, pickable.depth(part), Optional.of(part)));
-        }
-
-        out.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0, Optional.empty()));
-        if (selected.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.body.hint"), COLOR_DIM, 0);
-        } else {
-            details(out, font, textWidth, selected.getLast(), view, messages);
-        }
-        List<ValidationMessage> bodyWide = messages.stream()
-                .filter(m -> schema.parts().keySet().stream().noneMatch(p -> concerns(m, p))).toList();
-        if (!bodyWide.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.messages"), COLOR_DIM, 0);
-            bodyWide.forEach(m -> add(out, font, textWidth, m.text(), severityColor(m), 1));
-        }
-        return out;
-    }
-
-    /** Markers are always listed; inner organs only while their bone owner or one of them is selected. */
-    private boolean isListed(AnatomicaId part, Set<AnatomicaId> selected) {
-        return pickable.innerOwner(part).map(owner -> selected.contains(owner)
-                || pickable.innerParts(owner).stream().anyMatch(selected::contains)).orElse(true);
-    }
-
-    private void details(List<Line> out, Font font, int textWidth, AnatomicaId part, Optional<BodyView> view,
-            List<ValidationMessage> messages) {
-        add(out, font, textWidth, partName(part).copy().withStyle(ChatFormatting.BOLD), COLOR_TEXT, 0);
-        Optional<PartDefinition> definition = schema.part(part);
-        definition.ifPresent(def -> add(out, font, textWidth, Component.translatable("anatomica.gui.part.kind",
-                Component.translatable("anatomica.gui.part.kind." + def.kind().name().toLowerCase(Locale.ROOT))),
-                COLOR_DIM, 1));
-        if (view.isEmpty() || view.get().isAppearanceOnly()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.part.unknown"), COLOR_DIM, 1);
-            return;
-        }
-        BodyView body = view.get();
-        ResourceLocation partId = IdConvert.toMc(part);
-        Optional<PartView> partView = body.part(partId);
-        PartState state = partView.map(PartView::state).orElse(PartState.NATURAL);
-        Component stateText = switch (state) {
-            case NATURAL -> Component.translatable("anatomica.gui.part.natural");
-            case MISSING -> Component.translatable("anatomica.gui.part.missing");
-            case REPLACED -> Component.translatable("anatomica.gui.part.replaced",
-                    partView.flatMap(PartView::replacementInstanceId).flatMap(id -> implant(body, id))
-                            .map(BodyWidgetImpl::implantName).orElse(DisplayNames.implant(
-                                    partView.flatMap(PartView::replacementId).orElse(partId), Optional.empty())));
-        };
-        add(out, font, textWidth, stateText, state == PartState.MISSING ? COLOR_ERROR
-                : state == PartState.REPLACED ? COLOR_REPLACED : COLOR_OK, 1);
-        partView.flatMap(PartView::origin).filter(o -> !(o instanceof PartOrigin.Self))
-                .ifPresent(origin -> add(out, font, textWidth, Component.translatable("anatomica.gui.part.origin",
-                        originName(origin)), COLOR_DIM, 1));
-
-        List<SlotInfo> slots = body.slots().values().stream().filter(slot -> slotOnPart(slot.address(), partId, partView, body))
-                .toList();
-        if (!slots.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.slots"), COLOR_DIM, 1);
-            for (SlotInfo slot : slots) {
-                Component occupant = slot.occupant().flatMap(id -> implant(body, id))
-                        .map(BodyWidgetImpl::implantName).orElse(Component.translatable("anatomica.gui.slot.free"));
-                Component category = slot.category().map(c -> (Component) Component.literal(c.toString()))
-                        .orElse(Component.translatable("anatomica.gui.slot.any"));
-                add(out, font, textWidth, Component.translatable("anatomica.gui.slot", slotName(slot.address()), category,
-                        occupant), slot.isFree() ? COLOR_DIM : COLOR_TEXT, 2);
-            }
-        }
-
-        Set<AnatomicaId> functions = definition.map(PartDefinition::defaultFunctions).orElse(Set.of());
-        if (!functions.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.functions"), COLOR_DIM, 1);
-            for (AnatomicaId function : functions) {
-                ResourceLocation id = IdConvert.toMc(function);
-                boolean active = body.hasFunction(id);
-                add(out, font, textWidth, Component.literal(active ? "+ " : "- ").append(
-                        Component.translatableWithFallback(id.toLanguageKey("function"), id.toString())),
-                        active ? COLOR_OK : COLOR_ERROR, 2);
-            }
-        }
-
-        List<ImplantInstance> inactive = body.implants().stream()
-                .filter(i -> i.inactive() && slotOnPart(i.address(), partId, partView, body)).toList();
-        if (!inactive.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.inactive"), COLOR_DIM, 1);
-            inactive.forEach(i -> add(out, font, textWidth, implantName(i).copy().append(" (")
-                    .append(ComponentUtils.formatList(i.inactiveReasons().stream().sorted().toList(), DisplayNames::inactiveReason))
-                    .append(")"), COLOR_WARNING, 2));
-        }
-
-        List<ValidationMessage> own = messages.stream().filter(m -> concerns(m, part)).toList();
-        if (!own.isEmpty()) {
-            add(out, font, textWidth, Component.translatable("anatomica.gui.messages"), COLOR_DIM, 1);
-            own.forEach(m -> add(out, font, textWidth, m.text(), severityColor(m), 2));
-        }
-    }
-
-    /** A slot or address on this part, or on the replacement installed in it. */
-    private static boolean slotOnPart(SlotAddress address, ResourceLocation part, Optional<PartView> partView,
-            BodyView body) {
-        return switch (address) {
-            case SlotAddress.PartTarget target -> target.partId().equals(part);
-            case SlotAddress.PartSlot slot -> slot.partId().equals(part);
-            case SlotAddress.ImplantSlot slot -> partView.flatMap(PartView::replacementInstanceId)
-                    .filter(slot.hostInstanceId()::equals).isPresent()
-                    || implant(body, slot.hostInstanceId()).filter(host -> slotOnPart(host.address(), part, partView, body))
-                            .isPresent();
-        };
-    }
-
-    private static Optional<ImplantInstance> implant(BodyView body, UUID instanceId) {
-        return body.implants().stream().filter(i -> i.instanceId().equals(instanceId)).findFirst();
-    }
-
-    private static Component slotName(SlotAddress address) {
-        return Component.literal(switch (address) {
-            case SlotAddress.PartTarget target -> target.partId().getPath();
-            case SlotAddress.PartSlot slot -> slot.slotId();
-            case SlotAddress.ImplantSlot slot -> slot.slotId();
-        });
-    }
-
-    private static Component partName(AnatomicaId part) {
-        return DisplayNames.bodyPart(IdConvert.toMc(part));
-    }
-
-    private static Component implantName(ImplantInstance implant) {
-        return DisplayNames.implant(implant.implantId(), implant.variant());
-    }
-
-    private static Component originName(PartOrigin origin) {
-        return switch (origin) {
-            case PartOrigin.Self self -> Component.empty();
-            case PartOrigin.PlayerOrigin player -> Component.literal(player.playerName().orElse(player.playerId().toString()));
-            case PartOrigin.MobOrigin mob -> Component.translatable(mob.entityTypeId().toLanguageKey("entity"));
-        };
-    }
-
     private List<ValidationMessage> messages() {
         return messageOverride.orElseGet(() -> InspectedBodies.get(target.getId())
                 .map(InspectedBodies.Inspected::messages).orElse(List.of()));
-    }
-
-    /** Validation arguments name parts as {@code ns:path} and part slots as {@code ns:path#slot}. */
-    private static boolean concerns(ValidationMessage message, AnatomicaId part) {
-        String id = part.toString();
-        return message.args().stream().anyMatch(arg -> arg.equals(id) || arg.startsWith(id + "#"));
-    }
-
-    private static int severityColor(ValidationMessage message) {
-        return message.isError() ? COLOR_ERROR : COLOR_WARNING;
-    }
-
-    private static void add(List<Line> out, Font font, int width, Component text, int color, int indent) {
-        for (FormattedCharSequence wrapped : font.split(text, Math.max(1, width - indent * INDENT))) {
-            out.add(new Line(wrapped, color, indent, Optional.empty()));
-        }
     }
 
     // ---------------------------------------------------------------- input

@@ -198,14 +198,6 @@ public final class BodyApiImpl implements AnatomicaApiProvider {
     public static BodyView fullView(
             EvaluatedBody evaluated,
             Collection<ImplantInstanceRecord> instances,
-            AnatomicaDataPack pack
-    ) {
-        return fullView(evaluated, instances, pack, RuntimeInputs.none());
-    }
-
-    public static BodyView fullView(
-            EvaluatedBody evaluated,
-            Collection<ImplantInstanceRecord> instances,
             AnatomicaDataPack pack,
             RuntimeInputs runtime
     ) {

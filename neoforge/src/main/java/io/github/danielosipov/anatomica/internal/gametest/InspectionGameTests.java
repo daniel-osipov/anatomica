@@ -9,7 +9,6 @@ import io.github.danielosipov.anatomica.core.CoreIds;
 import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.body.CorePartState;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
-import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.corpse.CorpseEntity;
 import io.github.danielosipov.anatomica.internal.inspection.InspectionPayloads.SyncInspected;
 import io.github.danielosipov.anatomica.internal.inspection.InspectionServiceImpl;

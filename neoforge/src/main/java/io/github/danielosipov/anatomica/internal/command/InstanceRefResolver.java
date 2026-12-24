@@ -39,12 +39,7 @@ final class InstanceRefResolver {
         if (self == null) {
             return builder.buildFuture();
         }
-        BodyView view = AnatomicaApi.body(self).orElseThrow();
-        List<String> options = view.implants().stream()
-                .flatMap(i -> Stream.of(quote(i.instanceId().toString()), quote(i.address().toString()),
-                        quote(i.implantId().toString())))
-                .collect(Collectors.toList());
-        return SharedSuggestionProvider.suggest(options, builder);
+        return SharedSuggestionProvider.suggest(installedRefs(AnatomicaApi.body(self).orElseThrow()), builder);
     };
 
     private InstanceRefResolver() {}
@@ -71,6 +66,12 @@ final class InstanceRefResolver {
                     .collect(Collectors.joining(", ")));
         }
         return matches.getFirst();
+    }
+
+    /** Every quoted reference to an installed instance: its UUID, its slot address and its implant ID. */
+    static Stream<String> installedRefs(BodyView view) {
+        return view.implants().stream().flatMap(i -> Stream.of(quote(i.instanceId().toString()),
+                quote(i.address().toString()), quote(i.implantId().toString())));
     }
 
     static Optional<UUID> uuid(String raw) {

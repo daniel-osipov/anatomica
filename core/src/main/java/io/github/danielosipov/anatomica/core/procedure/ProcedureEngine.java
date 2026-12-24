@@ -36,6 +36,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 /**
  * Validates procedures by sequential virtual-body simulation and commits them atomically (Spec 5, 7.3).
@@ -153,8 +154,9 @@ public final class ProcedureEngine {
                     cascade();
                 }
             }
+            Set<AnatomicaId> functionsAfter = evaluate().functions();
             for (AnatomicaId fn : functionsBefore) {
-                if (!evaluate().functions().contains(fn)) {
+                if (!functionsAfter.contains(fn)) {
                     messages.add(new ProcedureMessage(Severity.WARNING, FUNCTION_LOST, ProcedureMessage.BODY_WIDE,
                             List.of(fn.toString())));
                 }
@@ -212,49 +214,49 @@ public final class ProcedureEngine {
         }
 
         private boolean resetMaturation(ProcedureStep.ResetMaturation step) {
-            Optional<ImplantInstanceRecord> inst = resolve(step.target());
-            if (inst.isEmpty()) {
-                return error(UNKNOWN_INSTANCE, describe(step.target()));
-            }
-            Optional<MaturationDefinition> def = maturationOf(inst.get(), step.counter());
-            if (def.isEmpty()) {
-                return error(UNKNOWN_MATURATION_COUNTER, inst.get().implantId(), step.counter());
-            }
-            putMaturation(inst.get(), step.counter(), MaturationMath.reset(clock));
-            return true;
+            return withCounter(step.target(), step.counter(), (inst, def) -> {
+                putMaturation(inst, step.counter(), MaturationMath.reset(clock));
+                return true;
+            });
         }
 
         private boolean extract(ProcedureStep.Extract step) {
-            Optional<ImplantInstanceRecord> inst = resolve(step.target());
-            if (inst.isEmpty()) {
-                return error(UNKNOWN_INSTANCE, describe(step.target()));
+            return withCounter(step.target(), step.counter(), (inst, def) -> extract(inst, def, step.counter()));
+        }
+
+        private boolean extract(ImplantInstanceRecord inst, MaturationDefinition def, String counter) {
+            if (def.extract().isEmpty()) {
+                return error(MATURATION_NOT_EXTRACTABLE, inst.implantId(), counter);
             }
-            Optional<MaturationDefinition> def = maturationOf(inst.get(), step.counter());
-            if (def.isEmpty()) {
-                return error(UNKNOWN_MATURATION_COUNTER, inst.get().implantId(), step.counter());
-            }
-            if (def.get().extract().isEmpty()) {
-                return error(MATURATION_NOT_EXTRACTABLE, inst.get().implantId(), step.counter());
-            }
-            MaturationDefinition.Extract extract = def.get().extract().get();
-            MaturationRecord record = MaturationMath.recordOf(inst.get(), step.counter());
-            int stage = MaturationMath.stage(def.get(), MaturationMath.elapsed(def.get(), record, clock));
+            MaturationDefinition.Extract extract = def.extract().get();
+            int stage = MaturationMath.stage(def,
+                    MaturationMath.elapsed(def, MaturationMath.recordOf(inst, counter), clock));
             if (stage < extract.minStage()) {
-                return error(MATURATION_NOT_READY, inst.get().implantId(), step.counter(), stage, extract.minStage());
+                return error(MATURATION_NOT_READY, inst.implantId(), counter, stage, extract.minStage());
             }
             emitted.add(switch (extract.output()) {
                 case MaturationDefinition.Output.Implant implant ->
-                        new ItemPayload.Implant(implant.implantId(), inst.get().origin());
+                        new ItemPayload.Implant(implant.implantId(), inst.origin());
                 case MaturationDefinition.Output.Item item -> new ItemPayload.Item(item.itemId(), item.count());
             });
             if (extract.reset()) {
-                putMaturation(inst.get(), step.counter(), MaturationMath.reset(clock));
+                putMaturation(inst, counter, MaturationMath.reset(clock));
             }
             return true;
         }
 
-        private Optional<MaturationDefinition> maturationOf(ImplantInstanceRecord inst, String counter) {
-            return pack.implant(inst).map(d -> d.maturation().get(counter));
+        /** Runs {@code step} on the maturation counter of {@code target}, or reports which of the two is unknown. */
+        private boolean withCounter(InstanceRef target, String counter,
+                BiPredicate<ImplantInstanceRecord, MaturationDefinition> step) {
+            Optional<ImplantInstanceRecord> inst = resolve(target);
+            if (inst.isEmpty()) {
+                return error(UNKNOWN_INSTANCE, describe(target));
+            }
+            Optional<MaturationDefinition> def = pack.implant(inst.get()).map(d -> d.maturation().get(counter));
+            if (def.isEmpty()) {
+                return error(UNKNOWN_MATURATION_COUNTER, inst.get().implantId(), counter);
+            }
+            return step.test(inst.get(), def.get());
         }
 
         private void putMaturation(ImplantInstanceRecord inst, String counter, MaturationRecord record) {
@@ -352,7 +354,7 @@ public final class ProcedureEngine {
                     if (!implantDef.get().targets().contains(partId)) {
                         return error(WRONG_TARGET, implant.implantId(), partId);
                     }
-                    if (!conditionHolds(implantDef.get(), implant.origin(), evaluate(), activeInstances(evaluate()))) {
+                    if (!conditionHolds(implantDef.get(), implant.origin(), evaluate())) {
                         return false;
                     }
                     if (!install) {
@@ -418,7 +420,7 @@ public final class ProcedureEngine {
             if (!def.get().fits(slot.category())) {
                 return error(CATEGORY_MISMATCH, implant.implantId(), slot.category().map(Object::toString).orElse(""));
             }
-            if (!conditionHolds(def.get(), implant.origin(), body, activeInstances(body))) {
+            if (!conditionHolds(def.get(), implant.origin(), body)) {
                 return false;
             }
             implants.put(step.instanceId(), newInstance(step.instanceId(), implant, ImplantKind.EXTENSION, step.slot()));
@@ -491,9 +493,7 @@ public final class ProcedureEngine {
                         reason = REASON_HOST_REMOVED;
                     } else if (def.get().condition().isPresent()) {
                         implants.remove(inst.instanceId());
-                        EvaluatedBody without = evaluate();
-                        boolean holds = def.get().condition().get().test(context(def.get(), inst.origin(), without,
-                                activeInstances(without)));
+                        boolean holds = def.get().condition().get().test(context(def.get(), inst.origin(), evaluate()));
                         implants.put(inst.instanceId(), inst);
                         if (!holds) {
                             reason = CONDITION_FAILED;
@@ -511,26 +511,16 @@ public final class ProcedureEngine {
             }
         }
 
-        private boolean conditionHolds(
-                ImplantDefinition def,
-                Optional<OriginRecord> origin,
-                EvaluatedBody body,
-                List<ImplantInstanceRecord> installed
-        ) {
+        private boolean conditionHolds(ImplantDefinition def, Optional<OriginRecord> origin, EvaluatedBody body) {
             Optional<Condition> condition = def.condition();
-            if (condition.isEmpty() || condition.get().test(context(def, origin, body, installed))) {
+            if (condition.isEmpty() || condition.get().test(context(def, origin, body))) {
                 return true;
             }
             return error(CONDITION_FAILED, def.id(), condition.get().typeId());
         }
 
-        private ConditionContext context(
-                ImplantDefinition def,
-                Optional<OriginRecord> origin,
-                EvaluatedBody body,
-                List<ImplantInstanceRecord> installed
-        ) {
-            return new ConditionContext(body, installed, pack::tagsOf, Optional.of(def.id()), origin,
+        private ConditionContext context(ImplantDefinition def, Optional<OriginRecord> origin, EvaluatedBody body) {
+            return new ConditionContext(body, activeInstances(body), pack::tagsOf, Optional.of(def.id()), origin,
                     new ConditionContext.Time(clock, base.lastProcedureWorldTime(), base.lastProcedurePlayTime()));
         }
 

@@ -4,6 +4,7 @@ import io.github.danielosipov.anatomica.core.loadout.FreeSlots;
 import static io.github.danielosipov.anatomica.internal.command.InstanceRefResolver.BAD_REF;
 import static io.github.danielosipov.anatomica.internal.command.InstanceRefResolver.parseAddress;
 import static io.github.danielosipov.anatomica.internal.command.InstanceRefResolver.quote;
+import static io.github.danielosipov.anatomica.internal.command.RuntimeCommands.dumpModel;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.Command;
@@ -36,7 +37,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
@@ -89,12 +89,10 @@ final class ProcedureCommands {
             return builder.buildFuture();
         }
         BodyView view = AnatomicaApi.body(self).orElseThrow();
-        List<String> options = view.implants().stream()
-                .flatMap(i -> Stream.of(quote(i.instanceId().toString()), quote(i.address().toString()),
-                        quote(i.implantId().toString())))
-                .collect(Collectors.toList());
-        view.parts().values().stream().filter(p -> !p.isMissing()).forEach(p -> options.add(quote(p.partId().toString())));
-        return SharedSuggestionProvider.suggest(options, builder);
+        Stream<String> presentParts = view.parts().values().stream().filter(p -> !p.isMissing())
+                .map(p -> quote(p.partId().toString()));
+        return SharedSuggestionProvider.suggest(Stream.concat(InstanceRefResolver.installedRefs(view), presentParts),
+                builder);
     };
 
     private ProcedureCommands() {}
@@ -114,8 +112,10 @@ final class ProcedureCommands {
                         .executes(ProcedureCommands::dumpImplant)))
                 .then(Commands.literal("slot_category").executes(ProcedureCommands::dumpSlotCategories))
                 .then(Commands.literal("body").executes(ProcedureCommands::dumpBody))
-                .then(Commands.literal("decay").executes(ProcedureCommands::dumpDecay))
-                .then(Commands.literal("procedure").executes(ProcedureCommands::dumpProcedure))));
+                .then(Commands.literal("decay").executes(ctx -> dumpModel(ctx, "Decay",
+                        pack().model(ModelSections.DECAY))))
+                .then(Commands.literal("procedure").executes(ctx -> dumpModel(ctx, "Procedure",
+                        pack().model(ModelSections.PROCEDURE))))));
     }
 
     /** {@code <implant> [variant <variant>] [<slot> [<target>]]}. */
@@ -303,18 +303,7 @@ final class ProcedureCommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int dumpDecay(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal("Decay: " + pack().model(ModelSections.DECAY)), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int dumpProcedure(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal("Procedure: " + pack().model(ModelSections.PROCEDURE)), false);
-        return Command.SINGLE_SUCCESS;
-    }
-
     private static AnatomicaDataPack pack() {
         return AnatomicaRuntime.body().serverDataPack();
     }
-
 }

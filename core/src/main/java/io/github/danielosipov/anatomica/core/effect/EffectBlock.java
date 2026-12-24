@@ -166,11 +166,6 @@ public sealed interface EffectBlock {
             Objects.requireNonNull(result, "result");
             actions = Collections.unmodifiableMap(new LinkedHashMap<>(actions));
         }
-
-        /** A hook without damage filter or result. */
-        public Hook(HookKind kind, int intervalTicks, double chance, Map<String, EffectAction> actions) {
-            this(kind, intervalTicks, chance, List.of(), Optional.empty(), actions);
-        }
     }
 
     /** {@code anatomica:fov} (implants only): multiplies the owner's field of view; the client applies it. */

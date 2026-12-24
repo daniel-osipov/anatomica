@@ -99,10 +99,6 @@ public final class AnatomicaDataPack {
         return models.get(section);
     }
 
-    public Optional<ResourceDefinition> resource(AnatomicaId id) {
-        return Optional.ofNullable(resources().get(Objects.requireNonNull(id, "id")));
-    }
-
     public Optional<ImplantDefinition> implant(AnatomicaId id) {
         Objects.requireNonNull(id, "id");
         return Optional.ofNullable(implants().get(id));

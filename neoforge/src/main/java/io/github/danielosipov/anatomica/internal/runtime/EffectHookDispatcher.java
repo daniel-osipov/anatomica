@@ -4,7 +4,6 @@ import io.github.danielosipov.anatomica.api.effect.EffectContext;
 import io.github.danielosipov.anatomica.api.effect.EffectTrigger;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.ability.Toggles;
-import io.github.danielosipov.anatomica.core.body.BodyEvaluator;
 import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.body.EvaluatedBody;
 import io.github.danielosipov.anatomica.core.body.ImplantInstanceRecord;
@@ -18,6 +17,7 @@ import io.github.danielosipov.anatomica.core.effect.EffectSet;
 import io.github.danielosipov.anatomica.core.effect.IncomingDamage;
 import io.github.danielosipov.anatomica.core.effect.Requirements;
 import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
+import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.body.BodyHolders;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
 import io.github.danielosipov.anatomica.internal.deficit.DeficitAccess;
@@ -209,7 +209,7 @@ public final class EffectHookDispatcher {
             return;
         }
         BodyState state = RuntimeServiceImpl.state(holder);
-        EvaluatedBody evaluated = BodyEvaluator.evaluate(state, pack, holder.getUUID());
+        EvaluatedBody evaluated = AnatomicaRuntime.body().evaluate(holder);
         int level = EffectPlan.level(pack, state, evaluated, inst);
         Requirements.Environment env = RequirementBridge.env(holder);
         EffectSet set = def.get().effectSet();
@@ -246,9 +246,8 @@ public final class EffectHookDispatcher {
 
     /** The effect level of {@code inst}: its effective copies, at least 1 (Spec 8.1). */
     public static int level(LivingEntity holder, ImplantInstanceRecord inst) {
-        AnatomicaDataPack pack = RuntimeServiceImpl.pack();
-        BodyState state = RuntimeServiceImpl.state(holder);
-        return EffectPlan.level(pack, state, BodyEvaluator.evaluate(state, pack, holder.getUUID()), inst);
+        return EffectPlan.level(RuntimeServiceImpl.pack(), RuntimeServiceImpl.state(holder),
+                AnatomicaRuntime.body().evaluate(holder), inst);
     }
 
     private static void fire(LivingEntity holder, EffectBlock.HookKind kind, Optional<Entity> other,
@@ -295,13 +294,9 @@ public final class EffectHookDispatcher {
         if (source.isPresent() && !allOrListed(hook.hook().damageTypes(), source.get())) {
             return false;
         }
-        if (!hook.requirements().isEmpty()) {
-            AnatomicaDataPack pack = RuntimeServiceImpl.pack();
-            BodyState state = RuntimeServiceImpl.state(holder);
-            if (!hook.requirements().test(BodyEvaluator.evaluate(state, pack, holder.getUUID()), state, pack,
-                    hook.implantId(), env)) {
-                return false;
-            }
+        if (!hook.requirements().isEmpty() && !hook.requirements().test(AnatomicaRuntime.body().evaluate(holder),
+                RuntimeServiceImpl.state(holder), RuntimeServiceImpl.pack(), hook.implantId(), env)) {
+            return false;
         }
         return roll(holder, hook.hook().chance());
     }

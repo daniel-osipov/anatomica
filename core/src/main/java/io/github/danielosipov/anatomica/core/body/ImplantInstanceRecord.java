@@ -105,10 +105,6 @@ public record ImplantInstanceRecord(
         return inactiveReasons.getOrDefault(CoreIds.DISABLED_REASON, 0L);
     }
 
-    public ImplantInstanceRecord withInstanceId(UUID newInstanceId) {
-        return toBuilder(newInstanceId).build();
-    }
-
     /** Sets ({@code > 0}) or clears ({@code 0}) the temporary disable, keeping other reasons. */
     public ImplantInstanceRecord withDisabledUntilWorldTime(long newDisabledUntilWorldTime) {
         Map<AnatomicaId, Long> next = new LinkedHashMap<>(inactiveReasons);
@@ -149,11 +145,7 @@ public record ImplantInstanceRecord(
     }
 
     public Builder toBuilder() {
-        return toBuilder(instanceId);
-    }
-
-    private Builder toBuilder(UUID newInstanceId) {
-        return builder(newInstanceId, implantId, kind, slotAddress)
+        return builder(instanceId, implantId, kind, slotAddress)
                 .origin(origin)
                 .installedWorldTime(installedWorldTime)
                 .installedPlayTime(installedPlayTime)

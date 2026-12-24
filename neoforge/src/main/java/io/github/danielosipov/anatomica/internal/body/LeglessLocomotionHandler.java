@@ -1,7 +1,6 @@
 package io.github.danielosipov.anatomica.internal.body;
 
 import io.github.danielosipov.anatomica.core.body.BodyAppearance;
-import io.github.danielosipov.anatomica.core.body.EvaluatedBody;
 import io.github.danielosipov.anatomica.core.body.HitboxConfig;
 import io.github.danielosipov.anatomica.core.body.HoppingConfig;
 import io.github.danielosipov.anatomica.core.body.LocomotionPolicy;

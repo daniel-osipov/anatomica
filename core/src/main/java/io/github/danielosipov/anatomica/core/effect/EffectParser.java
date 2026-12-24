@@ -1,5 +1,7 @@
 package io.github.danielosipov.anatomica.core.effect;
 
+import io.github.danielosipov.anatomica.core.data.DataValidationException;
+import java.util.HashMap;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.levelValue;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.optionalLevelValue;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.positiveAmounts;
@@ -15,7 +17,6 @@ import io.github.danielosipov.anatomica.core.ability.AbilityInput;
 import io.github.danielosipov.anatomica.core.condition.Condition;
 import io.github.danielosipov.anatomica.core.condition.ConditionParser;
 import io.github.danielosipov.anatomica.core.condition.ConditionTypeRegistry;
-import io.github.danielosipov.anatomica.core.data.DataValidationException;
 import io.github.danielosipov.anatomica.core.data.JsonFields;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -90,10 +91,31 @@ public final class EffectParser {
 
     private enum Placement { IMPLANT, TIER }
 
+    @FunctionalInterface
+    private interface BlockReader {
+        /**
+         * @param abilityId the ID of an ability declared by this block
+         * @return empty if the block is skipped with a warning
+         */
+        Optional<EffectBlock> read(JsonFields f, AnatomicaId abilityId);
+    }
+
+    /** @param implantOnly whether overflow tiers reject the type */
+    private record BlockType(boolean implantOnly, BlockReader reader) {
+        static BlockType implantOnly(BlockReader reader) {
+            return new BlockType(true, reader);
+        }
+
+        static BlockType anywhere(BlockReader reader) {
+            return new BlockType(false, reader);
+        }
+    }
+
     private final EffectActionParser actions;
     private final Options options;
     private final Set<AnatomicaId> functions;
     private final Consumer<String> warnings;
+    private final Map<AnatomicaId, BlockType> blockTypes = blockTypes();
 
     /**
      * @param functions known function IDs for {@code provides_function}
@@ -153,7 +175,7 @@ public final class EffectParser {
             }
             JsonFields f = parent.object(key);
             AnatomicaId type = f.id("type");
-            Optional<EffectBlock> block = block(f, type, placement, namespace, key);
+            Optional<EffectBlock> block = block(f, type, placement, AnatomicaId.of(namespace, key));
             if (block.isPresent()) {
                 out.put(key, block.get());
                 requirements.put(key, requirements(f, block.get()));
@@ -225,107 +247,118 @@ public final class EffectParser {
         }
     }
 
-    private Optional<EffectBlock> block(JsonFields f, AnatomicaId type, Placement placement,
-            String namespace, String key) {
-        if (type.equals(EffectTypeRegistry.PROVIDES_FUNCTION)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            AnatomicaId fn = f.id("function");
-            if (!functions.contains(fn)) {
-                throw f.error("function", "Unknown function '" + fn + "'");
-            }
-            return Optional.of(new EffectBlock.ProvidesFunction(fn));
+    private Optional<EffectBlock> block(JsonFields f, AnatomicaId type, Placement placement, AnatomicaId abilityId) {
+        BlockType known = blockTypes.get(type);
+        if (known == null) {
+            throw f.error("type", actions.isAction(type)
+                    ? "Action type '" + type + "' is only allowed inside a hook's or ability's \"actions\""
+                    : "Unknown effect type '" + type + "'");
         }
-        if (type.equals(EffectTypeRegistry.ATTRIBUTE_MODIFIER)) {
-            AnatomicaId attribute = f.id("attribute");
-            LevelValue amount = levelValue(f, "amount");
-            EffectBlock.Operation op = operation(f);
-            if (!options.attributeExists().test(attribute)) {
-                warnings.accept("Skipping effect '" + f.path() + "' in '" + f.source() + "': attribute '" + attribute
-                        + "' is not registered (optional external attribute)");
-                return Optional.empty();
-            }
-            return Optional.of(new EffectBlock.AttributeModifier(attribute, amount, op));
+        if (known.implantOnly() && placement != Placement.IMPLANT) {
+            throw f.error("type", "Effect type '" + type + "' is not allowed here");
         }
-        if (type.equals(EffectTypeRegistry.MOB_EFFECT)) {
-            AnatomicaId effect = f.id("effect");
-            LevelValue amplifier = levelValue(f, "amplifier", 0.0);
-            boolean ambient = f.bool("ambient", false);
-            boolean particles = f.bool("particles", false);
-            if (!actions.mobEffectKnown(f, effect)) {
-                return Optional.empty();
-            }
-            return Optional.of(new EffectBlock.MobEffect(effect, amplifier, ambient, particles));
-        }
-        if (type.equals(EffectTypeRegistry.EFFECT_IMMUNITY)) {
-            return Optional.of(new EffectBlock.EffectImmunity(f.idOrTagList("effects", true)));
-        }
-        if (type.equals(EffectTypeRegistry.CONCEAL)) {
-            List<String> implants = f.idOrTagList("implants", false);
-            Set<AnatomicaId> parts = f.idSet("parts");
-            if (implants.isEmpty() && parts.isEmpty()) {
-                throw f.error("conceal needs \"implants\" or \"parts\"");
-            }
-            return Optional.of(new EffectBlock.Conceal(implants, parts,
-                    f.choice("show_as", EffectBlock.ShowAs.fromWire("natural"), EffectBlock.ShowAs::fromWire)));
-        }
-        if (type.equals(EffectTypeRegistry.FOV)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            return Optional.of(new EffectBlock.Fov(f.positive("multiplier")));
-        }
-        if (type.equals(EffectTypeRegistry.ZOOM)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            return Optional.of(zoom(f));
-        }
-        if (type.equals(EffectTypeRegistry.COVER_SIGHT)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            return Optional.of(new EffectBlock.CoverSight(
-                    f.choice("side", EffectBlock.CoverSide.HOST, EffectBlock.CoverSide.values(),
-                            EffectBlock.CoverSide::wireName),
-                    f.has("coverage") ? OptionalDouble.of(f.positiveFraction("coverage")) : OptionalDouble.empty(),
-                    f.has("soft_edge") ? OptionalDouble.of(f.fraction("soft_edge")) : OptionalDouble.empty()));
-        }
+        return known.reader().read(f, abilityId);
+    }
+
+    private Map<AnatomicaId, BlockType> blockTypes() {
+        Map<AnatomicaId, BlockType> out = new HashMap<>();
+        out.put(EffectTypeRegistry.PROVIDES_FUNCTION, BlockType.implantOnly((f, id) -> providesFunction(f)));
+        out.put(EffectTypeRegistry.ATTRIBUTE_MODIFIER, BlockType.anywhere((f, id) -> attributeModifier(f)));
+        out.put(EffectTypeRegistry.MOB_EFFECT, BlockType.anywhere((f, id) -> mobEffect(f)));
+        out.put(EffectTypeRegistry.EFFECT_IMMUNITY, BlockType.anywhere((f, id) ->
+                Optional.of(new EffectBlock.EffectImmunity(f.idOrTagList("effects", true)))));
+        out.put(EffectTypeRegistry.CONCEAL, BlockType.anywhere((f, id) -> Optional.of(conceal(f))));
+        out.put(EffectTypeRegistry.FOV, BlockType.implantOnly((f, id) ->
+                Optional.of(new EffectBlock.Fov(f.positive("multiplier")))));
+        out.put(EffectTypeRegistry.ZOOM, BlockType.implantOnly((f, id) -> Optional.of(zoom(f))));
+        out.put(EffectTypeRegistry.COVER_SIGHT, BlockType.implantOnly((f, id) -> Optional.of(coverSight(f))));
+        out.put(EffectTypeRegistry.ACTIVE_ABILITY, BlockType.implantOnly((f, id) -> Optional.of(activeAbility(f, id))));
+        out.put(EffectTypeRegistry.PREVENT_DEATH, BlockType.implantOnly((f, id) -> Optional.of(preventDeath(f))));
         for (EffectBlock.HookKind kind : EffectBlock.HookKind.values()) {
-            if (type.equals(CoreIds.id(kind.typePath()))) {
-                return Optional.of(hook(f, type, kind, placement));
+            out.put(CoreIds.id(kind.typePath()), new BlockType(kind.isLifecycle(), (f, id) -> Optional.of(hook(f, kind))));
+        }
+        return Map.copyOf(out);
+    }
+
+    private Optional<EffectBlock> providesFunction(JsonFields f) {
+        AnatomicaId fn = f.id("function");
+        if (!functions.contains(fn)) {
+            throw f.error("function", "Unknown function '" + fn + "'");
+        }
+        return Optional.of(new EffectBlock.ProvidesFunction(fn));
+    }
+
+    private Optional<EffectBlock> attributeModifier(JsonFields f) {
+        AnatomicaId attribute = f.id("attribute");
+        LevelValue amount = levelValue(f, "amount");
+        EffectBlock.Operation op = operation(f);
+        if (!options.attributeExists().test(attribute)) {
+            warnings.accept("Skipping effect '" + f.path() + "' in '" + f.source() + "': attribute '" + attribute
+                    + "' is not registered (optional external attribute)");
+            return Optional.empty();
+        }
+        return Optional.of(new EffectBlock.AttributeModifier(attribute, amount, op));
+    }
+
+    private Optional<EffectBlock> mobEffect(JsonFields f) {
+        AnatomicaId effect = f.id("effect");
+        LevelValue amplifier = levelValue(f, "amplifier", 0.0);
+        boolean ambient = f.bool("ambient", false);
+        boolean particles = f.bool("particles", false);
+        if (!actions.mobEffectKnown(f, effect)) {
+            return Optional.empty();
+        }
+        return Optional.of(new EffectBlock.MobEffect(effect, amplifier, ambient, particles));
+    }
+
+    private static EffectBlock.Conceal conceal(JsonFields f) {
+        List<String> implants = f.idOrTagList("implants", false);
+        Set<AnatomicaId> parts = f.idSet("parts");
+        if (implants.isEmpty() && parts.isEmpty()) {
+            throw f.error("conceal needs \"implants\" or \"parts\"");
+        }
+        return new EffectBlock.Conceal(implants, parts,
+                f.choice("show_as", EffectBlock.ShowAs.fromWire("natural"), EffectBlock.ShowAs::fromWire));
+    }
+
+    private static EffectBlock.CoverSight coverSight(JsonFields f) {
+        return new EffectBlock.CoverSight(
+                f.choice("side", EffectBlock.CoverSide.HOST, EffectBlock.CoverSide.values(),
+                        EffectBlock.CoverSide::wireName),
+                f.has("coverage") ? OptionalDouble.of(f.positiveFraction("coverage")) : OptionalDouble.empty(),
+                f.has("soft_edge") ? OptionalDouble.of(f.fraction("soft_edge")) : OptionalDouble.empty());
+    }
+
+    private EffectBlock.ActiveAbility activeAbility(JsonFields f, AnatomicaId id) {
+        AbilityInput input = f.choice("input", AbilityInput.KEYBIND, AbilityInput::fromWire);
+        long cooldown = f.integer("cooldown", 0, 0, Integer.MAX_VALUE);
+        Map<AnatomicaId, Double> costs = positiveAmounts(f, "costs");
+        String mode = f.string("mode", "activate");
+        Optional<AbilityDefinition.Toggle> toggle = switch (mode) {
+            case "activate" -> {
+                for (String key : List.of("controls", "initially", "drain_per_tick")) {
+                    if (f.json().has(key)) {
+                        throw f.error(key, "Only \"mode\": \"toggle\" abilities take '" + key + "'");
+                    }
+                }
+                yield Optional.empty();
             }
-        }
-        if (type.equals(EffectTypeRegistry.ACTIVE_ABILITY)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            AbilityInput input = f.choice("input", AbilityInput.KEYBIND, AbilityInput::fromWire);
-            long cooldown = f.integer("cooldown", 0, 0, Integer.MAX_VALUE);
-            Map<AnatomicaId, Double> costs = positiveAmounts(f, "costs");
-            String mode = f.string("mode", "activate");
-            Optional<AbilityDefinition.Toggle> toggle = switch (mode) {
-                case "activate" -> {
-                    for (String key2 : List.of("controls", "initially", "drain_per_tick")) {
-                        if (f.json().has(key2)) {
-                            throw f.error(key2, "Only \"mode\": \"toggle\" abilities take '" + key2 + "'");
-                        }
-                    }
-                    yield Optional.empty();
+            case "toggle" -> {
+                if (f.json().has(ON_RELEASE)) {
+                    throw f.error(ON_RELEASE, "A \"mode\": \"toggle\" ability stays on when its key is released");
                 }
-                case "toggle" -> {
-                    if (f.json().has(ON_RELEASE)) {
-                        throw f.error(ON_RELEASE, "A \"mode\": \"toggle\" ability stays on when its key is released");
-                    }
-                    yield Optional.of(toggle(f));
-                }
-                default -> throw f.error("mode", "Expected \"activate\" or \"toggle\"");
-            };
-            AbilityDefinition ability = new AbilityDefinition(AnatomicaId.of(namespace, key), input, cooldown, costs,
-                    actions.actions(f), actions.actions(f, ON_RELEASE), toggle);
-            return Optional.of(new EffectBlock.ActiveAbility(ability));
-        }
-        if (type.equals(EffectTypeRegistry.PREVENT_DEATH)) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-            float health = f.has("health") ? f.positiveFloat("health") : 1.0F;
-            long cooldown = f.integer("cooldown", 0, 0, Integer.MAX_VALUE);
-            return Optional.of(new EffectBlock.PreventDeath(health, cooldown, actions.actions(f)));
-        }
-        if (actions.isAction(type)) {
-            throw f.error("type", "Action type '" + type + "' is only allowed inside a hook's or ability's \"actions\"");
-        }
-        throw f.error("type", "Unknown effect type '" + type + "'");
+                yield Optional.of(toggle(f));
+            }
+            default -> throw f.error("mode", "Expected \"activate\" or \"toggle\"");
+        };
+        return new EffectBlock.ActiveAbility(new AbilityDefinition(id, input, cooldown, costs, actions.actions(f),
+                actions.actions(f, ON_RELEASE), toggle));
+    }
+
+    private EffectBlock.PreventDeath preventDeath(JsonFields f) {
+        float health = f.has("health") ? f.positiveFloat("health") : 1.0F;
+        long cooldown = f.integer("cooldown", 0, 0, Integer.MAX_VALUE);
+        return new EffectBlock.PreventDeath(health, cooldown, actions.actions(f));
     }
 
     private static EffectBlock.Zoom zoom(JsonFields f) {
@@ -353,11 +386,7 @@ public final class EffectParser {
                 sounds.optionalId("in"), sounds.optionalId("out"));
     }
 
-    private EffectBlock.Hook hook(JsonFields f, AnatomicaId type, EffectBlock.HookKind kind,
-            Placement placement) {
-        if (kind.isLifecycle()) {
-            requirePlacement(f, type, placement == Placement.IMPLANT);
-        }
+    private EffectBlock.Hook hook(JsonFields f, EffectBlock.HookKind kind) {
         int interval = kind == EffectBlock.HookKind.TICK
                 ? f.integer("interval", 1, Integer.MAX_VALUE)
                 : 0;
@@ -386,12 +415,6 @@ public final class EffectParser {
         return new AbilityDefinition.Toggle(f.either("initially", "on", "off", true),
                 f.has("controls") ? new LinkedHashSet<>(f.stringList("controls")) : Set.of(),
                 positiveAmounts(f, "drain_per_tick"));
-    }
-
-    private static void requirePlacement(JsonFields f, AnatomicaId type, boolean allowed) {
-        if (!allowed) {
-            throw f.error("type", "Effect type '" + type + "' is not allowed here");
-        }
     }
 
     private static EffectBlock.Operation operation(JsonFields f) {

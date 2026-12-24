@@ -59,11 +59,6 @@ public final class BodySchema {
         return Optional.ofNullable(parts.get(partId));
     }
 
-    public boolean isRemovable(AnatomicaId partId) {
-        PartDefinition def = parts.get(partId);
-        return def != null && def.removable();
-    }
-
     public Map<AnatomicaId, PartDefinition> visibleParts() {
         Map<AnatomicaId, PartDefinition> visible = new LinkedHashMap<>();
         for (Map.Entry<AnatomicaId, PartDefinition> entry : parts.entrySet()) {

@@ -27,40 +27,10 @@ public final class EvaluatedBody {
     private final Set<UUID> activeInstanceIds;
     private final Set<UUID> inactiveInstanceIds;
 
-    public EvaluatedBody(
-            UUID ownerId,
-            Map<AnatomicaId, EvaluatedPart> parts,
-            Set<AnatomicaId> functions,
-            Set<AnatomicaId> activeDeficits,
-            Set<AnatomicaId> markers,
-            boolean hasExtensions,
-            BodyAppearance appearance
-    ) {
-        this(ownerId, parts, functions, activeDeficits, markers, hasExtensions, appearance, Map.of(), Set.of(), Set.of());
-    }
-
     /**
      * @param availableSlots slots that currently exist on the body, keyed by address
      * @param occupiedSlots addresses held by any installed instance, known or not
      * @param activeInstanceIds known instances attached to an existing target or slot
-     */
-    public EvaluatedBody(
-            UUID ownerId,
-            Map<AnatomicaId, EvaluatedPart> parts,
-            Set<AnatomicaId> functions,
-            Set<AnatomicaId> activeDeficits,
-            Set<AnatomicaId> markers,
-            boolean hasExtensions,
-            BodyAppearance appearance,
-            Map<SlotAddress, SlotDefinition> availableSlots,
-            Set<SlotAddress> occupiedSlots,
-            Set<UUID> activeInstanceIds
-    ) {
-        this(ownerId, parts, functions, activeDeficits, markers, hasExtensions, appearance, availableSlots, occupiedSlots,
-                activeInstanceIds, Set.of());
-    }
-
-    /**
      * @param inactiveInstanceIds installed instances with at least one inactive reason (Spec 8.4)
      */
     public EvaluatedBody(
