@@ -3,6 +3,7 @@ package io.github.danielosipov.anatomica.api.inspection;
 import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Opens inspections. Server-side only.
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.Entity;
  * inspection.showValidation(AnatomicaApi.procedures().validate(plannedProcedure));
  * }
  */
+@ApiStatus.NonExtendable
 public interface InspectionService {
     /**
      * Opens an inspection of {@code target} for {@code viewer}, or returns the open one for this pair after resending

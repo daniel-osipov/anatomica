@@ -48,7 +48,7 @@ Preconditions:
   - `Skipping implant 'verify:bad_show_as'` at `effects.c.show_as`: `Expected "natural" or "hidden"`
   - `Skipping deficit 'verify:bad_scale'` at `effects.d.scale`: `Expected a finite number >= 0, was -1`
   - The `Loaded Anatomica data:` line still reports `17 implants` and `15 deficits`.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/skin-and-concealment.log"`. Expect `All 155 required tests passed :)` and exit code `0`. The M9a tests live in `M9GameTests`. Its watcher is a player in the level whose connection records every `SyncAppearancePayload`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/skin-and-concealment.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The M9a tests live in `M9GameTests`. Its watcher is a player in the level whose connection records every `SyncAppearancePayload`.
 - **Pure Java.** `set -o pipefail; ./gradlew :core:test :neoforge:test --rerun --console=plain 2>&1 | tee -a "$VERIFY_DIR/skin-and-concealment.log"`. Covers `ConcealmentTest` (implants, parts, `hidden`, legs, skin), the concealment cases in `BodyRuntimeTest`, `EffectPlanM7Test` and `EffectParserM7Test`, `damage_taken` in the deficit tests, and the appearance codec.
 - **Client.** `bot_view.py` in [player-life-with-bots.md](./player-life-with-bots.md) shows skinless players, a skinless spectator and `holo_sleeve` to a real client. First person, armor and capes need a manual client; the checklist is in `docs/spikes/spike-18-skinless-concealment.md`.
 

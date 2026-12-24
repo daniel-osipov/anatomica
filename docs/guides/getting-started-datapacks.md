@@ -191,6 +191,8 @@ The action `anatomica:procedure` changes the holder's body from a hook or an abi
 - Steps: `remove`, `install` and `replace` (with `"implant": "mypack:cyber_arm"` and an optional `variant`, or
   `"natural": true`), `add_extension` and `remove_extension` (`"slot": "anatomica:torso#bay_a"`), `add_marker` and
   `remove_marker`. Items for install steps are created for you.
+- `{ "type": "remove_extension", "slot": "self" }` takes out the implant whose effect runs the action, whatever slot it is in. With
+  `"sink": "inventory"` an ability can put its implant back into the player's inventory.
 - `sink` says where removed items go: `drop` (default), `consume` or `inventory`.
 - A result that would kill the holder is refused unless you set `"allow_fatal": true`.
 - Lifecycle hooks cannot run it, and nothing happens while another procedure is running. A refused procedure is only
@@ -251,7 +253,8 @@ so is anything that would kill the player.
 - With `"center": true`, x = 0 is the middle of the limb instead. Use it for anything around an arm: slim arms have another
   middle than wide ones, and the box then fits both. It combines with `mirror`.
 - With `"mirror": true`, model the box for the right side; on the left it is mirrored. A slot on the head or torso can say
-  which side it is on: `"slots": {"left_brow": {"category": "mypack:brow", "side": "left"}}`.
+  which side it is on: `"slots": {"left_brow": {"category": "mypack:brow", "side": "left"}}`. An implant in a slot of another
+  implant is on the side of that one.
 
 ### What happens on death
 

@@ -30,7 +30,8 @@ final class SurgeryParser {
             case "replace" -> new SurgeryStep.Replace(f.id("part"),
                     partInput(f));
             case "add_extension" -> new SurgeryStep.AddExtension(partSlot(f), implant(f));
-            case "remove_extension" -> new SurgeryStep.RemoveExtension(partSlot(f));
+            case "remove_extension" -> f.string("slot", "").equals("self")
+                    ? new SurgeryStep.RemoveSelf() : new SurgeryStep.RemoveExtension(partSlot(f));
             case "add_marker" -> new SurgeryStep.AddMarker(f.id("marker"),
                     f.optionalId("part"), f.string("payload", ""));
             case "remove_marker" -> new SurgeryStep.RemoveMarker(f.id("marker"),

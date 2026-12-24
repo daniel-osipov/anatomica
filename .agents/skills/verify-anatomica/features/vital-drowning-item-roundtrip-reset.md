@@ -55,7 +55,7 @@ Shorthand: `R() { python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.
   rm -rf "$D" && R reload
   ```
   Expect `Skipping deficit 'verify:bad': ...` naming `effects.d.damage` and `Expected a finite number > 0, was 0`. The `Loaded Anatomica data:` line must still report `15 deficits`.
-- **In-engine GameTests (player journeys).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/vital-drowning-item-roundtrip-reset.log"`. Expect `All 155 required tests passed :)` and exit code `0`. The M6.1 tests are:
+- **In-engine GameTests (player journeys).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/vital-drowning-item-roundtrip-reset.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The M6.1 tests are:
   - `m61_respawnrestoresvitalpartswithandwithoutkeepinventory`: a player missing heart, lungs and left arm dies with `keepInventory` on and off. Heart and lungs come back both times, the arm only follows `keepInventory`, and no grace timer starts. A replaced heart routed `drop` is covered by `DeathRouterTest`.
   - `m61_permanentonavitalpartisrejected`: the error on heart and lungs; `left_eye` still works.
   - `m61_missinglungsdrownonland`: no lungs means no grace timer and `canBreathe` false on land. The air bar drains, and vanilla drowning damage starts at 0 air. Water Breathing and Creative both restore breathing.
@@ -77,7 +77,7 @@ Shorthand: `R() { python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.
 
 - RCON has no player, so `reset`, `marker add` and every death or drowning journey are proved only by the `m61_*` GameTests (or a manual client). Never report them `pass` from the RCON negative paths alone.
 - The deficit dump is multi-line JSON: grep by entry with `awk`, not a single-line `grep -o`.
-- Passing GameTests are not logged by name. Judge by the `All 155 required tests passed` total and the Gradle exit code.
+- Passing GameTests are not logged by name. Judge by the `All 160 required tests passed` total and the Gradle exit code.
 - `reset` destroys implants (discard sink) by design so that nothing is duplicated. It is not a free removal procedure.
 - `BodyStreamCodecs` strips `stored_item` before network sync, so a client-side body never contains the stored stacks. Only server/`BodyJsonCodec` storage does.
 - The example GameTest helpers cannot touch `spawnInvulnerableTime` (the AT applies only to `:neoforge`). The guardian chip journey therefore lives in `M61GameTests` and looks the item up via `BuiltInRegistries.ITEM`.

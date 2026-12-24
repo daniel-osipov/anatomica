@@ -8,10 +8,12 @@ import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Creates and inspects library items. Obtain it from {@code AnatomicaApi.items()}.
  */
+@ApiStatus.NonExtendable
 public interface ItemService {
     /**
      * Creates the item of an implant definition: the one its {@code item} field names, or else the generic implant item

@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Immutable read-only view of an Anatomica body.
@@ -18,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * <p>External mods inspect anatomical state exclusively through this interface rather than
  * accessing internal Data Attachments.
  */
+@ApiStatus.NonExtendable
 public interface BodyView {
 
     /**
@@ -36,7 +38,8 @@ public interface BodyView {
     Map<ResourceLocation, PartView> parts();
 
     /**
-     * Checks whether the given anatomical function is currently provided by active parts or implants.
+     * Checks whether the given anatomical function is currently provided by active parts or implants. Always {@code false}
+     * for appearance-only views.
      *
      * @param functionId the function identifier
      * @return {@code true} if the function is currently active
@@ -160,7 +163,8 @@ public interface BodyView {
     List<ImplantInstance> implants();
 
     /**
-     * Looks up an installed implant instance by Instance ID.
+     * Looks up an installed implant instance by Instance ID. Always empty for appearance-only views, like
+     * {@link #implants()}; {@link #visibleImplants()} is what a client knows about others.
      *
      * @param instanceId the Instance ID
      * @return the instance, if installed
@@ -171,7 +175,8 @@ public interface BodyView {
     }
 
     /**
-     * Looks up the implant instance at a slot address.
+     * Looks up the implant instance at a slot address. Always empty for appearance-only views, like {@link #implants()};
+     * {@link #visibleImplants()} is what a client knows about others.
      *
      * @param address the slot address
      * @return the instance at that address, if any
@@ -201,6 +206,7 @@ public interface BodyView {
     /**
      * Counts attached implant instances whose definition carries {@code tag}
      * (for example the number of {@code mechanical} implants). Disabled instances count: they are still in the body.
+     * Always {@code 0} for appearance-only views.
      *
      * @param tag the tag identifier
      * @return the number of matching attached instances

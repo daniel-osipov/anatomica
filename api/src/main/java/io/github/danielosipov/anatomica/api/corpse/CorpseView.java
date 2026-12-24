@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * A read-only snapshot of a corpse. Its body is available through
  * {@link io.github.danielosipov.anatomica.api.AnatomicaApi#body(Entity)}.
  */
+@ApiStatus.NonExtendable
 public interface CorpseView {
     /**
      * Returns the corpse entity.

@@ -7,6 +7,7 @@ import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.CoreIds;
 import io.github.danielosipov.anatomica.core.body.BodyAppearance;
 import io.github.danielosipov.anatomica.core.body.BodySchema;
+import io.github.danielosipov.anatomica.core.body.BodySide;
 import io.github.danielosipov.anatomica.core.body.RenderBone;
 import io.github.danielosipov.anatomica.core.body.VisibleImplantAppearance;
 import io.github.danielosipov.anatomica.core.condition.ConditionParser;
@@ -31,9 +32,9 @@ class BodyStreamCodecsVisualTest {
     void appearanceWithVisibleImplantsRoundTrips() {
         BodyAppearance appearance = new BodyAppearance(BodyAppearance.naturalDefault(SCHEMA).visibleParts(), false,
                 List.of(new VisibleImplantAppearance(AnatomicaId.parse("ex:blade"), Optional.of("military"), CoreIds.RIGHT_ARM,
-                                Optional.of("forearm"), true),
+                                Optional.of("forearm"), BodySide.RIGHT, true),
                         new VisibleImplantAppearance(AnatomicaId.parse("ex:eye"), Optional.empty(), CoreIds.LEFT_EYE,
-                                Optional.empty(), false)));
+                                Optional.empty(), BodySide.LEFT, false)));
         assertRoundTrips(appearance);
         assertRoundTrips(new BodyAppearance(appearance.visibleParts(), true, appearance.visibleImplants(), false, false));
         assertRoundTrips(new BodyAppearance(appearance.visibleParts(), false, appearance.visibleImplants(), true, false));

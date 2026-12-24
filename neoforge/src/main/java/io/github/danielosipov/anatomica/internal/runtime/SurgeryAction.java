@@ -14,7 +14,6 @@ import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.effect.EffectAction;
 import io.github.danielosipov.anatomica.core.effect.SurgeryStep;
-import io.github.danielosipov.anatomica.core.procedure.ProcedureEngine;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.content.ItemServiceImpl;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
@@ -40,15 +39,19 @@ final class SurgeryAction {
             refuse(holder, ctx, "the body is locked by a running procedure");
             return;
         }
+        if (ctx.instanceId().isEmpty() && action.steps().contains(new SurgeryStep.RemoveSelf())) {
+            refuse(holder, ctx, "only an implant can remove itself");
+            return;
+        }
         InstantProcedure op = AnatomicaApi.procedures().applyInstant(holder,
-                action.steps().stream().map(SurgeryAction::step).toList(), sink(holder, action.sink()),
+                action.steps().stream().map(step -> step(step, ctx)).toList(), sink(holder, action.sink()),
                 ProcedureCause.EFFECT);
         ValidationResult check = op.validation();
         if (!check.isValid()) {
             refuse(holder, ctx, "errors " + codes(check.errors()));
             return;
         }
-        if (!action.allowFatal() && codes(check.warnings()).contains(ProcedureEngine.FATAL)) {
+        if (!action.allowFatal() && check.isFatal()) {
             refuse(holder, ctx, "it would be fatal and \"allow_fatal\" is not set");
             return;
         }
@@ -80,7 +83,7 @@ final class SurgeryAction {
         };
     }
 
-    private static ProcedureStep step(SurgeryStep step) {
+    private static ProcedureStep step(SurgeryStep step, EffectContext ctx) {
         return switch (step) {
             case SurgeryStep.Remove s -> ProcedureStep.remove(IdConvert.toMc(s.part()));
             case SurgeryStep.Install s -> ProcedureStep.install(partItem(s.part(), s.implant()),
@@ -90,6 +93,7 @@ final class SurgeryAction {
             case SurgeryStep.AddExtension s -> ProcedureStep.addExtension(implantItem(s.implant()),
                     SlotAddress.parse(s.slot().toString()));
             case SurgeryStep.RemoveExtension s -> ProcedureStep.removeExtension(SlotAddress.parse(s.slot().toString()));
+            case SurgeryStep.RemoveSelf s -> ProcedureStep.removeExtension(ctx.instanceId().orElseThrow());
             case SurgeryStep.AddMarker s -> new ProcedureStep.AddMarker(IdConvert.toMc(s.marker()),
                     s.part().map(IdConvert::toMc), s.payload());
             case SurgeryStep.RemoveMarker s -> new ProcedureStep.RemoveMarker(IdConvert.toMc(s.marker()),

@@ -62,9 +62,11 @@ class BodyEvaluatorImplantTest {
         BodyAppearance appearance = eval(s).appearance();
 
         assertEquals(Set.of(
-                new VisibleImplantAppearance(ARM_BLADE, Optional.empty(), CoreIds.RIGHT_ARM, Optional.of("forearm"), true),
-                new VisibleImplantAppearance(SECONDARY_HEART, Optional.empty(), CoreIds.TORSO, Optional.of("downstream"), false),
-                new VisibleImplantAppearance(DEAF_EAR, Optional.empty(), CoreIds.LEFT_EAR, Optional.empty(), false)),
+                new VisibleImplantAppearance(ARM_BLADE, Optional.empty(), CoreIds.RIGHT_ARM, Optional.of("forearm"),
+                        BodySide.RIGHT, true),
+                new VisibleImplantAppearance(SECONDARY_HEART, Optional.empty(), CoreIds.TORSO, Optional.of("downstream"),
+                        BodySide.NONE, false),
+                new VisibleImplantAppearance(DEAF_EAR, Optional.empty(), CoreIds.LEFT_EAR, Optional.empty(), BodySide.LEFT, false)),
                 Set.copyOf(appearance.visibleImplants()),
                 "cyber_arm and host_organ have no visual block; the dangling blade is inactive");
         assertEquals(3, appearance.visibleImplants().size());

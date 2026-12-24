@@ -6,12 +6,14 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Mutates runtime values that change without a procedure (Spec 17.1). Every method must be called on the logical
  * server, and changes sync to the holder's client. The holder is a player or a mob with a body; abilities, toggles and
  * hotkeys can only be changed on players.
  */
+@ApiStatus.NonExtendable
 public interface RuntimeService {
     /**
      * Temporarily disables an implant instance (for example an EMP hit): adds the inactive reason

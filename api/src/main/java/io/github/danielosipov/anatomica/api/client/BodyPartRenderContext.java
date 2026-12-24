@@ -2,16 +2,20 @@ package io.github.danielosipov.anatomica.api.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Side;
 import io.github.danielosipov.anatomica.api.body.VisibleImplant;
 import java.util.Optional;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * One call of a {@link BodyPartRenderLayer}. Valid only during that call.
  */
+@ApiStatus.NonExtendable
 public interface BodyPartRenderContext {
     /**
      * Returns the body holder being rendered: a player, a corpse or a mob.
@@ -64,7 +68,38 @@ public interface BodyPartRenderContext {
     }
 
     /**
-     * Returns the pose stack, already in the bone's space. Push and pop around your own changes.
+     * Returns the side the drawn thing is on: that of the implant's slot, or else of the body part. An implant in a slot of
+     * another implant is on the side of that one.
+     *
+     * @return the side; {@link Side#NONE} in the middle of the body
+     */
+    default Side side() {
+        return Side.NONE;
+    }
+
+    /**
+     * Draws {@code model} on the middle of the limb ({@link #limbCenterX()}), mirrored if this is the other side than the
+     * one it was made for. The pose stack is the same afterwards, so call it once per model. Faces are drawn from both
+     * sides, because mirroring turns them around.
+     *
+     * @param model the model, in the bone's space with x = 0 in the middle of the limb
+     * @param texture the texture, with either opaque or fully transparent pixels
+     * @param modelledFor the side it was made for; {@link Side#NONE} to never mirror it
+     */
+    default void render(ModelPart model, ResourceLocation texture, Side modelledFor) {
+        PoseStack pose = poseStack();
+        pose.pushPose();
+        pose.translate(limbCenterX() / 16.0F, 0.0F, 0.0F);
+        if (side() != Side.NONE && modelledFor != Side.NONE && side() != modelledFor) {
+            pose.scale(-1.0F, 1.0F, 1.0F);
+        }
+        model.render(pose, bufferSource().getBuffer(RenderType.entityCutoutNoCull(texture)), packedLight(), packedOverlay());
+        pose.popPose();
+    }
+
+    /**
+     * Returns the pose stack, already in the bone's space. Every layer gets its own copy of the pose, so push and pop only
+     * between several things of one layer.
      *
      * @return the pose stack
      */

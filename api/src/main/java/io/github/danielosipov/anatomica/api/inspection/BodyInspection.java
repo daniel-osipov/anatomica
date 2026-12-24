@@ -3,10 +3,12 @@ package io.github.danielosipov.anatomica.api.inspection;
 import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * One viewer's open inspection of one body (see {@link InspectionService}).
  */
+@ApiStatus.NonExtendable
 public interface BodyInspection {
     /**
      * Returns the player whose client receives the full body.

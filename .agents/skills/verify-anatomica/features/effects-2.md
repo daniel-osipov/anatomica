@@ -56,7 +56,7 @@ Preconditions:
   - `verify:bad_toggle` at `effects.t.controls`: `Unknown effect key 'missing'`
 
   The `Loaded Anatomica data:` line still reports `17 implants`.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `All 155 required tests passed :)`, exit code `0`, and one log line `Spike 14: predicate requirement <n> ns/test, plan rebuild <n> us` (about 1.5 µs and 20–24 µs on the dev machine). The M7 tests are:
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `All 160 required tests passed :)`, exit code `0`, and one log line `Spike 14: predicate requirement <n> ns/test, plan rebuild <n> us` (about 1.5 µs and 20–24 µs on the dev machine). The M7 tests are:
   - `m7_platingneedscrouchscalesandreflects`: standing loses the full 4.0 and the attacker is untouched. Crouched loses 2.0, and the zombie attacker is hurt by reflect. Generic damage passes the projectile filter untouched.
   - `m7_scaledstackingcountscopiesonce`: two copies, crouched, lose 1.0.
   - `spike14_requirementcost`: the cost log line above.

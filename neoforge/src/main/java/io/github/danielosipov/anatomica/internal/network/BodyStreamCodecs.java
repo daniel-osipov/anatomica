@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.body.BodyAppearance;
+import io.github.danielosipov.anatomica.core.body.BodySide;
 import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.body.CorePartState;
 import io.github.danielosipov.anatomica.core.body.OriginRecord;
@@ -171,12 +172,15 @@ public final class BodyStreamCodecs {
             VisiblePartAppearance::new
     );
 
+    private static final StreamCodec<ByteBuf, BodySide> BODY_SIDE_CODEC = enumStreamCodec(BodySide.values(), "BodySide");
+
     private static final StreamCodec<ByteBuf, VisibleImplantAppearance> VISIBLE_IMPLANT_STREAM_CODEC =
             StreamCodec.composite(
                     ANATOMICA_ID_STREAM_CODEC, VisibleImplantAppearance::implantId,
                     OPTIONAL_STRING_CODEC, VisibleImplantAppearance::variant,
                     ANATOMICA_ID_STREAM_CODEC, VisibleImplantAppearance::hostPartId,
                     OPTIONAL_STRING_CODEC, VisibleImplantAppearance::slotId,
+                    BODY_SIDE_CODEC, VisibleImplantAppearance::side,
                     ByteBufCodecs.BOOL, VisibleImplantAppearance::inactive,
                     VisibleImplantAppearance::new
             );

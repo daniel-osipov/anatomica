@@ -21,4 +21,17 @@ class ValidationResultTest {
                 warning("function_lost", Functions.RIGHT_HAND.toString())));
         assertEquals(Set.of(Functions.RIGHT_HAND), result.lostFunctions());
     }
+
+    @Test
+    void onlyAFatalWarningIsFatal() {
+        ValidationResult risky = new ValidationResult(List.of(warning("test:risky")));
+        ValidationResult fatal = new ValidationResult(List.of(warning("test:risky"), warning(WarningCodes.FATAL)));
+        ValidationResult invalid = new ValidationResult(List.of(new ValidationMessage(ValidationMessage.Severity.ERROR,
+                WarningCodes.FATAL, ValidationMessage.BODY_WIDE, List.of(), Component.empty())));
+        assertEquals(List.of(false, true, false), List.of(risky.isFatal(), fatal.isFatal(), invalid.isFatal()));
+        for (WarningPolicy policy : WarningPolicy.values()) {
+            assertEquals(List.of(true, policy == WarningPolicy.ACCEPT_ALL, false),
+                    List.of(policy.accepts(risky), policy.accepts(fatal), policy.accepts(invalid)), policy.name());
+        }
+    }
 }

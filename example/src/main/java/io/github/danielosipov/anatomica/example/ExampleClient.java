@@ -1,9 +1,8 @@
 package io.github.danielosipov.anatomica.example;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.danielosipov.anatomica.api.body.BodyParts;
 import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Side;
 import io.github.danielosipov.anatomica.api.body.VisibleImplant;
 import io.github.danielosipov.anatomica.api.client.BodyPartRenderContext;
 import io.github.danielosipov.anatomica.api.client.HudElement;
@@ -19,7 +18,6 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -37,7 +35,6 @@ public final class ExampleClient {
     private static final ResourceLocation BLADE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(AnatomicaExampleMod.MOD_ID, "textures/entity/arm_blade.png");
     private static final ModelPart BLADE = bakeBlade();
-    private static final float PIXELS_PER_BLOCK = 16.0F;
 
     /** Activates the cyber arm's overdrive; unbound, so that it takes no key from anyone. */
     private static final KeyMapping OVERDRIVE = new KeyMapping("key.anatomica_example.overdrive",
@@ -111,14 +108,6 @@ public final class ExampleClient {
         if (implant.inactive()) {
             return;
         }
-        PoseStack pose = context.poseStack();
-        pose.pushPose();
-        pose.translate(context.limbCenterX() / PIXELS_PER_BLOCK, 0.0F, 0.0F);
-        if (implant.hostPartId().equals(BodyParts.LEFT_ARM)) {
-            pose.scale(-1.0F, 1.0F, 1.0F);
-        }
-        BLADE.render(pose, context.bufferSource().getBuffer(RenderType.entityCutoutNoCull(BLADE_TEXTURE)),
-                context.packedLight(), context.packedOverlay());
-        pose.popPose();
+        context.render(BLADE, BLADE_TEXTURE, Side.RIGHT);
     }
 }

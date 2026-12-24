@@ -6,6 +6,7 @@ import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.data.AnatomicaDataPack;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.client.hud.HudNotifications;
+import io.github.danielosipov.anatomica.internal.client.render.BodyLayerRegistry;
 import io.github.danielosipov.anatomica.internal.inspection.InspectedBodies;
 import io.github.danielosipov.anatomica.internal.inspection.InspectionPayloads;
 import io.github.danielosipov.anatomica.internal.storage.BodyAttachments;
@@ -22,6 +23,7 @@ public final class ClientPayloadHandler {
 
     public static void handleDatapack(AnatomicaDataPack data) {
         AnatomicaRuntime.body().onClientReceiveDatapack(data, Minecraft.getInstance().player);
+        BodyLayerRegistry.warnAboutIdleLayers(data);
     }
 
     public static void handleOwnerBody(int entityId, BodyState state, OwnerResources resources) {

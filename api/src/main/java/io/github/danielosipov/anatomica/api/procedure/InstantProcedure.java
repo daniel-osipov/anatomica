@@ -1,6 +1,7 @@
 package io.github.danielosipov.anatomica.api.procedure;
 
 import java.util.Collection;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * A validated procedure that starts and completes in one call. Nothing changes before {@link #apply()}. Warnings must
@@ -15,6 +16,7 @@ import java.util.Collection;
  * }
  * }
  */
+@ApiStatus.NonExtendable
 public interface InstantProcedure {
     /**
      * Returns the procedure that {@link #apply()} runs.

@@ -11,6 +11,7 @@ import java.util.Optional;
  * @param variant the variant it is installed as (Spec 5.1)
  * @param hostPartId the body part the implant ultimately sits on (slot chains resolved)
  * @param slotId the slot it occupies; empty for a replacement
+ * @param side the side of that slot, or else of the part; an implant in another implant's slot is on the side of that one
  * @param inactive whether the implant currently has an inactive reason (Spec 8.4)
  */
 public record VisibleImplantAppearance(
@@ -18,6 +19,7 @@ public record VisibleImplantAppearance(
         Optional<String> variant,
         AnatomicaId hostPartId,
         Optional<String> slotId,
+        BodySide side,
         boolean inactive
 ) {
     public VisibleImplantAppearance {
@@ -25,5 +27,6 @@ public record VisibleImplantAppearance(
         Objects.requireNonNull(variant, "variant");
         Objects.requireNonNull(hostPartId, "hostPartId");
         Objects.requireNonNull(slotId, "slotId");
+        Objects.requireNonNull(side, "side");
     }
 }

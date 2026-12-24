@@ -1,6 +1,5 @@
 package io.github.danielosipov.anatomica.core.view;
 
-import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.ability.Toggles;
 import io.github.danielosipov.anatomica.core.body.BodyEvaluator;
 import io.github.danielosipov.anatomica.core.body.BodySide;
@@ -12,7 +11,6 @@ import io.github.danielosipov.anatomica.core.data.SightConfig;
 import io.github.danielosipov.anatomica.core.deficit.DeficitConsequence.Side;
 import io.github.danielosipov.anatomica.core.effect.EffectBlock;
 import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
-import io.github.danielosipov.anatomica.core.implant.SlotAddress;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -52,7 +50,7 @@ public record SightCover(Optional<SightConfig> left, Optional<SightConfig> right
                 if (!off.contains(entry.getKey())) {
                     EffectBlock.CoverSight cover = entry.getValue();
                     SightConfig config = pack.model(ModelSections.SIGHT);
-                    out = out.with(sides(cover, hostSide(pack, inst, implants)), new SightConfig(
+                    out = out.with(sides(cover, BodyEvaluator.side(inst, pack.schema(), implants)), new SightConfig(
                             cover.coverage().orElse(config.coverage()), cover.softEdge().orElse(config.softEdge())));
                 }
             }
@@ -95,14 +93,5 @@ public record SightCover(Optional<SightConfig> left, Optional<SightConfig> right
                 case NONE -> Set.of();
             };
         };
-    }
-
-    /** The side of the body part {@code inst} ultimately sits on, or of its slot there. */
-    private static BodySide hostSide(AnatomicaDataPack pack, ImplantInstanceRecord inst,
-            Map<UUID, ImplantInstanceRecord> implants) {
-        Optional<AnatomicaId> host = BodyEvaluator.hostPart(inst, implants);
-        Optional<String> slot = SlotAddress.parse(inst.slotAddress()) instanceof SlotAddress.PartSlot part
-                ? Optional.of(part.slotId()) : Optional.empty();
-        return host.flatMap(pack.schema()::part).map(part -> part.sideOf(slot)).orElse(BodySide.NONE);
     }
 }

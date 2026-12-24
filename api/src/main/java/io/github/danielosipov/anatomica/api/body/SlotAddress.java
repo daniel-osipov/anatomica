@@ -74,6 +74,38 @@ public sealed interface SlotAddress permits SlotAddress.PartTarget, SlotAddress.
     }
 
     /**
+     * The address of a body part itself, where replacements go.
+     *
+     * @param partId the body part
+     * @return the address
+     */
+    static PartTarget part(ResourceLocation partId) {
+        return new PartTarget(partId);
+    }
+
+    /**
+     * The address of a slot on a body part.
+     *
+     * @param partId the part or region holding the slot
+     * @param slotId the slot identifier within that part
+     * @return the address
+     */
+    static PartSlot partSlot(ResourceLocation partId, String slotId) {
+        return new PartSlot(partId, slotId);
+    }
+
+    /**
+     * The address of a slot that an installed implant provides.
+     *
+     * @param hostInstanceId the Instance ID of that implant
+     * @param slotId the slot identifier within that implant
+     * @return the address
+     */
+    static ImplantSlot implantSlot(UUID hostInstanceId, String slotId) {
+        return new ImplantSlot(hostInstanceId, slotId);
+    }
+
+    /**
      * Parses the canonical string form.
      *
      * @param raw the address string

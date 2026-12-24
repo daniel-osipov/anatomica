@@ -1,6 +1,6 @@
 # Helpers for consumer mods
 
-Verify what 0.2.0 added so that a mod needs no workaround of its own: find where an item fits, attach and detach by address, learn which functions a procedure would take, give an implant its own item, and route implants of mobs apart from those of players.
+Verify what 0.2.0 and 0.3.0 added so that a mod needs no workaround of its own: find where an item fits, attach and detach by address, learn which functions a procedure would take, give an implant its own item, and route implants of mobs apart from those of players.
 
 ## Sub-features
 
@@ -8,6 +8,9 @@ Verify what 0.2.0 added so that a mod needs no workaround of its own: find where
 - `lost-functions` covers `ValidationResult.lostFunctions()`: the final body counts, so removing an arm and installing a cyber arm in one procedure loses nothing.
 - `own-item` covers the implant field `item`: `createImplant`, the creative tab and mob loot use it. An unknown item is reported and falls back to `anatomica:implant`.
 - `mob-routing` covers `on_death.mob`: `destroy` keeps an implant out of mob loot. Without it, `no_keep_inventory` decides.
+- `perform` covers `ProcedureService.perform` and `onSelf`, `RunningProcedure.revalidate` and `complete(WarningPolicy)`: a refusal has a status and a text, changes nothing and does not throw, and a procedure that became fatal stops. GameTests `perform_*`.
+- `eject` covers `"slot": "self"`: an implant takes itself out of either bay, and its cooldown goes along. GameTest `perform_anImplantTakesItselfOutOfAnySlot`.
+- `side` covers `BodyPartRenderContext.side()` and `render(...)`. The side is tested in `ImplantSideTest`; how it looks needs a client.
 - `own-ability-key` covers `RegisterAbilityKeysEvent` and the release of a held ability. The scenario `a_mods_key_holds_an_ability` in `scenarios/new_in_0_2.py` proves it with a real key.
 
 ## How to get to it (user POV)
@@ -55,7 +58,7 @@ Preconditions:
   - A warning `Implant 'verify:typo' names unknown item 'verify:nope'`, and `20 implants` in the load line: the implant itself still loads.
   - `two`: `inspect` lists `verify:own_item` and `verify:lost`. The items include a `minecraft:clock` with the component `"anatomica:implant": "verify:own_item"` and **no** `minecraft:compass`.
   - `broken`: the items include an `anatomica:implant` with `"anatomica:implant": "verify:typo"`.
-- **In-engine GameTests (API only).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/consumer-mod-helpers.log"`. Expect `All 155 required tests passed :)` and exit code `0`. The tests are `example_items_placesAreWhereAnItemFits`, `example_items_validationNamesLostFunctions` and `example_items_anImplantComesAsItsOwnItem`, and `m10_implantsJoinTheLoot` for `on_death.mob`.
+- **In-engine GameTests (API only).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/consumer-mod-helpers.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The tests are `example_items_placesAreWhereAnItemFits`, `example_items_validationNamesLostFunctions` and `example_items_anImplantComesAsItsOwnItem`, and `m10_implantsJoinTheLoot` for `on_death.mob`.
 - **Own ability key.** `$PT run hud-radial-zoom` (see `SKILL.md`), or `blocked` without a display.
 
 ## Gotchas

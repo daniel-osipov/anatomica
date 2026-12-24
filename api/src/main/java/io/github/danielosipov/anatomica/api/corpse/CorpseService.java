@@ -2,10 +2,12 @@ package io.github.danielosipov.anatomica.api.corpse;
 
 import java.util.Optional;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Finds and manages corpses (Spec 16.2). Server-side only.
  */
+@ApiStatus.NonExtendable
 public interface CorpseService {
     /**
      * Returns a view of {@code entity} if it is a corpse.

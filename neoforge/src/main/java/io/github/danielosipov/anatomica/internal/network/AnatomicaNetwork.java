@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * C-&gt;S ability input payloads.
  */
 public final class AnatomicaNetwork {
-    private static final String PROTOCOL_VERSION = "10";
+    private static final String PROTOCOL_VERSION = "11";
 
     private AnatomicaNetwork() {}
 
@@ -95,7 +95,8 @@ public final class AnatomicaNetwork {
     }
 
     public static void sendIfSupported(ServerPlayer player, CustomPacketPayload payload) {
-        if (player.connection != null && player.connection.hasChannel(payload)) {
+        // The connection of a fake player has no channel to ask.
+        if (player.connection != null && !player.isFakePlayer() && player.connection.hasChannel(payload)) {
             PacketDistributor.sendToPlayer(player, payload);
         }
     }

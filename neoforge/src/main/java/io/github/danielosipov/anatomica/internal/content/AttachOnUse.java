@@ -3,13 +3,10 @@ package io.github.danielosipov.anatomica.internal.content;
 import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.BodyView;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
-import io.github.danielosipov.anatomica.api.procedure.Procedure;
-import io.github.danielosipov.anatomica.api.procedure.ProcedureRejectedException;
-import io.github.danielosipov.anatomica.api.procedure.ProcedureService;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureOutcome;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
-import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
+import io.github.danielosipov.anatomica.api.procedure.WarningPolicy;
 import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
-import io.github.danielosipov.anatomica.core.procedure.ProcedureEngine;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.data.IdConvert;
@@ -75,25 +72,15 @@ public final class AttachOnUse {
 
     /** Using the item is the patient's consent, so only a fatal warning stops it. */
     private static void attach(ServerPlayer patient, ItemStack one, SlotAddress place) {
-        ProcedureService procedures = AnatomicaApi.procedures();
-        Procedure op = Procedure.builder(patient).surgeon(patient)
-                .source(procedures.inventorySource(patient)).sink(procedures.inventorySink(patient))
-                .step(ProcedureStep.attach(one, place)).build();
-        ValidationResult result = procedures.validate(op);
-        if (result.warnings().stream().anyMatch(warning -> warning.code().equals(ProcedureEngine.FATAL))) {
-            tell(patient, Component.translatable("anatomica.attach.fatal", one.getHoverName()));
-            return;
-        }
-        if (result.isValid()) {
-            try {
-                result = procedures.start(op, result.warnings()).complete();
-            } catch (ProcedureRejectedException rejected) {
-                tell(patient, Component.translatable("anatomica.attach.rejected", one.getHoverName()));
-                return;
-            }
-        }
-        if (!result.isValid()) {
-            tell(patient, result.errors().getFirst().text());
+        ProcedureOutcome outcome = AnatomicaApi.procedures().perform(
+                AnatomicaApi.procedures().onSelf(patient).step(ProcedureStep.attach(one, place)).build(),
+                WarningPolicy.REJECT_FATAL);
+        if (!outcome.applied()) {
+            tell(patient, switch (outcome.status()) {
+                case FATAL -> Component.translatable("anatomica.attach.fatal", one.getHoverName());
+                case BUSY, CANCELLED -> Component.translatable("anatomica.attach.rejected", one.getHoverName());
+                default -> outcome.problem().orElseThrow();
+            });
             return;
         }
         patient.level().playSound(null, patient.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),

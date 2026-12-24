@@ -1,11 +1,13 @@
 package io.github.danielosipov.anatomica.api.procedure;
 
 import java.util.UUID;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * A started procedure. The body stays locked until {@link #complete()} or {@link #abort()}.
  * Anatomy only changes on completion.
  */
+@ApiStatus.NonExtendable
 public interface RunningProcedure {
     /**
      * Returns the procedure being run.
@@ -52,12 +54,32 @@ public interface RunningProcedure {
 
     /**
      * Re-validates and, if still valid, applies all steps at once, takes items from the source and sends removed
-     * items to the sink. If re-validation fails, the procedure aborts and anatomy stays unchanged.
+     * items to the sink. If re-validation fails, the procedure aborts and anatomy stays unchanged. Warnings that are new
+     * since the start do not stop it, not even fatal ones; {@link #complete(WarningPolicy)} does that.
      *
      * @return the re-validation result; {@link ValidationResult#isValid()} tells whether it was applied
      * @throws IllegalStateException if the procedure is no longer active
      */
     ValidationResult complete();
+
+    /**
+     * Validates the procedure against the body as it is now, for example to warn the surgeon before the last cut. Changes
+     * nothing, and the procedure keeps running whatever the result.
+     *
+     * @return errors and warnings
+     * @throws IllegalStateException if the procedure is no longer active
+     */
+    ValidationResult revalidate();
+
+    /**
+     * Like {@link #complete()}, but also aborts if {@code warnings} rejects a warning of the re-validation. The body may
+     * have changed since the start, so a procedure that was harmless then can be fatal now.
+     *
+     * @param warnings which warnings may stand; {@link WarningPolicy#ACCEPT_ALL} if a fatal one was acknowledged
+     * @return whether it was applied, or why not
+     * @throws IllegalStateException if the procedure is no longer active
+     */
+    ProcedureOutcome complete(WarningPolicy warnings);
 
     /**
      * Aborts the procedure without changing anatomy. Does nothing if it is no longer active.

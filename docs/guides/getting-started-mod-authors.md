@@ -34,13 +34,13 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.danielosipov.anatomica:anatomica-api-1.21.1:0.2.2'
-    runtimeOnly 'io.github.danielosipov.anatomica:anatomica-neoforge-1.21.1:0.2.2' // dev runs; instead of run/mods/
+    compileOnly 'io.github.danielosipov.anatomica:anatomica-api-1.21.1:0.3.0'
+    runtimeOnly 'io.github.danielosipov.anatomica:anatomica-neoforge-1.21.1:0.3.0' // dev runs; instead of run/mods/
 }
 ```
 
 To use your own build, run `./gradlew :api:assemble :neoforge:assemble` in the Anatomica repository and use
-`compileOnly files('libs/anatomica-api-1.21.1-0.2.2.jar')`.
+`compileOnly files('libs/anatomica-api-1.21.1-0.3.0.jar')`.
 
 Declare the dependency in `neoforge.mods.toml`:
 
@@ -48,7 +48,7 @@ Declare the dependency in `neoforge.mods.toml`:
 [[dependencies.yourmod]]
     modId="anatomica"
     type="required"        # or "optional", see below
-    versionRange="[0.2.0,)"
+    versionRange="[0.3.0,0.4.0)" # before 1.0, a new minor version can break something
     ordering="AFTER"
     side="BOTH"
 ```
@@ -123,6 +123,20 @@ mod is gone, removal returns what `createImplant` makes (see the example's `Exam
 
 All anatomy changes go through procedures, so validation, cascades, sync and events always run (SPEC 7, 17.1).
 
+For a player who operates on themselves, one call is enough. It does nothing and says why if it is not possible:
+
+```java
+ProcedureService procedures = AnatomicaApi.procedures();
+ProcedureOutcome outcome = procedures.perform(
+        procedures.onSelf(player).step(ProcedureStep.detach(address)).build(), WarningPolicy.REJECT_FATAL);
+outcome.problem().ifPresent(text -> player.displayClientMessage(text, true));
+```
+
+`perform` takes any procedure that needs no time. `outcome.status()` tells `BUSY`, `INVALID`, `FATAL` and `CANCELLED` apart.
+`REJECT_FATAL` accepts every other warning, those of other mods too; they are in `outcome.validation()`.
+
+A procedure with a surgeon, a duration or a screen that shows the warnings first takes the steps one by one:
+
 ```java
 Procedure op = Procedure.builder(patient)
         .surgeon(surgeon)
@@ -133,9 +147,13 @@ Procedure op = Procedure.builder(patient)
 ValidationResult check = AnatomicaApi.procedures().validate(op);
 if (check.isValid()) {
     RunningProcedure running = AnatomicaApi.procedures().start(op, check.warnings());
-    running.complete(); // or keep it running for a durational procedure, then complete() or abort()
+    running.complete(); // or keep it running for a durational procedure, then complete(...) or abort()
 }
 ```
+
+- The body can change while a procedure runs: an implant loses power, and removing the heart is fatal all of a sudden.
+  `running.revalidate()` shows the warnings of now, and `running.complete(WarningPolicy.REJECT_FATAL)` stops instead of killing
+  the patient. Plain `complete()` only stops for errors.
 
 - Steps: `ProcedureStep.remove(part)`, `replace(stack, part)`, `addExtension(stack, slot)`, and more in
   `ProcedureStep`. Custom steps are registered in `AnatomicaRegistries.PROCEDURE_STEP_TYPE` (see `SwapHeartStep`).
@@ -149,7 +167,7 @@ if (check.isValid()) {
 - `validate(op).lostFunctions()` names the functions the patient would lose, for example to refuse taking the last hand. A
   patient without hands cannot use items.
 - `validate` never changes anything. Show its `ValidationMessage`s to the player. Warnings must be acknowledged by
-  passing them to `start`. A `fatal` warning means the result activates a vital deficit (no heart, no lungs), and
+  passing them to `start`. `result.isFatal()` means the result activates a vital deficit (no heart, no lungs), and
   `permanent_on_vital` is an error: a vital part can never be made permanently missing.
 - `ProcedureItemSource` and `ProcedureItemSink` decide where items come from and go to. Use the inventory helpers
   above, `ProcedureItemSink.dropAt(level, pos)` or `ProcedureItemSink.CONSUME`, or implement them for a machine.
@@ -276,9 +294,21 @@ Register client render layers per part or per implant (see `ExampleClient`):
 static void onRegisterLayers(RegisterBodyPartLayersEvent event) {
     event.forImplant(ARM_BLADE, ExampleClient::renderBlade); // pose stack is already in bone space
 }
+
+private static void renderBlade(BodyPartRenderContext context) {
+    context.render(BLADE, BLADE_TEXTURE, Side.RIGHT); // modelled for the right arm, mirrored on the left one
+}
 ```
 
-Layers run on players (third and first person) and on corpses. If your layer draws skin, check
+- The implant needs a `visual` block, which can be empty: `"visual": {}`. Without one its layer never runs, and the client's
+  log says so.
+- `context.render` puts x = 0 on the middle of the limb, slim or wide, and mirrors the model on the other side. Use
+  `Side.NONE` for a model that is never mirrored.
+- `context.side()` is the side of the implant's slot (`"side"` in `body_patches`), or else of the body part.
+- If you draw with a render type of your own, mirror with `pose.scale(-1, 1, 1)` and turn culling off, because mirroring turns
+  the faces around.
+
+Layers run on players (third and first person), corpses and mobs. If your layer draws skin, check
 `context.body().isSkinless()`: such a body shows muscle instead.
 
 ## 8. Add to the HUD
@@ -297,7 +327,17 @@ static void onRegisterHudElements(RegisterHudElementsEvent event) {
 Anatomica stacks all elements in one box at the corner the player chose, keeps it off the hotbar and hides it with F1.
 Lighter elements come first. Client code shows messages with `ClientNotifications.show(...)`.
 
-## 9. Test your integration
+## 9. What can change
+
+After 1.0, these do not count as breaking changes, so write your code for them now:
+
+- **Records** you get from Anatomica (`ImplantInstance`, `VisibleImplant`, `EffectContext`, `AbilityInfo`, ...) can gain
+  components. Read them by name; do not construct or deconstruct them. Safe to construct: `ProcedureCause`, `Notification`,
+  `ValidationMessage`, `SlotAddress`, `PartOrigin`, `Hotkey`, `MobLoadout` and the steps in `ProcedureStep`.
+- **Enums and sealed types** can grow. Give a `switch` over them a `default` branch.
+- **Interfaces** marked `@ApiStatus.NonExtendable` can gain methods. Do not implement them.
+
+## 10. Test your integration
 
 - Use the example's GameTests as a template (`ExampleApiGameTests`). They create a connected mock `ServerPlayer` and
   run real procedures.

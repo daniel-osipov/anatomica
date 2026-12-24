@@ -45,7 +45,8 @@ public final class RegisterBodyPartLayersEvent extends Event implements IModBusE
 
     /**
      * Registers a layer drawn on the host part's bone for every installed instance of an implant. The implant's
-     * definition needs a {@code visual} block (it may be empty), or other players never learn about it.
+     * definition needs a {@code visual} block, which may be empty ({@code "visual": {}}). Without one the layer never runs, for
+     * the wearer neither, and the client's log says so.
      *
      * @param implantId the implant definition ID
      * @param layer the layer

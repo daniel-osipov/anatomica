@@ -69,7 +69,7 @@ Preconditions:
   - The load line reports `3 mob loadouts`: the example's, `skeleton` and `typo`.
   - The skeleton rolled, because the patch raised its chance from 0: `anatomica:left_arm=replaced(repl=anatomica_example:cyber_arm)`. The arm fills the part that the set removed.
   - `Zombie has no Anatomica body`: no loadout covers a zombie summoned by a command.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 155 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `MobLoadoutTest`, `DeathRouterTest` and `LocomotionPolicyTest`.
 - **Looks in a client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** Start server, display and client as in steps 1 to 4 of `hud-radial-zoom.md` (helpers `rc` and `ci`, evidence file `mob-bodies.log`), then run:
   ```bash

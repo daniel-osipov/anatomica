@@ -53,6 +53,9 @@ public sealed interface SurgeryStep {
         }
     }
 
+    /** Removes the extension whose effect runs the action, whatever slot it is in. */
+    record RemoveSelf() implements SurgeryStep {}
+
     record AddMarker(AnatomicaId marker, Optional<AnatomicaId> part, String payload) implements SurgeryStep {
         public AddMarker {
             Objects.requireNonNull(marker, "marker");

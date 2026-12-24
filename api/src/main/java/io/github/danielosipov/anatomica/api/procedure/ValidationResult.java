@@ -59,6 +59,15 @@ public record ValidationResult(List<ValidationMessage> messages, Optional<TotemI
     }
 
     /**
+     * Returns whether a warning says that the patient would die ({@link WarningCodes#FATAL}).
+     *
+     * @return {@code true} if the result is fatal
+     */
+    public boolean isFatal() {
+        return messages.stream().anyMatch(m -> !m.isError() && m.code().equals(WarningCodes.FATAL));
+    }
+
+    /**
      * Returns the functions the patient has now and would not have after the procedure, from the
      * {@code function_lost} warnings. Steps with an error are not counted.
      *
@@ -66,7 +75,7 @@ public record ValidationResult(List<ValidationMessage> messages, Optional<TotemI
      */
     public Set<ResourceLocation> lostFunctions() {
         // A Validate listener may use this code too, and its warnings have no arguments.
-        return messages.stream().filter(m -> m.code().equals("function_lost")).flatMap(m -> m.args().stream().limit(1))
+        return messages.stream().filter(m -> m.code().equals(WarningCodes.FUNCTION_LOST)).flatMap(m -> m.args().stream().limit(1))
                 .map(ResourceLocation::tryParse).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
     }
 }

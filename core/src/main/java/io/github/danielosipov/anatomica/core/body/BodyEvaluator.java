@@ -165,7 +165,7 @@ public final class BodyEvaluator {
                 deficits,
                 state.markers().keySet(),
                 hasExtensions,
-                new BodyAppearance(visibleParts, legless, visibleImplants(state, active, definitions),
+                new BodyAppearance(visibleParts, legless, visibleImplants(state, schema, active, definitions),
                         !activeFunctions.contains(CoreIds.INTEGUMENT), legless),
                 slots,
                 occupied,
@@ -175,7 +175,7 @@ public final class BodyEvaluator {
     }
 
     /** Active implants with a {@code visual} block, in install order (Spec 11.3, 15.2). */
-    private static List<VisibleImplantAppearance> visibleImplants(BodyState state, Set<UUID> active,
+    private static List<VisibleImplantAppearance> visibleImplants(BodyState state, BodySchema schema, Set<UUID> active,
             Function<ImplantInstanceRecord, Optional<ImplantDefinition>> definitions) {
         List<VisibleImplantAppearance> out = new ArrayList<>();
         for (ImplantInstanceRecord inst : state.implants().values()) {
@@ -193,7 +193,8 @@ public final class BodyEvaluator {
                 case SlotAddress.PartSlot slot -> Optional.of(slot.slotId());
                 case SlotAddress.ImplantSlot slot -> Optional.of(slot.slotId());
             };
-            out.add(new VisibleImplantAppearance(inst.implantId(), inst.variant(), host.get(), slotId, inst.inactive()));
+            out.add(new VisibleImplantAppearance(inst.implantId(), inst.variant(), host.get(), slotId, side(inst, schema, state.implants()),
+                    inst.inactive()));
         }
         return out;
     }
@@ -203,16 +204,36 @@ public final class BodyEvaluator {
         return parseAddress(inst).flatMap(address -> hostPart(address, implants));
     }
 
-    /** The body part an address finally sits on, following implant-provided slots (cycle-safe). */
+    /**
+     * The side of the body slot {@code inst} finally sits in, following slots of other implants, or else of the part. A slot
+     * of an implant names no side, and its ID may well be that of a slot of the part.
+     */
+    public static BodySide side(ImplantInstanceRecord inst, BodySchema schema, Map<UUID, ImplantInstanceRecord> implants) {
+        return parseAddress(inst).flatMap(address -> bodyAddress(address, implants)).flatMap(address -> switch (address) {
+            case SlotAddress.PartTarget target -> schema.part(target.partId()).map(part -> part.sideOf(Optional.empty()));
+            case SlotAddress.PartSlot slot -> schema.part(slot.partId()).map(part -> part.sideOf(Optional.of(slot.slotId())));
+            case SlotAddress.ImplantSlot ignored -> Optional.<BodySide>empty();
+        }).orElse(BodySide.NONE);
+    }
+
     private static Optional<AnatomicaId> hostPart(SlotAddress address, Map<UUID, ImplantInstanceRecord> implants) {
+        return bodyAddress(address, implants).flatMap(body -> switch (body) {
+            case SlotAddress.PartTarget target -> Optional.of(target.partId());
+            case SlotAddress.PartSlot slot -> Optional.of(slot.partId());
+            case SlotAddress.ImplantSlot ignored -> Optional.empty();
+        });
+    }
+
+    /** The part or part slot an address finally leads to, following implant-provided slots (cycle-safe). */
+    private static Optional<SlotAddress> bodyAddress(SlotAddress address, Map<UUID, ImplantInstanceRecord> implants) {
         SlotAddress current = address;
         for (int hops = 0; hops <= implants.size(); hops++) {
             switch (current) {
                 case SlotAddress.PartTarget target -> {
-                    return Optional.of(target.partId());
+                    return Optional.of(target);
                 }
                 case SlotAddress.PartSlot slot -> {
-                    return Optional.of(slot.partId());
+                    return Optional.of(slot);
                 }
                 case SlotAddress.ImplantSlot slot -> {
                     ImplantInstanceRecord host = implants.get(slot.hostInstanceId());

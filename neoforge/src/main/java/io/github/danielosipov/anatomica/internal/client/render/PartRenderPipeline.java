@@ -3,6 +3,7 @@ package io.github.danielosipov.anatomica.internal.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.BodyView;
+import io.github.danielosipov.anatomica.api.body.Side;
 import io.github.danielosipov.anatomica.api.body.VisibleImplant;
 import io.github.danielosipov.anatomica.api.client.BodyPartRenderContext;
 import io.github.danielosipov.anatomica.api.client.BodyPartRenderLayer;
@@ -255,9 +256,7 @@ public final class PartRenderPipeline {
             }
             ImplantDefinition def = pack.implant(vis.implantId(), vis.variant()).orElse(null);
             if (cuboids && def != null && def.visual().isPresent()) {
-                BodySide side = pack.schema().part(vis.hostPartId()).map(part -> part.sideOf(vis.slotId()))
-                        .orElse(BodySide.NONE);
-                for (CuboidModelCache.BakedCuboid cuboid : CuboidModelCache.get(def.visual().get(), side)) {
+                for (CuboidModelCache.BakedCuboid cuboid : CuboidModelCache.get(def.visual().get(), vis.side())) {
                     frame.pushBone(bone);
                     if (cuboid.center()) {
                         frame.pose().translate(frame.centerX(bone) / PIXELS_PER_BLOCK, 0.0F, 0.0F);
@@ -272,7 +271,7 @@ public final class PartRenderPipeline {
             if (!layers.isEmpty()) {
                 VisibleImplant api = new VisibleImplant(IdConvert.toMc(vis.implantId()), vis.variant(),
                         IdConvert.toMc(vis.hostPartId()), vis.slotId(), vis.inactive());
-                runLayers(frame, view, layers, IdConvert.toMc(vis.hostPartId()), Optional.of(api), bone);
+                runLayers(frame, view, layers, IdConvert.toMc(vis.hostPartId()), Optional.of(api), vis.side(), bone);
             }
         }
         for (Map.Entry<ResourceLocation, List<BodyPartRenderLayer>> entry : BodyLayerRegistry.partLayers().entrySet()) {
@@ -282,16 +281,17 @@ public final class PartRenderPipeline {
             }
             RenderBone bone = renderBone(pack, partId);
             if (frame.draws(bone)) {
-                runLayers(frame, view, entry.getValue(), entry.getKey(), Optional.empty(), bone);
+                runLayers(frame, view, entry.getValue(), entry.getKey(), Optional.empty(),
+                        pack.schema().part(partId).map(PartDefinition::side).orElse(BodySide.NONE), bone);
             }
         }
     }
 
     private static void runLayers(Frame frame, BodyViewHolder view, List<BodyPartRenderLayer> layers,
-            ResourceLocation partId, Optional<VisibleImplant> implant, RenderBone bone) {
+            ResourceLocation partId, Optional<VisibleImplant> implant, BodySide side, RenderBone bone) {
         for (BodyPartRenderLayer layer : layers) {
             frame.pushBone(bone);
-            layer.render(new Context(frame, view, partId, implant, bone, frame.bones().apply(bone)));
+            layer.render(new Context(frame, view, partId, implant, Side.valueOf(side.name()), bone, frame.bones().apply(bone)));
             frame.pose().popPose();
         }
     }
@@ -388,7 +388,7 @@ public final class PartRenderPipeline {
     }
 
     private record Context(Frame frame, BodyViewHolder view, ResourceLocation partId,
-            Optional<VisibleImplant> implant, RenderBone renderBone, ModelPart bone) implements BodyPartRenderContext {
+            Optional<VisibleImplant> implant, Side side, RenderBone renderBone, ModelPart bone) implements BodyPartRenderContext {
         @Override
         public float limbCenterX() {
             return frame.centerX(renderBone);

@@ -74,6 +74,14 @@ class ProcedureActionTest {
         return new SurgeryStep.ImplantInput(AnatomicaId.of("ex", path), Optional.ofNullable(variant));
     }
 
+    /** One file can serve an implant that fits several slots. */
+    @Test
+    void anImplantCanTakeItselfOut() {
+        assertEquals(List.of(new SurgeryStep.RemoveSelf()),
+                parse("\"steps\":[{\"type\":\"remove_extension\",\"slot\":\"self\"}]").steps());
+        rejects("steps[0].slot", "\"steps\":[{\"type\":\"add_extension\",\"slot\":\"self\",\"implant\":\"ex:cell\"}]");
+    }
+
     @Test
     void anInstalledPartIsNamedExplicitly() {
         rejects("steps[0]", "\"steps\":[{\"type\":\"install\",\"part\":\"anatomica:left_eye\"}]");

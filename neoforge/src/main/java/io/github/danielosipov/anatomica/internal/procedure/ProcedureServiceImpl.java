@@ -8,7 +8,10 @@ import io.github.danielosipov.anatomica.api.procedure.ProcedureCause;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureEvent;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSource;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureOutcome;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureOutcome.Status;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureRejectedException;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureRejectedException.Reason;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureService;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
 import io.github.danielosipov.anatomica.api.procedure.RunningProcedure;
@@ -16,6 +19,8 @@ import io.github.danielosipov.anatomica.api.procedure.TotemInfo;
 import io.github.danielosipov.anatomica.api.procedure.TotemMode;
 import io.github.danielosipov.anatomica.api.procedure.ValidationMessage;
 import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
+import io.github.danielosipov.anatomica.api.procedure.WarningCodes;
+import io.github.danielosipov.anatomica.api.procedure.WarningPolicy;
 import io.github.danielosipov.anatomica.core.body.BodyClock;
 import io.github.danielosipov.anatomica.core.body.BodyState;
 import io.github.danielosipov.anatomica.core.body.ImplantInstanceRecord;
@@ -103,25 +108,33 @@ public final class ProcedureServiceImpl implements ProcedureService {
         Objects.requireNonNull(acknowledgedWarnings, "acknowledgedWarnings");
         Evaluation eval = evaluate(procedure, false);
         if (!eval.result().isValid()) {
-            throw new ProcedureRejectedException("Procedure has errors", eval.result());
+            throw new ProcedureRejectedException(isBusy(eval.result()) ? Reason.BUSY : Reason.INVALID, "Procedure has errors",
+                    eval.result());
         }
         for (ValidationMessage warning : eval.result().warnings()) {
             if (acknowledgedWarnings.stream().noneMatch(ack -> sameMessage(ack, warning))) {
-                throw new ProcedureRejectedException("Unacknowledged warning '" + warning.code() + "'", eval.result());
+                throw new ProcedureRejectedException(Reason.UNACKNOWLEDGED_WARNING,
+                        "Unacknowledged warning '" + warning.code() + "'", eval.result());
             }
         }
+        return begin(procedure, eval);
+    }
+
+    /** Starts a procedure whose evaluation the caller has accepted. */
+    private Running begin(Procedure procedure, Evaluation eval) {
         Patient patient = eval.patient().orElseThrow();
         Running run = new Running(UUID.randomUUID(), procedure, patient);
         if (!registry.tryStart(run.id, patient.entity().getUUID(), procedure.surgeon().map(Entity::getUUID), run)) {
-            throw new ProcedureRejectedException("Body is locked by a running procedure", eval.result());
+            throw new ProcedureRejectedException(Reason.BUSY, "Body is locked by a running procedure", eval.result());
         }
         if (NeoForge.EVENT_BUS.post(new ProcedureEvent.Start(procedure)).isCanceled()) {
             run.end();
-            throw new ProcedureRejectedException("Procedure start was cancelled", eval.result());
+            throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure start was cancelled", eval.result());
         }
         if (!run.active) {
             // A Start listener already ended it (e.g. the patient died); nothing was locked yet.
-            throw new ProcedureRejectedException("Procedure was aborted while starting", eval.result());
+            throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure was aborted while starting",
+                    eval.result());
         }
         try {
             procedure.source().lock();
@@ -139,6 +152,48 @@ public final class ProcedureServiceImpl implements ProcedureService {
         Procedure procedure = Procedure.builder(holder).source(CREATIVE_SOURCE).sink(sink).steps(steps).cause(cause)
                 .build();
         return new Instant(procedure, validate(procedure));
+    }
+
+    @Override
+    public ProcedureOutcome perform(Procedure procedure, WarningPolicy warnings) {
+        Objects.requireNonNull(warnings, "warnings");
+        Evaluation eval = evaluate(procedure, false);
+        if (!warnings.accepts(eval.result())) {
+            return refused(eval.result());
+        }
+        Running run;
+        try {
+            run = begin(procedure, eval);
+        } catch (ProcedureRejectedException rejected) {
+            return rejected.reason() == Reason.BUSY
+                    ? notApplied(Status.BUSY, rejected.result(), "anatomica.procedure.error." + ProcedureEngine.BODY_LOCKED)
+                    : notApplied(Status.CANCELLED, rejected.result(), "anatomica.procedure.cancelled");
+        }
+        return run.complete(warnings);
+    }
+
+    /** The outcome for a result that a policy did not accept: it has errors, or else a fatal warning. */
+    private static ProcedureOutcome refused(ValidationResult result) {
+        Status status = isBusy(result) ? Status.BUSY : result.isValid() ? Status.FATAL : Status.INVALID;
+        Component problem = result.messages().stream().filter(message -> switch (status) {
+            case BUSY -> message.code().equals(ProcedureEngine.BODY_LOCKED);
+            case FATAL -> message.code().equals(WarningCodes.FATAL);
+            default -> message.isError();
+        }).findFirst().orElseThrow().text();
+        return new ProcedureOutcome(status, result, Optional.of(problem));
+    }
+
+    private static ProcedureOutcome notApplied(Status status, ValidationResult result, String key) {
+        return new ProcedureOutcome(status, result, Optional.of(Component.translatable(key)));
+    }
+
+    private static boolean isBusy(ValidationResult result) {
+        return result.errors().stream().anyMatch(error -> error.code().equals(ProcedureEngine.BODY_LOCKED));
+    }
+
+    @Override
+    public Procedure.Builder onSelf(Player player) {
+        return Procedure.builder(player).surgeon(player).source(inventorySource(player)).sink(inventorySink(player));
     }
 
     /** Running procedures {@code holder} takes part in, as patient or surgeon, in start order. */
@@ -495,6 +550,11 @@ public final class ProcedureServiceImpl implements ProcedureService {
 
         @Override
         public ValidationResult complete() {
+            return finish(WarningPolicy.ACCEPT_ALL);
+        }
+
+        /** Applies the procedure if {@code warnings} accepts the re-validation, or else aborts it. */
+        private ValidationResult finish(WarningPolicy warnings) {
             requireActive();
             Evaluation eval;
             try {
@@ -504,7 +564,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
                 end();
                 throw ex;
             }
-            if (!eval.result().isValid() || eval.core().isEmpty()) {
+            if (!warnings.accepts(eval.result()) || eval.core().isEmpty()) {
                 end();
                 NeoForge.EVENT_BUS.post(new ProcedureEvent.Abort(procedure, ProcedureEvent.Abort.Reason.REVALIDATION_FAILED,
                         eval.result()));
@@ -534,6 +594,19 @@ public final class ProcedureServiceImpl implements ProcedureService {
             }
             sinkFailures.rethrow();
             return eval.result();
+        }
+
+        @Override
+        public ValidationResult revalidate() {
+            requireActive();
+            return evaluate(procedure, true).result();
+        }
+
+        @Override
+        public ProcedureOutcome complete(WarningPolicy warnings) {
+            Objects.requireNonNull(warnings, "warnings");
+            ValidationResult result = finish(warnings);
+            return warnings.accepts(result) ? new ProcedureOutcome(Status.APPLIED, result, Optional.empty()) : refused(result);
         }
 
         @Override
