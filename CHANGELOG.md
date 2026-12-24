@@ -5,12 +5,14 @@ separately:
 
 | Version | Current |
 |---|---|
-| Mod / API | `0.2.1` |
+| Mod / API | `0.2.2` |
 | JSON schema (`schema_version`) | `1` |
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `10` (client and server must match) |
 
-## Unreleased
+## 0.2.2
+
+Fixes only. The API, the JSON formats and the network protocol are those of 0.2.0.
 
 ### Fixed
 - Toggle abilities stay on after a relog and on a removed implant's item. The saved state was read back as off.
@@ -22,6 +24,11 @@ separately:
   hooks run before the exception is passed on.
 - A jump off the ground no longer starts `mid_air_jump` abilities; only a jump in the air does.
 - F1 hides the darkness of missing or covered eyes and the red vital warning, like the rest of the HUD.
+- A dead player who has not respawned yet can no longer be operated on (`patient_unavailable`). The respawned body was already
+  decided, so the removed part was a copy.
+- Whatever a mod's own effect or condition type throws while it reads JSON, only that implant is skipped and the log names the
+  file. Anything but an `IllegalArgumentException` used to abort the whole reload.
+- `ValidationResult.lostFunctions()` no longer throws if a listener adds a `function_lost` warning.
 
 ## 0.2.1
 
