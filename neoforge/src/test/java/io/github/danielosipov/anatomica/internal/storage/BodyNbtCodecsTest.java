@@ -26,6 +26,7 @@ import io.github.danielosipov.anatomica.internal.network.BodyStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -164,5 +165,36 @@ class BodyNbtCodecsTest {
         ByteBufCodecs.VAR_INT.encode(badEnum, 99);
         assertThrows(IllegalArgumentException.class,
                 () -> BodyStreamCodecs.BODY_APPEARANCE_STREAM_CODEC.decode(badEnum));
+    }
+
+    /** NBT has no booleans: a saved {@code true} comes back as the number 1. */
+    @Test
+    void togglesSurviveNbt() {
+        BodyState sample = bodyWithToggles(Map.of(
+                AnatomicaId.parse("cyber:cloak"), true,
+                AnatomicaId.parse("cyber:lamp"), false));
+
+        Tag nbt = BodyNbtCodecs.BODY_STATE_CODEC.encodeStart(NbtOps.INSTANCE, sample).getOrThrow();
+        assertEquals(sample, BodyNbtCodecs.BODY_STATE_CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow());
+    }
+
+    /** A throwing encoder closes the connection, on every login again. */
+    @Test
+    void aBodyTooLargeForTheWireDoesNotFailTheEncoder() {
+        Map<AnatomicaId, Boolean> toggles = new HashMap<>();
+        for (int i = 0; i < 20_000; i++) {
+            toggles.put(AnatomicaId.parse("cyber:ability_" + i), true);
+        }
+        ByteBuf buf = Unpooled.buffer();
+        BodyStreamCodecs.BODY_STATE_STREAM_CODEC.encode(buf, bodyWithToggles(toggles));
+        assertEquals(BodyState.empty(), BodyStreamCodecs.BODY_STATE_STREAM_CODEC.decode(buf));
+        assertEquals(0, buf.readableBytes());
+    }
+
+    private static BodyState bodyWithToggles(Map<AnatomicaId, Boolean> toggles) {
+        UUID id = UUID.fromString("44444444-4444-4444-4444-444444444444");
+        ImplantInstanceRecord inst = ImplantInstanceRecord.builder(id, AnatomicaId.parse("cyber:rig"),
+                ImplantKind.EXTENSION, "part:anatomica:torso/slot:core_0").toggles(toggles).build();
+        return new BodyState(BodyState.FORMAT_VERSION, Map.of(), Map.of(), Map.of(id, inst), 0L, 0L, Map.of(), Map.of());
     }
 }

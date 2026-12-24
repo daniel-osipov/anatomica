@@ -217,7 +217,14 @@ public final class BodyStreamCodecs {
         @Override
         public void encode(ByteBuf buf, BodyState value) {
             // Clients never need stored source items, and item data could exceed the bound (Spec 15.1).
-            BOUNDED_BODY_JSON_CODEC.encode(buf, BodyJsonCodec.toJson(value.withoutStoredItems()).toString());
+            String json = BodyJsonCodec.toJson(value.withoutStoredItems()).toString();
+            if (json.length() > MAX_BODY_JSON_LENGTH) {
+                // Item data can grow a body past the bound. Throwing here would disconnect its owner at every login.
+                AnatomicaMod.LOGGER.error("Body too large to sync ({} characters, max {}); the client gets an empty one",
+                        json.length(), MAX_BODY_JSON_LENGTH);
+                json = BodyJsonCodec.toJson(BodyState.empty()).toString();
+            }
+            BOUNDED_BODY_JSON_CODEC.encode(buf, json);
         }
     };
 

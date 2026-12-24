@@ -22,7 +22,8 @@ public final class AbilityClientInput {
 
     private AbilityClientInput() {}
 
-    public static void onClientTick(ClientTickEvent.Post event) {
+    /** Before the player moves: afterwards a jump off the ground would already count as in mid-air. */
+    public static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.getConnection() == null) {

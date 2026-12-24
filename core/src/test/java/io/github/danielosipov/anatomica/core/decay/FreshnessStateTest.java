@@ -31,6 +31,12 @@ class FreshnessStateTest {
     }
 
     @Test
+    void checkpointKeepsWhetherASpoiledItemStaysItself() {
+        assertTrue(FreshnessState.fresh(100L, 0L, true).checkpoint(0.5, 30L).staySpoiled());
+        assertFalse(FreshnessState.fresh(100L, 0L, false).checkpoint(0.5, 30L).staySpoiled());
+    }
+
+    @Test
     void clockGoingBackwardsNeverAddsFreshness() {
         FreshnessState f = FreshnessState.fresh(100L, 1_000L, false);
         assertEquals(100L, f.remainingAt(10L));

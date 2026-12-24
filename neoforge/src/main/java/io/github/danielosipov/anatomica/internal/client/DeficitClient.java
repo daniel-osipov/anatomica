@@ -61,7 +61,7 @@ public final class DeficitClient {
 
     private static void renderSight(GuiGraphics g) {
         Player player = Minecraft.getInstance().player;
-        if (player == null) {
+        if (player == null || Minecraft.getInstance().options.hideGui) {
             return;
         }
         SightCover cover = DeficitAccess.sight(player);
@@ -92,7 +92,8 @@ public final class DeficitClient {
 
     private static void renderGraceVignette(GuiGraphics g) {
         Player player = Minecraft.getInstance().player;
-        if (player == null || player.getData(BodyAttachments.BODY).graceTimers().isEmpty()
+        if (player == null || Minecraft.getInstance().options.hideGui
+                || player.getData(BodyAttachments.BODY).graceTimers().isEmpty()
                 || DeficitAccess.suspended(player) || !AnatomicaClientConfig.GRACE_VIGNETTE.get()) {
             return;
         }

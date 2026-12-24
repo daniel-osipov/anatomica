@@ -143,7 +143,8 @@ public final class BodyRuntime<H> {
         port.writeBody(holder, updated);
         refresh(holder);
         if (!port.isClientSide(holder)) {
-            syncAll(holder, updated);
+            // A listener of the refresh may have committed again, so the holder's current body is sent.
+            syncAll(holder, port.readBody(holder));
         }
     }
 
@@ -160,9 +161,9 @@ public final class BodyRuntime<H> {
         refresh(holder);
         if (!client) {
             if (before.equals(publicAppearance(holder))) {
-                port.sendOwnerBody(holder, updated);
+                port.sendOwnerBody(holder, port.readBody(holder));
             } else {
-                syncAll(holder, updated);
+                syncAll(holder, port.readBody(holder));
             }
         }
     }

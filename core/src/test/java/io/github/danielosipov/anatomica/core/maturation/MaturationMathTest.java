@@ -70,4 +70,14 @@ class MaturationMathTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new MaturationDefinition(ClockKind.WORLD_TIME, 100L, List.of(150L), Optional.empty()));
     }
+
+    /** {@code reached_stage} comes from saves and item components, so it can be any number. */
+    @Test
+    void forgedReachedStageReportsOnlyRealStages() {
+        MaturationRecord forged = new MaturationRecord(0L, 0L, 0L, -1000);
+        assertEquals(List.of(), MaturationMath.newlyReached(GROWTH, forged, clock(0L, 50L)));
+        assertEquals(List.of(1, 2), MaturationMath.newlyReached(GROWTH, forged, clock(0L, 250L)));
+        MaturationRecord highest = new MaturationRecord(0L, 0L, 0L, Integer.MAX_VALUE);
+        assertEquals(List.of(), MaturationMath.newlyReached(GROWTH, highest, clock(0L, 250L)));
+    }
 }

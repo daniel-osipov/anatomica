@@ -166,21 +166,9 @@ public final class ProcedureServiceImpl implements ProcedureService {
      * first failure is rethrown afterwards with the rest suppressed.
      */
     private static void abortEach(List<Running> runs, Function<Running, ProcedureEvent.Abort.Reason> reason) {
-        RuntimeException failure = null;
-        for (Running run : runs) {
-            try {
-                run.abort(reason.apply(run));
-            } catch (RuntimeException ex) {
-                if (failure == null) {
-                    failure = ex;
-                } else {
-                    failure.addSuppressed(ex);
-                }
-            }
-        }
-        if (failure != null) {
-            throw failure;
-        }
+        FirstFailure failures = new FirstFailure();
+        runs.forEach(run -> failures.attempt(() -> run.abort(reason.apply(run))));
+        failures.rethrow();
     }
 
     /**
@@ -522,7 +510,8 @@ public final class ProcedureServiceImpl implements ProcedureService {
                 return eval.result();
             }
             List<ItemStack> removed = new ArrayList<>();
-            BodyState before = patient.entity().getData(BodyAttachments.BODY);
+            FirstFailure sinkFailures = new FirstFailure();
+            BodyState before = patient.body();
             try {
                 for (ProcedureStep step : procedure.steps()) {
                     ProcedureSteps.inputs(step).forEach(procedure.source()::take);
@@ -531,7 +520,8 @@ public final class ProcedureServiceImpl implements ProcedureService {
                 for (ItemPayload payload : eval.core().get().emitted()) {
                     ItemStack stack = patient.items().toStack(payload);
                     removed.add(stack.copy());
-                    procedure.sink().accept(stack);
+                    // The body has already changed: the other items must still come out and Complete must fire.
+                    sinkFailures.attempt(() -> procedure.sink().accept(stack));
                 }
             } finally {
                 // A throwing source, sink, or commit must not leave the patient locked for the rest of the session.
@@ -541,6 +531,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
             if (patient.entity() instanceof ServerPlayer player) {
                 runLifecycleHooks(player, before, eval.core().get().state());
             }
+            sinkFailures.rethrow();
             return eval.result();
         }
 

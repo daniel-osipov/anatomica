@@ -46,6 +46,8 @@ class BodyRuntimeTest {
         final List<BodyState> ownerPackets = new ArrayList<>();
         final List<BodyAppearance> trackerAppearances = new ArrayList<>();
         final List<BodyAppearance> watcherAppearances = new ArrayList<>();
+        /** Runs once inside the next refresh, like a listener of a function or deficit event. */
+        Runnable onRefresh = () -> { };
 
         @Override
         public UUID ownerId(FakeHolder holder) {
@@ -91,6 +93,9 @@ class BodyRuntimeTest {
         public void refreshHolder(FakeHolder holder, BodyChange change) {
             holder.refreshCount++;
             holder.changes.add(change);
+            Runnable listener = onRefresh;
+            onRefresh = () -> { };
+            listener.run();
         }
 
         @Override
@@ -455,5 +460,32 @@ class BodyRuntimeTest {
         runtime.commitRuntime(player, player.body);
         assertEquals(2, port.trackerAppearances.size(), "a new watcher must not hide the change from the others");
         assertTrue(port.trackerAppearances.getLast().isPartMissing(CoreIds.LEFT_ARM));
+    }
+
+    @Test
+    void aCommitMadeWhileRefreshingIsTheLastStateTheOwnerGets() {
+        InMemoryBodyPort port = new InMemoryBodyPort();
+        BodyRuntime<FakeHolder> runtime = new BodyRuntime<>(port);
+        BodySchema schema = runtime.serverDataPack().schema();
+        BodyState outer = BodyState.empty().withPartState(schema, CoreIds.HEART, CorePartState.MISSING);
+        BodyState nested = outer.withResources(Map.of(CoreIds.id("energy"), new PoolResourceRecord(3.0, 10L)));
+
+        FakeHolder afterBody = new FakeHolder(UUID.randomUUID(), false, false);
+        port.onRefresh = () -> runtime.commitRuntime(afterBody, nested);
+        runtime.commitBody(afterBody, outer);
+        assertEquals(nested, afterBody.body);
+        assertEquals(nested, port.ownerPackets.getLast(), "commitBody");
+
+        FakeHolder afterRuntime = new FakeHolder(UUID.randomUUID(), false, false);
+        port.onRefresh = () -> runtime.commitRuntime(afterRuntime, nested);
+        runtime.commitRuntime(afterRuntime, outer);
+        assertEquals(nested, port.ownerPackets.getLast(), "commitRuntime");
+
+        BodyState armless = outer.withPartState(schema, CoreIds.LEFT_ARM, CorePartState.MISSING);
+        BodyState nestedArmless = armless.withResources(nested.resources());
+        FakeHolder newAppearance = new FakeHolder(UUID.randomUUID(), false, false);
+        port.onRefresh = () -> newAppearance.body = nestedArmless;
+        runtime.commitRuntime(newAppearance, armless);
+        assertEquals(nestedArmless, port.ownerPackets.getLast(), "commitRuntime with a changed appearance");
     }
 }

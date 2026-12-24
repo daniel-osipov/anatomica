@@ -48,12 +48,14 @@ public final class MaturationMath {
         return reached;
     }
 
-    /** Stages reached since {@link MaturationRecord#reachedStage()}, ascending. */
+    /** Stages reached since {@link MaturationRecord#reachedStage()} (any number, item data can set it), ascending. */
     public static List<Integer> newlyReached(MaturationDefinition def, MaturationRecord record, BodyClock clock) {
         int current = stage(def, elapsed(def, record, clock));
         List<Integer> out = new ArrayList<>();
-        for (int s = record.reachedStage() + 1; s <= current; s++) {
-            out.add(s);
+        for (int s = 1; s <= current; s++) {
+            if (s > record.reachedStage()) {
+                out.add(s);
+            }
         }
         return out;
     }

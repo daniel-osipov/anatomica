@@ -10,6 +10,19 @@ separately:
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
 | Network protocol | `10` (client and server must match) |
 
+## Unreleased
+
+### Fixed
+- Toggle abilities stay on after a relog and on a removed implant's item. The saved state was read back as off.
+- An implant item with a forged `reached_stage` in `anatomica:implant_state` no longer runs the server out of memory.
+- A body too large to sync no longer disconnects its owner at every login. The server logs an error and the client gets an
+  empty body.
+- A body change made by a listener while another change is applied reaches the owner's client.
+- If a `ProcedureItemSink` throws, the other removed items still reach it, and `ProcedureEvent.Complete` and the lifecycle
+  hooks run before the exception is passed on.
+- A jump off the ground no longer starts `mid_air_jump` abilities; only a jump in the air does.
+- F1 hides the darkness of missing or covered eyes and the red vital warning, like the rest of the HUD.
+
 ## 0.2.1
 
 Only the example mod changed; the library works like 0.2.0. If you use the example mod, client and server both need 0.2.1 of it.

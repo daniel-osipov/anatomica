@@ -179,7 +179,7 @@ public record ImplantCarry(
             }
             Map<AnatomicaId, Boolean> toggles = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> e : object(obj, "toggles").entrySet()) {
-                toggles.put(AnatomicaId.parse(e.getKey()), e.getValue().getAsBoolean());
+                toggles.put(AnatomicaId.parse(e.getKey()), BodyJsonCodec.flag(e.getValue()));
             }
             return new ImplantCarry(maturation, cooldowns, BodyJsonCodec.hotkeysFromJson(obj), reasons, toggles);
         } catch (RuntimeException ex) {

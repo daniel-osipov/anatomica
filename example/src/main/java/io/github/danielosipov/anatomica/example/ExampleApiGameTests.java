@@ -10,6 +10,7 @@ import io.github.danielosipov.anatomica.api.body.PartView;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
 import io.github.danielosipov.anatomica.api.item.ItemService;
 import io.github.danielosipov.anatomica.api.procedure.Procedure;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureEvent;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSource;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureRejectedException;
@@ -17,9 +18,11 @@ import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
 import io.github.danielosipov.anatomica.api.procedure.ValidationMessage;
 import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -34,6 +37,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -252,6 +256,41 @@ public final class ExampleApiGameTests {
         ValidationResult next = runAll(sp, BENCH, ProcedureStep.addExtension(
                 AnatomicaApi.items().createImplant(ex("battery")), new SlotAddress.PartSlot(BodyParts.TORSO, "bay_a")));
         helper.assertTrue(next.isValid(), "Body must not stay locked after a failed completion: " + next.messages());
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void example_failingSinkStillGetsTheOtherItems(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "ExJammedOnce");
+        List<ItemStack> offered = new ArrayList<>();
+        Procedure removal = Procedure.builder(sp).source(BENCH)
+                .sink(stack -> {
+                    offered.add(stack);
+                    if (offered.size() == 1) {
+                        throw new IllegalStateException("machine jammed");
+                    }
+                })
+                .step(ProcedureStep.remove(BodyParts.LEFT_EYE))
+                .step(ProcedureStep.remove(BodyParts.RIGHT_EYE)).build();
+        ValidationResult check = AnatomicaApi.procedures().validate(removal);
+        List<ProcedureEvent.Complete> completed = new ArrayList<>();
+        Consumer<ProcedureEvent.Complete> listener = event -> {
+            if (event.procedure() == removal) {
+                completed.add(event);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(listener);
+        boolean thrown = false;
+        try {
+            AnatomicaApi.procedures().start(removal, check.warnings()).complete();
+        } catch (IllegalStateException expected) {
+            thrown = true;
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
+        helper.assertTrue(thrown, "The sink's exception propagates to the caller");
+        helper.assertTrue(offered.size() == 2, "Both removed eyes reach the sink, got " + offered);
+        helper.assertTrue(completed.size() == 1, "The body changed, so the procedure completed");
         helper.succeed();
     }
 

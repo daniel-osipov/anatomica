@@ -28,7 +28,6 @@ public final class BodyJsonCodec {
     /** Hotkeys of an instance or of the state an item carries. */
     public static final String HOTKEYS = "ability_hotkeys";
 
-
     private BodyJsonCodec() {}
 
     /**
@@ -313,7 +312,7 @@ public final class BodyJsonCodec {
         Map<AnatomicaId, Boolean> toggles = new LinkedHashMap<>();
         if (hasNonNull(obj, "toggles")) {
             for (Map.Entry<String, JsonElement> entry : requireObject(obj, "toggles").entrySet()) {
-                toggles.put(AnatomicaId.parse(entry.getKey()), entry.getValue().getAsBoolean());
+                toggles.put(AnatomicaId.parse(entry.getKey()), flag(entry.getValue()));
             }
         }
 
@@ -354,6 +353,13 @@ public final class BodyJsonCodec {
             });
         }
         return out;
+    }
+
+    /** Reads a boolean that may have passed through NBT, which stores it as the number 1 or 0. */
+    public static boolean flag(JsonElement value) {
+        return value instanceof JsonPrimitive primitive && primitive.isNumber()
+                ? primitive.getAsInt() != 0
+                : value.getAsBoolean();
     }
 
     public static JsonObject originToJson(OriginRecord origin) {
