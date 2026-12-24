@@ -35,12 +35,17 @@ public final class ConditionTypeBridge {
         return registry;
     }
 
-    private static ConditionType.Condition parse(ConditionType type, String source, String field, JsonObject json) {
+    static ConditionType.Condition parse(ConditionType type, String source, String field, JsonObject json) {
+        ConditionType.Condition condition;
         try {
-            return type.parse(json);
-        } catch (IllegalArgumentException ex) {
-            throw new DataValidationException(source, field, ex.getMessage());
+            condition = type.parse(json);
+        } catch (RuntimeException ex) {
+            throw EffectTypeBridge.invalid(source, field, ex);
         }
+        if (condition == null) {
+            throw new DataValidationException(source, field, "condition type returned no condition");
+        }
+        return condition;
     }
 
     private static Condition adapt(AnatomicaId typeId, ConditionType.Condition condition) {

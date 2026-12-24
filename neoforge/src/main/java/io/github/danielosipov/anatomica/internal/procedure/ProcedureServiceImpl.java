@@ -32,6 +32,7 @@ import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
 import io.github.danielosipov.anatomica.internal.content.BodyItems;
 import io.github.danielosipov.anatomica.internal.corpse.CorpseEntity;
+import io.github.danielosipov.anatomica.internal.death.DeathEvents;
 import io.github.danielosipov.anatomica.internal.runtime.EffectHookDispatcher;
 import io.github.danielosipov.anatomica.internal.runtime.ResourceEnvironments;
 import io.github.danielosipov.anatomica.internal.runtime.RuntimeClocks;
@@ -70,7 +71,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
     public static final String INVALID_ITEM = "invalid_item";
     public static final String SOURCE_MISSING_ITEM = "source_missing_item";
     public static final String PART_SPOILED = "part_spoiled";
-    /** The patient entity was removed (e.g. replaced on leaving the End), so nothing can be committed to it. */
+    /** The patient entity was removed (e.g. replaced on leaving the End) or waits for its respawn. */
     public static final String PATIENT_UNAVAILABLE = "patient_unavailable";
     public static final ResourceKey<DamageType> SURGICAL_COMPLICATION = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(AnatomicaMod.MOD_ID, "surgical_complication"));
@@ -283,7 +284,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
             return finish(procedure, messages, Optional.empty(), Optional.empty());
         }
         Patient patient = resolved.get();
-        if (patient.entity().isRemoved()) {
+        if (patient.entity().isRemoved() || DeathEvents.awaitsRespawn(patient.entity())) {
             messages.add(message(ProcedureMessage.Severity.ERROR, PATIENT_UNAVAILABLE, ValidationMessage.BODY_WIDE,
                     List.of()));
             return finish(procedure, messages, Optional.of(patient), Optional.empty());

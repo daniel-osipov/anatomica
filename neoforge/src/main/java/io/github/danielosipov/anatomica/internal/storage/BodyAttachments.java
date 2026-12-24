@@ -46,6 +46,13 @@ public final class BodyAttachments {
     public static final Supplier<AttachmentType<OwnerResources>> OWNER_RESOURCES = ATTACHMENTS.register(
             "owner_resources", () -> AttachmentType.builder(() -> OwnerResources.NONE).build());
 
+    /**
+     * Present on a dead player whose {@link #BODY} is the respawned one already. Transient: a player who comes back dead
+     * has a {@code deathTime} instead.
+     */
+    public static final Supplier<AttachmentType<Boolean>> DEATH_ROUTED = ATTACHMENTS.register("death_routed",
+            () -> AttachmentType.builder(() -> Boolean.TRUE).build());
+
     private BodyAttachments() {}
 
     public static void register(IEventBus modBus) {

@@ -65,7 +65,8 @@ public record ValidationResult(List<ValidationMessage> messages, Optional<TotemI
      * @return immutable set of function IDs
      */
     public Set<ResourceLocation> lostFunctions() {
-        return messages.stream().filter(m -> m.code().equals("function_lost"))
-                .map(m -> ResourceLocation.parse(m.args().getFirst())).collect(Collectors.toUnmodifiableSet());
+        // A Validate listener may use this code too, and its warnings have no arguments.
+        return messages.stream().filter(m -> m.code().equals("function_lost")).flatMap(m -> m.args().stream().limit(1))
+                .map(ResourceLocation::tryParse).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
     }
 }

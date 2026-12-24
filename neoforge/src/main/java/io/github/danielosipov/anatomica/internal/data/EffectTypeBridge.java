@@ -40,16 +40,22 @@ public final class EffectTypeBridge {
         return registry;
     }
 
-    private static EffectType.Action parse(EffectType type, String source, String field, JsonObject json) {
+    static EffectType.Action parse(EffectType type, String source, String field, JsonObject json) {
         EffectType.Action action;
         try {
             action = type.parse(json);
-        } catch (IllegalArgumentException ex) {
-            throw new DataValidationException(source, field, ex.getMessage());
+        } catch (RuntimeException ex) {
+            throw invalid(source, field, ex);
         }
         if (action == null) {
             throw new DataValidationException(source, field, "effect type returned no action");
         }
         return action;
+    }
+
+    /** Whatever a mod's parser throws, only its file is skipped. Gson's own exceptions say little without their type. */
+    static DataValidationException invalid(String source, String field, RuntimeException ex) {
+        return new DataValidationException(source, field,
+                ex instanceof IllegalArgumentException && ex.getMessage() != null ? ex.getMessage() : ex.toString());
     }
 }

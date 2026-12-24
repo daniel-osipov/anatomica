@@ -42,6 +42,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -134,6 +135,7 @@ public final class DeathEvents {
         if (!BodyHolders.isActive(holder)) {
             return;
         }
+        holder.removeData(BodyAttachments.DEATH_ROUTED); // left over if another mod revived this player before
         EffectHookDispatcher.onDeath(holder, Optional.ofNullable(event.getSource().getEntity()), event.getSource());
         if (!(holder instanceof ServerPlayer player)) {
             return; // a mob's implants join its loot: onMobDrops
@@ -165,6 +167,16 @@ public final class DeathEvents {
             partialDrops.forEach(player::spawnAtLocation);
         }
         player.setData(BodyAttachments.BODY, outcome.respawnBody());
+        player.setData(BodyAttachments.DEATH_ROUTED, true);
+    }
+
+    /**
+     * Whether {@code entity} is a dead player whose body belongs to the respawned one already. While death events still
+     * run, the body is the dying player's own and can change.
+     */
+    public static boolean awaitsRespawn(Entity entity) {
+        return entity instanceof ServerPlayer player && player.isDeadOrDying()
+                && (player.deathTime > 0 || player.hasData(BodyAttachments.DEATH_ROUTED));
     }
 
     /**

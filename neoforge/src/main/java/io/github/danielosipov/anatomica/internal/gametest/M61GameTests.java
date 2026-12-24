@@ -7,8 +7,10 @@ import io.github.danielosipov.anatomica.api.body.BodyParts;
 import io.github.danielosipov.anatomica.api.body.BodyView;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
 import io.github.danielosipov.anatomica.api.procedure.Procedure;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureCause;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSource;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
+import io.github.danielosipov.anatomica.api.procedure.ValidationMessage;
 import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
 import io.github.danielosipov.anatomica.api.runtime.ResourceView;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
@@ -107,6 +109,24 @@ public final class M61GameTests {
         } finally {
             rule.set(before, helper.getLevel().getServer());
         }
+    }
+
+    /** The respawned body is written at death already, so an operation on the dead one would copy parts. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void m61_theDeadAreNotOperatedOn(GameTestHelper helper) {
+        ServerPlayer sp = victim(helper, "M61Dead");
+        dieWith(helper, sp, false);
+        helper.assertTrue(sp.isDeadOrDying() && !sp.isRemoved(), "Dead, but still in the level");
+        List<ItemStack> taken = new ArrayList<>();
+        ValidationResult check = AnatomicaApi.procedures().applyInstant(sp, List.of(ProcedureStep.remove(BodyParts.LEFT_ARM)),
+                taken::add, ProcedureCause.INJURY).validation();
+        helper.assertTrue(check.errors().stream().map(ValidationMessage::code).toList().equals(List.of("patient_unavailable")),
+                "Refused: " + check.messages());
+        sp.setHealth(sp.getMaxHealth());
+        helper.assertTrue(AnatomicaApi.procedures().applyInstant(sp, List.of(ProcedureStep.remove(BodyParts.LEFT_ARM)),
+                taken::add, ProcedureCause.INJURY).acknowledgeAll().apply().isValid(), "Revived by another mod");
+        helper.assertTrue(taken.size() == 1, "One arm");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
