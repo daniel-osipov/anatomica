@@ -5,10 +5,37 @@ separately:
 
 | Version | Current |
 |---|---|
-| Mod / API | `0.2.2` |
+| Mod / API | `0.3.0` |
 | JSON schema (`schema_version`) | `1` |
 | Storage format (`BodyState.FORMAT_VERSION`) | `1` |
-| Network protocol | `10` (client and server must match) |
+| Network protocol | `11` (client and server must match) |
+
+## 0.3.0
+
+The API and JSON changes are additive, and worlds load unchanged. The network protocol changed: client and server both need
+0.3.0. Mods whose version range ends before 0.3.0 need an update of that range.
+
+### Added
+- `ProcedureService.perform(procedure, WarningPolicy)`: validates, starts and completes a procedure in one call and returns a
+  `ProcedureOutcome` with a status and a text for the player, instead of throwing. `onSelf(player)` starts the builder for a
+  player who operates on themselves.
+- `RunningProcedure.complete(WarningPolicy)` stops a procedure that has become fatal since its start, and `revalidate()` shows
+  the warnings of now. Plain `complete()` still only stops for errors.
+- `ValidationResult.isFatal()`, the constants in `WarningCodes`, and `ProcedureRejectedException.reason()`.
+- `BodyPartRenderContext.side()` and `render(model, texture, modelledFor)`: draw a model on the middle of a limb, mirrored on the
+  other side.
+- `"slot": "self"` for `remove_extension` in the action `anatomica:procedure`: an implant can take itself out of any slot.
+- `SlotAddress.part`, `partSlot` and `implantSlot`.
+- The client warns about a body part layer whose implant is unknown or has no `visual` block.
+
+### Changed
+- The guide says what can still grow after 1.0, and interfaces that only Anatomica implements are marked
+  `@ApiStatus.NonExtendable`.
+
+### Fixed
+- An implant in a slot of another implant is on the side of that one. It used to have no side, or that of a body slot with the
+  same name. This affects mirrored cuboids and `anatomica:cover_sight`.
+- Procedures on a fake player no longer throw when the body is synced.
 
 ## 0.2.2
 
