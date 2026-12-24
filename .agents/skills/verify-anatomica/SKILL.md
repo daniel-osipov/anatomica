@@ -1,6 +1,6 @@
 ---
 name: verify-anatomica
-description: "Scripted verification for Anatomica (NeoForge 1.21.1 anatomy & implant library mod): launches the headless dedicated smoke server with anatomica + anatomica_example, runs RCON doctor checks, verifies API boundary/packaging, and drives mapped features in features/ (M0–M10, incl. inspection sessions, BodyWidget GUI and HUD, vital-part restore, lungless drowning, implant item round-trip, /anatomica reset, inactive reasons, requirements with vanilla predicates, on_incoming_damage, lifecycle hooks, toggle abilities, power upkeep, variants, instant procedures, removable skin and concealment, hotkeys, HUD elements and zoom, mob bodies with spawn loadouts, loot, looks and hitbox, shared datapack validation rules, simulated players; client-only parts are manual)."
+description: "Scripted verification for Anatomica (NeoForge 1.21.1 anatomy & implant library mod): launches the headless dedicated smoke server with anatomica + anatomica_example, runs RCON doctor checks, verifies API boundary/packaging, and drives mapped features in features/ (M0–M10, incl. inspection sessions, BodyWidget GUI and HUD, vital-part restore, lungless drowning, implant item round-trip, /anatomica reset, inactive reasons, requirements with vanilla predicates, on_incoming_damage, lifecycle hooks, toggle abilities, power upkeep, variants, instant procedures, helpers for consumer mods, removable skin and concealment, hotkeys, HUD elements and zoom, mob bodies with spawn loadouts, loot, looks and hitbox, shared datapack validation rules, simulated players; client-only parts are manual)."
 ---
 
 # Verify Anatomica
@@ -30,7 +30,7 @@ $PT run body-model-and-commands
 
 Open every picture listed under `LOOK` and record it with `$PT --state-dir DIR judge NAME pass|fail "what you see"`.
 
-Its server has only the `anatomica` jar, without `anatomica_example`; the clients have both. So the scenarios bring their own implants in a datapack (`scenarios/_pack.py`). They cover what players notice: missing parts, implants, the ability menu, HUD, zoom, mobs, corpses, items and the jar. For everything else, such as the inspection screen, the scripts and recipes below stay the proof. Delete one only when a scenario proves the same.
+Its server has only the `anatomica` jar, without `anatomica_example`; the clients have both. So the scenarios bring their own implants in a datapack (`scenarios/_pack.py`). They cover what players notice: missing parts, implants, the ability menu, HUD, zoom, mobs, corpses, items, client settings (`scenarios/settings_and_looks.py`) and the jar, and what bodies and items remember through a relog or with forged data (`scenarios/saved_state.py`). For everything else, such as the inspection screen, the scripts and recipes below stay the proof. Delete one only when a scenario proves the same.
 
 ## Launch
 
@@ -93,7 +93,7 @@ python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$V
 ## Run Modes & Reporting
 
 - **Scoped run** (after a feature or fix): run the relevant Gradle/JUnit check plus `start` → `doctor` → drive the affected `features/<name>.md` recipe(s) → `stop`.
-- **Full regression pass** (before milestone or release completion): run all mapped Gradle checks (`:core:test :api:javadoc :neoforge:test :example:compileJava :spikes:compileJava :api:jar :neoforge:jar`, `:neoforge:runGameTestServer` — expect `All 153 required tests passed` — and `:spikes:runGameTestServer` — expect 21) plus `python3 -I scripts/test_smoke_harness.py`, `python3 -I spikes/scripts/test_spike13.py`, `python3 -I scripts/test_bot_journey.py`, `bot_journey.py --state-dir "$VERIFY_DIR"` and then `bot_view.py --state-dir "$VERIFY_DIR"`, and drive every feature file in `features/` against a clean smoke server boot.
+- **Full regression pass** (before milestone or release completion): run all mapped Gradle checks (`:core:test :api:javadoc :neoforge:test :example:compileJava :spikes:compileJava :api:jar :neoforge:jar`, `:neoforge:runGameTestServer` — expect `All 154 required tests passed` — and `:spikes:runGameTestServer` — expect 21) plus `python3 -I scripts/test_smoke_harness.py`, `python3 -I spikes/scripts/test_spike13.py`, `python3 -I scripts/test_bot_journey.py`, `bot_journey.py --state-dir "$VERIFY_DIR"` and then `bot_view.py --state-dir "$VERIFY_DIR"`, and drive every feature file in `features/` against a clean smoke server boot.
 - **Summary format:** Report each feature with `pass` / `fail` / `blocked` (naming the exact unmet precondition for `blocked`) plus exact artifact paths under `$VERIFY_DIR`.
 
 ## Helpers

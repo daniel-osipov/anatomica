@@ -1,4 +1,7 @@
 """What a player notices when a body part is missing (docs/SPEC.md 9 and 10)."""
+import json
+import re
+
 from _pack import body, game_time, lose, number
 from playtest import manual, scenario
 
@@ -233,17 +236,64 @@ def every_player_can_give_up(t):
     t.ticks(20)
     bot.do("command", command="anatomica die")
     t.wait_until("the death message", lambda: "Bot ended their own life" in t.game.server_log())
+    bot.do("respawn")  # who leaves dead comes back dead, and nobody operates on the dead: later scenarios would fail
+    t.wait_until("the bot is alive again", lambda: bot.state()["isAlive"])
+
+
+@scenario(FEATURE, covers=RULES, needs=["bot"], source="docs/SPEC.md 9.2, 9.7")
+def lost_hands_and_hearts_in_numbers(t):
+    """With one hand a player mines at half the speed, without hands at a fifth. Leaving the game does not reset the countdown without a heart."""
+    t.bot()
+    speed = "attribute Bot minecraft:player.block_break_speed get"
+    t.expect(r"is 1\.0$", speed)
+    lose(t, "Bot", "left_arm")
+    t.expect(r"is 0\.5$", speed)
+    lose(t, "Bot", "right_arm")
+    t.expect(r"is 0\.(2|19999\d*|20000\d*)$", speed)
+
+    def left():
+        return int(re.search(r"no_circulation=(\d+)t", body(t, "Bot", r"no_circulation=\d+t"))[1])
+    t.rcon("anatomica reset Bot")
+    lose(t, "Bot", "heart")
+    t.ticks(80)
+    before = left()
+    t.check("the countdown runs", 60 <= before <= 125, before)
+    t.saddle("player.despawn", name="Bot")
+    t.ticks(60)
+    t.saddle("player.spawn", name="Bot", x=8.5, y=-60, z=8.5, gameMode="survival")
+    after = left()
+    t.check("it goes on where it stopped", before - 40 <= after <= before, (before, after))
+    t.rcon("anatomica reset Bot")
 
 
 @manual(FEATURE, covers=[f"{INTERNAL}/client/DeficitClient.java", "core/src/main/resources/data/anatomica/model/hearing.json"],
         why="the harness mutes its games, and nothing here can judge sound")
 def hearing_with_one_ear(t):
-    """Your left ear is missing. The cow is on your left, but you should hear it only on the right, a little quieter, and never from the left."""
+    """Use headphones. A note plays every two seconds, in turn on your left and on your right; the text above the hotbar names the real side. Your left ear is missing: you should hear every note on the right, never on the left. Open the chat and click to compare with both ears or without the right one; one ear should be a little quieter than two."""
+    pack = t.game.server_dir / "world/datapacks/playtest_ears"
+    functions = pack / "data/playtest/function"
+    functions.mkdir(parents=True, exist_ok=True)
+    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 48, "description": "Notes on both sides"}}))
+    for side, other, place in (("left", "right", "^5 ^1 ^"), ("right", "left", "^-5 ^1 ^")):
+        (functions / f"{side}.mcfunction").write_text("\n".join((
+            f"execute as {t.player} at @s rotated ~ 0 run playsound minecraft:block.note_block.pling master @s {place} 1 1",
+            f'title {t.player} actionbar {{"text": "The note is on your {side.upper()}"}}',
+            f"schedule function playtest:{other} 40t replace")) + "\n")
+    choices = {"both_ears": ("natural", "natural"), "no_left_ear": ("missing", "natural"), "no_right_ear": ("natural", "missing")}
+    for name, (left, right) in choices.items():
+        (functions / f"{name}.mcfunction").write_text(f"anatomica set anatomica:left_ear {left} {t.player}\nanatomica set anatomica:right_ear {right} {t.player}\n")
     lose(t, t.player, "left_ear")
-    t.rcon("summon cow 5.5 -60 0.5 {NoAI:1b}")
+    t.rcon("reload", "function playtest:left", f"tellraw {t.player} " + json.dumps([
+        {"text": f"[{name.replace('_', ' ')}] ", "color": "aqua", "clickEvent": {"action": "run_command", "value": f"/function playtest:{name}"}} for name in choices]))
 
 
 @manual("legless-hitbox-and-sync-persistence", covers=["core/src/main/resources/data/anatomica/model/hopping.json"], why="how it feels cannot be measured")
 def hopping_feels_right(t):
-    """You have no legs. Crawl, then hold W and space. Hopping should feel slow but playable, without jerks."""
+    """You have no legs. Hold W and space and follow the lane: 16 blocks flat, a gap to hop over, slabs up and down, and a tunnel one block high. Hopping should feel slow but playable, faster than crawling, and without jerks. For the tunnel, let go of space and sneak: you bend forward and fit in."""
+    t.rcon("fill -2 -61 3 2 -61 40 smooth_stone",  # the lane, with a line every four blocks
+           *(f"fill -2 -61 {z} 2 -61 {z} yellow_concrete" for z in (4, 8, 12, 16, 20)),
+           "fill -2 -61 23 2 -61 23 smooth_stone_slab",  # half a block deep, so that nobody is caught in it
+           "fill -2 -60 27 2 -60 27 smooth_stone_slab", "fill -2 -60 28 2 -60 29 smooth_stone", "fill -2 -60 30 2 -60 30 smooth_stone_slab",
+           "fill -2 -60 33 2 -59 37 stone_bricks", "fill 0 -60 33 0 -60 37 air",
+           "fill -2 -61 40 2 -61 40 lime_concrete")
     lose(t, t.player, "left_leg", "right_leg")

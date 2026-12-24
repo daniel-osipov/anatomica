@@ -1,0 +1,18 @@
+{
+  "deficits-death-corpse/hearing-with-one-ear": {
+    "code": "4be1447915eaf4002847a98c3c9820ec373ee043baf54231228f397755193e70",
+    "commit": "17dc0e4",
+    "date": "2026-12-24",
+    "expect": "Use headphones. A note plays every two seconds, in turn on your left and on your right; the text above the hotbar names the real side. Your left ear is missing: you should hear every note on the right, never on the left. Open the chat and click to compare with both ears or without the right one; one ear should be a little quieter than two.",
+    "note": "es kam nur von rechts ton",
+    "verdict": "pass"
+  },
+  "legless-hitbox-and-sync-persistence/hopping-feels-right": {
+    "code": "e0636406bb100ca8807b87cec5f6f145d07eb1999c9b15c72513ea042b970ca4",
+    "commit": "17dc0e4",
+    "date": "2026-12-24",
+    "expect": "You have no legs. Hold W and space and follow the lane: 16 blocks flat, a gap to hop over, slabs up and down, and a tunnel one block high. Hopping should feel slow but playable, faster than crawling, and without jerks. For the tunnel, let go of space and sneak: you bend forward and fit in.",
+    "note": "konnte alles durchqueren und lief fluessig",
+    "verdict": "pass"
+  }
+}

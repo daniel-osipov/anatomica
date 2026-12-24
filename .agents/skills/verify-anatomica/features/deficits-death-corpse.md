@@ -47,7 +47,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   rm -rf "$D" && python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/deficits-death-corpse.log" reload
   ```
   Expect `Skipping deficit 'verify:bad': ...` naming `effects.f.type` and `is not allowed in deficit rules`, and the `Loaded Anatomica data:` line still reports `15 deficits`.
-- **In-engine GameTests (player journeys).** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/deficits-death-corpse.log"`. Expect `All 153 required tests passed :)`, including:
+- **In-engine GameTests (player journeys).** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/deficits-death-corpse.log"`. Expect `All 154 required tests passed :)`, including:
   - `m4_replacessuppressestheoneeyerules`, `m4_lockedslotsejectintoinventoryordrop` (full inventory drops), `m4_mainarmswapsandrestores` (offhand shield ejected, opt-out, restore), `m4_twohandeditemsarmlessheadbuttandmouthslot`, `m4_nodigestionkeepsfoodeffects`, `m4_creativesuspendsenforcementbutnottherules`.
   - `m4_gracetimerkillsandtotemrestartsit`, `m4_preventdeathsavesoncethencoolsdown`, `m4_deathroutesimplantsintocorpseanddestroysvolatile`, `m4_voiddeathleavesnocorpse`.
   - `m4_corpseisinvulnerableagesandharvestswithremainingfreshness`, `m4_diecommandtotemandserverconfig` (Totem triggers; disabled by config), `m4_corpseclearremovescorpsesinradius`.
@@ -63,6 +63,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   - `/gamerule keepInventory false` + death → corpse with the player's skin and missing limbs; `/anatomica corpse clear` removes it.
   - Negative path: `/gamerule keepInventory true` + death with nothing routed to the corpse → **no** corpse (an empty corpse is never spawned).
   - Creative mode removes all of the above effects.
+- **Playtest scenarios.** From the repository root, run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run deficits-death-corpse`. They cover the darkness, warnings, lost hands, hearts and ears, `auto_main_arm`, `grace_vignette`, F1 and third person. Look at every picture.
 
 ## Gotchas
 
@@ -78,3 +79,4 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
 - Spawn protection (`spawnInvulnerableTime`, 60 ticks after join/respawn) swallows `vital_failure`/`self_termination`; tests zero it, and `die` reports failure inside it.
 - `ServerPlayer#clientInformation()` reflects the swapped arm, not the client's choice; the preference is recorded at login and on options updates.
 - `corpse clear` without arguments clears every loaded corpse in every dimension; use `radius` near other tests or players.
+- A dead player is saved dead, and procedures on the dead are refused (`Procedure blocked (1 errors)`). A scenario that kills a bot must respawn it, or later scenarios fail.

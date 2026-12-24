@@ -9,6 +9,7 @@ Verify that procedures can run over time and abort automatically on patient deat
   - If one abort fails (a source whose `unlock()` throws), the others still abort; the `Abort` event still fires, and the first error is rethrown afterwards.
   - An `Abort` listener that aborts another running procedure does not break the loop.
   - A `complete()` whose re-validation throws (a third-party step type or `Validate`/`Totem` listener) ends the procedure and unlocks the body before rethrowing.
+  - A `ProcedureItemSink` that throws gets every other removed item too. `ProcedureEvent.Complete` and the lifecycle hooks still run, then the first exception reaches the caller (`example_failingsinkstillgetstheotheritems`, `example_failingsinkdoesnotleavebodylocked`).
   - A removed patient entity (for example the old `ServerPlayer` after leaving the End) fails validation with `patient_unavailable`, so `complete()` aborts with `REVALIDATION_FAILED` and nothing is taken or committed.
 - `lethal-complication`:
   - `ProcedureEvent.Risk` can prevent it (`PREVENTED`).
@@ -69,7 +70,7 @@ Preconditions:
   - The first dump still shows `defaultTicks=24000`.
   - The valid override shows `defaultTicks=6000, kindTicks={}, partTicks={}, ..., decayResult=minecraft:bone, sweepIntervalTicks=40, coolingPresets={}`. The override replaces the whole file; it is not merged.
   - After the datapack is removed, the defaults are back.
-- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/durational-procedures-and-decay.log"`. Expect `All 153 required tests passed :)` and the log lines `ExTotem0 has reached the goal [Postmortal]`, `ExTotem2 died on the operating table`, and `ExNoTotem died on the operating table`. The M2b tests are:
+- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/durational-procedures-and-decay.log"`. Expect `All 154 required tests passed :)` and the log lines `ExTotem0 has reached the goal [Postmortal]`, `ExTotem2 died on the operating table`, and `ExNoTotem died on the operating table`. The M2b tests are:
   - `example_durationalprocedureprogresslockandfreshpart`
   - `example_lethalcomplicationwithouttotemabortsonce` (`DIED` with exactly one `PATIENT_DIED` abort, then `PREVENTED`, then a creative patient `SPARED`)
   - `example_totemmodesdecidetheprocedure` (all four modes, `totem()` reported, Totem consumed)

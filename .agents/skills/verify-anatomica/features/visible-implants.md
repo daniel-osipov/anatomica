@@ -33,7 +33,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   - `$R 'anatomica data dump implant anatomica_example:cyber_arm' | grep -c 'anatomica_example:textures/entity/cyber_arm.png'` → at least `1`.
   - Negative: `$R 'anatomica data dump implant anatomica_example:battery' | grep -c '"visual"'` → `0` (no visual block, so it stays private).
 - **Negative path — broken cuboid is skipped.** Write `neoforge/run-smoke/world/datapacks/verify_broken_visual/` with `pack.mcmeta` (`pack_format` 48) and `data/verify/anatomica/implant/flat.json` = `{"kind":"extension","visual":{"cuboids":{"c":{"from":[0,0,0],"size":[1,0,1],"texture":"anatomica:textures/entity/placeholder_attachment.png","texture_size":[16,16]}}}}`, run `reload`, wait 4 s, then `grep "verify:flat\|Loaded Anatomica data:" neoforge/run-smoke/logs/latest.log | tail -2`. Expect `Skipping implant 'verify:flat'` at field `visual.cuboids.c.size` and `17 implants` still loaded. Remove the pack and `reload`.
-- **In-engine GameTests.** Stop the server, then `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/visible-implants.log"`. Expect `All 153 required tests passed :)`, including `example_m5_onlyimplantswithavisualblockarevisible` and `example_m5_corpseshowsthevisibleimplantsitkeeps`.
+- **In-engine GameTests.** Stop the server, then `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/visible-implants.log"`. Expect `All 154 required tests passed :)`, including `example_m5_onlyimplantswithavisualblockarevisible` and `example_m5_corpseshowsthevisibleimplantsitkeeps`.
 - **Pure Java.** `./gradlew :core:test :neoforge:test --console=plain` (`ImplantJsonLoaderTest` visual tests, `CuboidSpecTest`, `BodySchemaJsonLoaderTest` render bones, `BodyEvaluatorImplantTest.appearanceListsOnlyActiveVisualImplantsOnTheirHostPart`, `BodyRuntimeTest.commitRuntimeSyncsTrackersWhenAVisibleImplantIsDisabled`, `BodyStreamCodecsVisualTest`, `ClientDataPackTest`).
 - **API boundary.** `./gradlew :api:javadoc :example:compileJava` — `ExampleClient` compiles against `:api` only.
 - **Client-only (blocked headless).** Manual `./gradlew :neoforge:runClient` with the example mod, two accounts or a `jeb_`-origin item:
@@ -43,6 +43,7 @@ Shorthand below: `R='python3 -I .agents/skills/verify-anatomica/scripts/smoke_rc
   - Die with `keepInventory false` → corpse shows the cyber arm and housing.
   - Remove an arm with a procedure → item shows a 3D arm in the origin skin in GUI, hand and on the ground; organ items (check an eye and a heart: their `render_bone` is the head or body) stay the flat placeholder.
   - Toggle `[rendering] render_foreign_skins` / `render_attachments` off → own skin / no cuboids (mod layers still draw).
+- **Playtest scenarios.** From the repository root, run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run visible-implants`. They cover foreign arms, `render_foreign_skins`, `render_attachments`, armor sleeves and mirrored boxes. Look at every picture.
 
 ## Gotchas
 

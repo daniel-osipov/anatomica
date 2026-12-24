@@ -69,7 +69,7 @@ Preconditions:
   - The load line reports `3 mob loadouts`: the example's, `skeleton` and `typo`.
   - The skeleton rolled, because the patch raised its chance from 0: `anatomica:left_arm=replaced(repl=anatomica_example:cyber_arm)`. The arm fills the part that the set removed.
   - `Zombie has no Anatomica body`: no loadout covers a zombie summoned by a command.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 153 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/mob-bodies.log"`. Expect `All 154 required tests passed :)` and exit code `0`. The tests are `m10_*`, `m10b_*` and `example_m10_*`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `MobLoadoutTest`, `DeathRouterTest` and `LocomotionPolicyTest`.
 - **Looks in a client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** Start server, display and client as in steps 1 to 4 of `hud-radial-zoom.md` (helpers `rc` and `ci`, evidence file `mob-bodies.log`), then run:
   ```bash
@@ -103,6 +103,7 @@ Preconditions:
   - `grep -i "exception" "$VERIFY_DIR/client.log"` shows no render error (library names such as `noexception` do not count).
 
   Stop everything as in step 9 there.
+- **Playtest scenarios.** From the repository root, run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run mob-bodies`. They cover a mob with an implant and a legless mob, which must be low and touch the ground. Look at every picture.
 
 ## Gotchas
 

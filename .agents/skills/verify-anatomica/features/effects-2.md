@@ -13,6 +13,7 @@ Verify M7: implant instances are inactive while they have at least one **inactiv
 - `toggles` covers `night_lens`/`lens`: initially off; switching on costs energy and starts the cooldown; while on it drains 0.25/tick, gives night vision, and blocks blindness/darkness (`effect_immunity`); `setToggle` changes the state without costs; a depleted pool switches it off; `AbilityEvent.Toggled` fires on every change. HUD and radial menu show `ON`/`OFF`.
 - `toggle-starvation` covers a draining toggle that must never run on an empty pool. Switching on returns `INSUFFICIENT_RESOURCES` (naming the pool) when the costs would leave a drained pool empty while it keeps losing energy. A toggle that is already on at an empty, losing pool (through `setToggle` or `initially: "on"`) is switched off at once since M8, which posts `Toggled(false)` right after `Toggled(true)`.
 - `item-carry` covers running inactive reasons and toggle states travelling on a removed implant's `anatomica:implant_state` and coming back on reinstall; death drops carry no reasons.
+- `toggle-persistence` covers a toggle that is still on after a relog and on a removed implant's item. NBT stores `true` as the number `1`, which was once read back as off.
 
 ## How to get to it (user POV)
 
@@ -55,7 +56,7 @@ Preconditions:
   - `verify:bad_toggle` at `effects.t.controls`: `Unknown effect key 'missing'`
 
   The `Loaded Anatomica data:` line still reports `17 implants`.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `All 153 required tests passed :)`, exit code `0`, and one log line `Spike 14: predicate requirement <n> ns/test, plan rebuild <n> us` (about 1.5 µs and 20–24 µs on the dev machine). The M7 tests are:
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect `All 154 required tests passed :)`, exit code `0`, and one log line `Spike 14: predicate requirement <n> ns/test, plan rebuild <n> us` (about 1.5 µs and 20–24 µs on the dev machine). The M7 tests are:
   - `m7_platingneedscrouchscalesandreflects`: standing loses the full 4.0 and the attacker is untouched. Crouched loses 2.0, and the zombie attacker is hurt by reflect. Generic damage passes the projectile filter untouched.
   - `m7_scaledstackingcountscopiesonce`: two copies, crouched, lose 1.0.
   - `spike14_requirementcost`: the cost log line above.
@@ -69,6 +70,7 @@ Preconditions:
   - `example_m7_onremoverunsfunction`: removal tags the holder with `anatomica_example.plating_removed`.
   - `example_m7_lenstoggledrainsandshields`: covers off → on → cooldown → `setToggle` → depletion switch-off and the `Toggled` sequence `true,false,true,false`.
   - `example_m7_inactivereasonsandlifecycle`: an open `anatomica_example:emp` reason plus `disable`. `on_inactive` fires once and `on_active` only after the last reason. `unpowered` is refused. The `End` events are `REMOVED:false`, then `REMOVED:true`.
+- **Relog and item, with a simulated player.** Stop the smoke server, then run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run effects-2/a-switched-on-ability-stays-on` from the repository root. Expect `PASS`, exit code `0` and an `Evidence:` folder outside the repository. The scenario is in `scenarios/saved_state.py`.
 - **Pure Java.** `set -o pipefail; ./gradlew :core:test --rerun --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-2.log"`. Expect the log to show `> Task :core:test` without `UP-TO-DATE` or `FROM-CACHE`. Without `--rerun`, the build cache can restore old results and execute nothing, and `cleanTest` does not prevent that. The run covers `LevelValueTest`, `InactiveMathTest`, `EffectParserM7Test`, `EffectPlanM7Test`, `IncomingDamageTest`, `ToggleTest` (incl. `aDrainingToggleCannotSwitchOnIntoAnEmptyPool`, `thePollSwitchesOffAToggleStarvedAtAnEmptyPool`), `ImplantRoundTripTest` (`inactiveReasonsAndTogglesTravelWithTheItem`), `BodyStorageV1Test` (reasons/toggles round-trip, `anOpenEndedDisableSurvivesSaving`), `DeathRouterTest` (`deathClearsEveryInactiveReasonButKeepsToggles`), `DeathPreventionTest` (`failingRequirementsDoNotSave`) and `ClientDataPackTest` (requirements stripped).
 - **Client-only (blocked headless).** Needs a manual `./gradlew :neoforge:runClient` check, not yet run for M7:
   - `/anatomica install anatomica_example:night_lens` (operator), then hold `R`: the radial entry reads `Night Lens OFF`. Bind and press it: night vision on, the HUD row shows `ON`, energy drains.
@@ -79,6 +81,7 @@ Preconditions:
 
 ## Gotchas
 
+- `BodyStorageV1Test` and `ImplantRoundTripTest` stay in JSON, where `true` is still `true`. Only `BodyNbtCodecsTest`, `ImplantStateCodecsTest` (`:neoforge:test`) and the relog scenario go through NBT.
 - No command reaches `setToggle` or an open-ended reason, and energy regenerates between typed commands, so the exact boundary ("costs leave 0"), the switch-off after an API switch-on, and the persistence of an open `anatomica:disabled` are proven only by the `ToggleTest` and `BodyStorageV1Test` cases listed under **Pure Java**. `/anatomica inspect` would show such a reason as `(inactive=anatomica:disabled@open)`.
 - Toggle starvation is decided per pool as "empty and losing" (`current <= 0` and net rate `< 0` with the toggle on). A toggle whose drain is covered by regeneration may switch on from an empty pool. Since M8 every runtime change settles the pools immediately (`RuntimeServiceImpl.commit`), so an API switch-on into an empty, losing pool is `OFF` again when `setToggle` returns, although `setToggle` returned `true`.
 

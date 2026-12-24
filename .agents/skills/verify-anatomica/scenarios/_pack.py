@@ -20,6 +20,13 @@ FILES = {
     "playtest/anatomica/implant/spider_eye": {
         "kind": "replacement", "targets": ["anatomica:left_eye", "anatomica:right_eye"], "attach_on_use": True,
         "items": ["minecraft:spider_eye"], "item": "minecraft:spider_eye"},
+    "playtest/anatomica/implant/lantern": {
+        "kind": "extension", "slot_categories": ["playtest:brow"], "attach_on_use": True, "items": ["minecraft:glowstone_dust"],
+        "item": "minecraft:glowstone_dust",
+        "maturation": {"growth": {"clock": "world_time", "duration": 1000000, "stages": [500000, 1000000]}},
+        "effects": {
+            "shine": {"type": "anatomica:mob_effect", "effect": "minecraft:glowing"},
+            "light": {"type": "anatomica:active_ability", "mode": "toggle", "initially": "off", "controls": ["shine"]}}},
     "anatomica/tags/item/attach_on_use": {"values": ["anatomica:body_part"]},
     "playtest/anatomica/resource/charge": {"mode": "pool", "base_max": 20, "base_regen_per_tick": 0, "initial": "max", "hud": "always"},
     "playtest/anatomica/implant/metal_arm": {
@@ -34,6 +41,25 @@ FILES = {
         "kind": "extension", "slot_categories": ["playtest:brow"], "effects": {
             "projection": {"type": "anatomica:conceal", "parts": ["anatomica:left_arm"], "implants": ["playtest:metal_arm"], "show_as": "natural"},
             "switch": {"type": "anatomica:active_ability", "mode": "toggle", "initially": "off", "controls": ["projection"]}}},
+    "playtest/anatomica/implant/narrow_eye": {
+        "kind": "replacement", "targets": ["anatomica:left_eye"], "effects": {"narrow": {"type": "anatomica:fov", "multiplier": 0.5}}},
+    "playtest/anatomica/implant/reflexes": {
+        "kind": "extension", "slot_categories": ["playtest:brow"], "effects": {name: {
+            "type": "anatomica:active_ability", "input": name, "cooldown": 20,
+            "actions": {"go": {"type": "anatomica:apply_mob_effect", "effect": f"minecraft:{effect}", "duration": 1200}}}
+            for name, effect in (("mid_air_jump", "luck"), ("double_sneak", "haste"), ("attack", "invisibility"))}},
+    "playtest/anatomica/implant/switchboard": {
+        "kind": "extension", "slot_categories": ["playtest:brow"], "effects": {name: {
+            "type": "anatomica:active_ability", "input": "keybind", "cooldown": 20,
+            "actions": {"go": {"type": "anatomica:apply_mob_effect", "effect": f"minecraft:{effect}", "duration": 1200}}}
+            for name, effect in (("one", "luck"), ("three", "haste"), ("two", "jump_boost"))}},
+    "playtest/anatomica/implant/pegged_arm": {
+        "kind": "replacement", "targets": ["anatomica:left_arm", "anatomica:right_arm"],
+        "visual": {"cuboids": {"peg": {"from": [-7, 5, -2], "size": [4, 4, 4], "texture": "minecraft:textures/block/gold_block.png",
+                                       "texture_size": [16, 16], "mirror": True}}}},
+    "playtest/anatomica/mob_loadout/legless_husk": {
+        "entities": ["minecraft:husk"], "chance": 1.0, "sets": [
+            {"weight": 1, "missing": ["anatomica:left_leg", "anatomica:right_leg"], "implants": []}]},
     "playtest/anatomica/mob_loadout/metal_zombie": {
         "entities": ["minecraft:zombie"], "chance": 1.0, "sets": [
             {"weight": 1, "missing": ["anatomica:right_arm"], "implants": [{"id": "playtest:metal_arm", "part": "anatomica:left_arm"}]}]},
@@ -59,6 +85,25 @@ def test_implants(t, corpses=False):
         shutil.rmtree(pack)
         t.rcon("reload")
         t.expect("Unknown|unknown|No ", LAST)
+
+
+@contextmanager
+def settings(t, name, **values):
+    """Changes lines of a client's anatomica-client.toml, as an editor would. The running game reads the file again."""
+    file = t.game.client_dir(name) / "config" / "anatomica-client.toml"
+    before = text = file.read_text()
+    for key, value in values.items():
+        text, found = re.subn(rf"(?m)^(\s*{key} = ).*$", lambda line: line[1] + json.dumps(value), text)
+        t.check(f"the setting {key} exists", found == 1, before)
+    log = t.game.client_dir(name) / "logs" / "latest.log"
+    t.log(f"settings of {name}: {values}; {log}")
+    file.write_text(text)
+    t.sleep(2.5)  # the game looks at the file about once per second
+    try:
+        yield
+    finally:
+        file.write_text(before)
+        t.sleep(2.5)
 
 
 def install(t, name, implant, place):

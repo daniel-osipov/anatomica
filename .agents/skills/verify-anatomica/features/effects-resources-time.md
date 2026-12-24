@@ -43,7 +43,7 @@ Preconditions:
   rm -rf "$D" && python3 -I .agents/skills/verify-anatomica/scripts/smoke_rcon.py --state-dir "$VERIFY_DIR" cmd --evidence "$VERIFY_DIR/effects-resources-time.log" reload
   ```
   Expect `Skipping resource 'verify:bad': ... at field 'base_max': Expected a finite number >= 0` and `Skipping resource 'verify:bad_tier': ... at field 'overflow_tiers.x.effects.f.type': Effect type 'anatomica:provides_function' is not allowed here`, and the `Loaded Anatomica data:` line still reports `2 resources`.
-- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-resources-time.log"`. Expect `All 153 required tests passed :)`, including:
+- **In-engine GameTests.** Stop the server, then run `./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/effects-resources-time.log"`. Expect `All 154 required tests passed :)`, including:
   - `m3_runtimecommandsandinspect`: disable, enable, `resource set`; an allocation `set` fails; `maturation set` hits stage 2; ability bind, activate, then cooldown; `inspect`; the dumps.
   - `m3_abilitypacketsrejectabuse`: a foreign instance, a malformed ID, a bad slot, the rate limit, and a spectator.
   - `m3_doublesneakisdetectedserverside`.
@@ -58,6 +58,7 @@ Preconditions:
   - With `battery` installed, double sneaking gives Speed II.
   - Attacking with an `arm_blade` sometimes withers the target.
   - Relog keeps bindings, cooldowns and disabled state.
+- **Playtest scenarios.** From the repository root, run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run effects-resources-time`. They cover abilities on a double sneak, on an attack and on a jump in mid-air.
 
 ## Gotchas
 
@@ -67,3 +68,4 @@ Preconditions:
 - `world_time` is overworld game time in every dimension. Several API calls in one test tick share the same `now`, which is why pool values in tests are exact.
 - The ability rate limit (`min_activation_interval_ticks`) is per player and ability, and separate for activations and binds. Packets inside the window are dropped silently (debug log).
 - The example energy pool has `base_max` 20 so the overclock chip (blocked next to a battery by its custom condition) can still drain it to 0.
+- Two sneak taps need a real pause (`key:Shift_L sleep:0.1 key:Shift_L`). With 50 ms between them the server saw only 17 of 20 double sneaks, because release and press can fall inside one tick.

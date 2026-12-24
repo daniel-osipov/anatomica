@@ -46,7 +46,7 @@ Preconditions:
   - `Skipping implant 'verify:bad_requirements'` at `effects.f.requirements`: `fov, zoom and cover_sight run on the client and take no requirements`
   - `Skipping implant 'verify:bad_hud'` at `hud.h.ability`: `Expected the effect key of a toggle ability of this implant`
   - The `Loaded Anatomica data:` line still reports `17 implants`.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/hud-radial-zoom.log"`. Expect `All 153 required tests passed :)` and exit code `0`. The M9b tests live in `M9bGameTests`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/hud-radial-zoom.log"`. Expect `All 154 required tests passed :)` and exit code `0`. The M9b tests live in `M9bGameTests`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `HotkeyTest`, `HotkeyMatcherTest`, `HotkeyPolicyTest`, `RadialLayoutTest`, `ZoomMathTest`, `ViewPlanTest`, `HudLayoutTest`, `HudRowsTest`, `NotificationQueueTest` and `InactiveDiffTest`.
 - **Client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** The checklist is in `docs/spikes/spike-19-radial-hotkeys-zoom.md`.
   1. In the background: `dbus-run-session -- sh -c 'mutter --headless --wayland --no-x11 --virtual-monitor 1280x720 --wayland-display wl-anat & echo $! > "$VERIFY_DIR/mutter.pid"; sleep 3; echo $$ > "$VERIFY_DIR/xwayland.pid"; WAYLAND_DISPLAY=wl-anat exec Xwayland :77 -geometry 1280x720 -ac'`.
@@ -109,6 +109,7 @@ Preconditions:
      ps -p "$(cat "$VERIFY_DIR/xwayland.pid"),$(cat "$VERIFY_DIR/mutter.pid")" -o pid,args; ls "$VERIFY_DIR"/*.png
      ```
      `ps` must print only its header. Gradle then reports `exit value 143` for the client. That is this stop, not a crash.
+- **Playtest scenarios.** From the repository root, run `python3 -I $HOME/.claude/skills/playtest/scripts/playtest.py run hud-radial-zoom`. They cover hotkeys with modifiers, the menu in `TOGGLE` mode with pages, HUD anchor, `notify_inactive` and `enabled`, and an eye that narrows the view. Look at every picture.
 
 ## Gotchas
 
@@ -121,3 +122,4 @@ Preconditions:
 - Effects with short durations (`overdrive` gives 5 s of Strength) are gone after a few RCON calls. Query right after the key press.
 - Esc in the menu closes the menu. Esc without it opens the pause menu, and later input goes there.
 - Singleplayer-only behavior (Esc must not pause the sounds) is not covered by a multiplayer client.
+- Client settings can change while the game runs: `settings()` in `scenarios/_pack.py` edits `config/anatomica-client.toml` and puts it back.

@@ -10,27 +10,43 @@ resources = ["neoforge/src/main/resources"]
 always = ["gradle.properties", "settings.gradle", "neoforge/build.gradle", "core/build.gradle", "api/build.gradle"]
 spec = ["docs/SPEC.md", "README.md", "CHANGELOG.md"]
 ready = ["Anatomica initialized (API bootstrap active)", "Loaded Anatomica data:"]
+# The scenario a_huge_body_does_not_disconnect causes this line on purpose and waits for it.
+known_errors = ["Body too large to sync"]
 reset = ["anatomica reset {player}"]
-inventory = ["command:anatomica die", "command:anatomica corpse clear"]
+inventory = ["command:anatomica die", "command:anatomica corpse clear", "command:anatomica inspect", "command:anatomica set", "command:anatomica reset",
+    "command:anatomica install", "command:anatomica remove", "command:anatomica validate", "command:anatomica marker", "command:anatomica disable",
+    "command:anatomica enable", "command:anatomica maturation", "command:anatomica resource", "command:anatomica ability", "command:anatomica mob",
+    "command:anatomica data dump", "config:allow_self_termination", "config:radial", "config:hud", "config:rendering", "config:auto_main_arm",
+    "config:grace_vignette", "config:hearing_mode", "spec:13 body widget", "spec:19.2 uninstallation"]
 
 [[tests]]
 name = "gametests"
 command = ["./gradlew", ":neoforge:runGameTestServer", "--console=plain"]
 expect = 'All (\d+) required tests passed'
-minimum = 153
+minimum = 154
 covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/main"]
 # Only a mod's own surgery can go wrong, so no command causes this damage. The Totem tests do.
-proves = ["damage_type:surgical_complication"]
+# The GameTests m1_setAndInspectCommands, m2_procedureCommandsRoundTrip, m3_runtimeCommandsAndInspect, m4_dieCommandTotemAndServerConfig,
+# m61_resetRestoresANaturalBodyAndDestroysImplants and m10_commands run the commands.
+proves = ["damage_type:surgical_complication", "command:anatomica inspect", "command:anatomica set", "command:anatomica reset", "command:anatomica install",
+    "command:anatomica remove", "command:anatomica validate", "command:anatomica marker", "command:anatomica disable", "command:anatomica enable",
+    "command:anatomica maturation", "command:anatomica resource", "command:anatomica ability", "command:anatomica mob", "command:anatomica data dump",
+    "config:allow_self_termination"]
 
 # Gradle does not print how many tests ran, so the reports are counted.
 [[tests]]
 name = "junit"
 command = ["sh", "-c", "./gradlew :core:test --rerun :neoforge:test --rerun --console=plain && echo JUnit tests: $(cat core/build/test-results/test/*.xml neoforge/build/test-results/test/*.xml | grep -c '<testcase ')"]
 expect = 'JUnit tests: (\d+)'
-minimum = 435
+minimum = 441
 covers = ["core/src", "api/src/main", "neoforge/src"]
 
 # The example mod's key is unbound by default.
 [client_options]
 Slim = ["key_key.anatomica_example.overdrive:key.keyboard.g"]
 Wide = ["showSubtitles:true"]
+
+[excused]
+"config:hearing_mode" = "manual: nothing here can judge sound; see hearing-with-one-ear"
+"spec:13 body widget" = "blocked: only a mod can open it, and the server of the harness runs without the example mod; see features/body-gui-inspection-hud.md"
+"spec:19.2 uninstallation" = "blocked: needs three starts of a game that share one world; see features/uninstallation.md"
