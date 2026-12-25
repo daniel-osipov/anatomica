@@ -1,7 +1,5 @@
 package io.github.danielosipov.anatomica.core.effect;
 
-import io.github.danielosipov.anatomica.core.data.DataValidationException;
-import java.util.HashMap;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.levelValue;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.optionalLevelValue;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.positiveAmounts;
@@ -17,8 +15,10 @@ import io.github.danielosipov.anatomica.core.ability.AbilityInput;
 import io.github.danielosipov.anatomica.core.condition.Condition;
 import io.github.danielosipov.anatomica.core.condition.ConditionParser;
 import io.github.danielosipov.anatomica.core.condition.ConditionTypeRegistry;
+import io.github.danielosipov.anatomica.core.data.DataValidationException;
 import io.github.danielosipov.anatomica.core.data.JsonFields;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;

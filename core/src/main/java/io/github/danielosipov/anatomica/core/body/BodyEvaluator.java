@@ -183,25 +183,31 @@ public final class BodyEvaluator {
                     || definitions.apply(inst).flatMap(ImplantDefinition::visual).isEmpty()) {
                 continue;
             }
-            Optional<SlotAddress> addr = parseAddress(inst);
-            Optional<AnatomicaId> host = addr.flatMap(a -> hostPart(a, state.implants()));
-            if (host.isEmpty()) {
+            Optional<BodySpot> spot = bodySpot(inst, state.implants());
+            if (spot.isEmpty()) {
                 continue;
             }
-            Optional<String> slotId = switch (addr.get()) {
+            Optional<String> slotId = switch (parseAddress(inst).orElseThrow()) {
                 case SlotAddress.PartTarget ignored -> Optional.empty();
                 case SlotAddress.PartSlot slot -> Optional.of(slot.slotId());
                 case SlotAddress.ImplantSlot slot -> Optional.of(slot.slotId());
             };
-            out.add(new VisibleImplantAppearance(inst.implantId(), inst.variant(), host.get(), slotId, side(inst, schema, state.implants()),
-                    inst.inactive()));
+            out.add(new VisibleImplantAppearance(inst.implantId(), inst.variant(), spot.get().partId(), slotId,
+                    spot.get().side(schema), inst.inactive()));
         }
         return out;
     }
 
+    /** Where an implant finally sits on the body: a part, or a slot of that part. */
+    private record BodySpot(AnatomicaId partId, Optional<String> slotId) {
+        BodySide side(BodySchema schema) {
+            return schema.part(partId).map(part -> part.sideOf(slotId)).orElse(BodySide.NONE);
+        }
+    }
+
     /** The body part {@code inst} finally sits on, following slots of other implants; empty if it is detached. */
     public static Optional<AnatomicaId> hostPart(ImplantInstanceRecord inst, Map<UUID, ImplantInstanceRecord> implants) {
-        return parseAddress(inst).flatMap(address -> hostPart(address, implants));
+        return bodySpot(inst, implants).map(BodySpot::partId);
     }
 
     /**
@@ -209,40 +215,22 @@ public final class BodyEvaluator {
      * of an implant names no side, and its ID may well be that of a slot of the part.
      */
     public static BodySide side(ImplantInstanceRecord inst, BodySchema schema, Map<UUID, ImplantInstanceRecord> implants) {
-        return parseAddress(inst).flatMap(address -> bodyAddress(address, implants)).flatMap(address -> switch (address) {
-            case SlotAddress.PartTarget target -> schema.part(target.partId()).map(part -> part.sideOf(Optional.empty()));
-            case SlotAddress.PartSlot slot -> schema.part(slot.partId()).map(part -> part.sideOf(Optional.of(slot.slotId())));
-            case SlotAddress.ImplantSlot ignored -> Optional.<BodySide>empty();
-        }).orElse(BodySide.NONE);
+        return bodySpot(inst, implants).map(spot -> spot.side(schema)).orElse(BodySide.NONE);
     }
 
-    private static Optional<AnatomicaId> hostPart(SlotAddress address, Map<UUID, ImplantInstanceRecord> implants) {
-        return bodyAddress(address, implants).flatMap(body -> switch (body) {
-            case SlotAddress.PartTarget target -> Optional.of(target.partId());
-            case SlotAddress.PartSlot slot -> Optional.of(slot.partId());
-            case SlotAddress.ImplantSlot ignored -> Optional.empty();
-        });
-    }
-
-    /** The part or part slot an address finally leads to, following implant-provided slots (cycle-safe). */
-    private static Optional<SlotAddress> bodyAddress(SlotAddress address, Map<UUID, ImplantInstanceRecord> implants) {
-        SlotAddress current = address;
-        for (int hops = 0; hops <= implants.size(); hops++) {
-            switch (current) {
+    /** Follows implant-provided slots down to the body (cycle-safe); empty if {@code inst} is detached. */
+    private static Optional<BodySpot> bodySpot(ImplantInstanceRecord inst, Map<UUID, ImplantInstanceRecord> implants) {
+        Optional<SlotAddress> current = parseAddress(inst);
+        for (int hops = 0; hops <= implants.size() && current.isPresent(); hops++) {
+            switch (current.get()) {
                 case SlotAddress.PartTarget target -> {
-                    return Optional.of(target);
+                    return Optional.of(new BodySpot(target.partId(), Optional.empty()));
                 }
                 case SlotAddress.PartSlot slot -> {
-                    return Optional.of(slot);
+                    return Optional.of(new BodySpot(slot.partId(), Optional.of(slot.slotId())));
                 }
-                case SlotAddress.ImplantSlot slot -> {
-                    ImplantInstanceRecord host = implants.get(slot.hostInstanceId());
-                    Optional<SlotAddress> next = host == null ? Optional.empty() : parseAddress(host);
-                    if (next.isEmpty()) {
-                        return Optional.empty();
-                    }
-                    current = next.get();
-                }
+                case SlotAddress.ImplantSlot slot -> current =
+                        Optional.ofNullable(implants.get(slot.hostInstanceId())).flatMap(BodyEvaluator::parseAddress);
             }
         }
         return Optional.empty();

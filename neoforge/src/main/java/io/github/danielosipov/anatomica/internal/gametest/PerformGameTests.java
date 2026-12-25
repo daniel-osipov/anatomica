@@ -189,5 +189,4 @@ public final class PerformGameTests {
         });
         helper.succeed();
     }
-
 }

@@ -166,8 +166,8 @@ public final class ProcedureServiceImpl implements ProcedureService {
             run = begin(procedure, eval);
         } catch (ProcedureRejectedException rejected) {
             return rejected.reason() == Reason.BUSY
-                    ? notApplied(Status.BUSY, rejected.result(), "anatomica.procedure.error." + ProcedureEngine.BODY_LOCKED)
-                    : notApplied(Status.CANCELLED, rejected.result(), "anatomica.procedure.cancelled");
+                    ? notApplied(Status.BUSY, rejected.result(), "error." + ProcedureEngine.BODY_LOCKED)
+                    : notApplied(Status.CANCELLED, rejected.result(), "cancelled");
         }
         return run.complete(warnings);
     }
@@ -184,7 +184,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
     }
 
     private static ProcedureOutcome notApplied(Status status, ValidationResult result, String key) {
-        return new ProcedureOutcome(status, result, Optional.of(Component.translatable(key)));
+        return new ProcedureOutcome(status, result, Optional.of(Component.translatable(KEY_PREFIX + key)));
     }
 
     private static boolean isBusy(ValidationResult result) {
@@ -297,6 +297,7 @@ public final class ProcedureServiceImpl implements ProcedureService {
         };
     }
 
+    /** @param core the simulated result; empty only if {@code result} has errors */
     private record Evaluation(
             ValidationResult result,
             Optional<Patient> patient,
@@ -550,11 +551,12 @@ public final class ProcedureServiceImpl implements ProcedureService {
 
         @Override
         public ValidationResult complete() {
-            return finish(WarningPolicy.ACCEPT_ALL);
+            return complete(WarningPolicy.ACCEPT_ALL).validation();
         }
 
-        /** Applies the procedure if {@code warnings} accepts the re-validation, or else aborts it. */
-        private ValidationResult finish(WarningPolicy warnings) {
+        @Override
+        public ProcedureOutcome complete(WarningPolicy warnings) {
+            Objects.requireNonNull(warnings, "warnings");
             requireActive();
             Evaluation eval;
             try {
@@ -564,11 +566,11 @@ public final class ProcedureServiceImpl implements ProcedureService {
                 end();
                 throw ex;
             }
-            if (!warnings.accepts(eval.result()) || eval.core().isEmpty()) {
+            if (!warnings.accepts(eval.result())) {
                 end();
                 NeoForge.EVENT_BUS.post(new ProcedureEvent.Abort(procedure, ProcedureEvent.Abort.Reason.REVALIDATION_FAILED,
                         eval.result()));
-                return eval.result();
+                return refused(eval.result());
             }
             List<ItemStack> removed = new ArrayList<>();
             FirstFailure sinkFailures = new FirstFailure();
@@ -593,20 +595,13 @@ public final class ProcedureServiceImpl implements ProcedureService {
                 runLifecycleHooks(player, before, eval.core().get().state());
             }
             sinkFailures.rethrow();
-            return eval.result();
+            return new ProcedureOutcome(Status.APPLIED, eval.result(), Optional.empty());
         }
 
         @Override
         public ValidationResult revalidate() {
             requireActive();
             return evaluate(procedure, true).result();
-        }
-
-        @Override
-        public ProcedureOutcome complete(WarningPolicy warnings) {
-            Objects.requireNonNull(warnings, "warnings");
-            ValidationResult result = finish(warnings);
-            return warnings.accepts(result) ? new ProcedureOutcome(Status.APPLIED, result, Optional.empty()) : refused(result);
         }
 
         @Override

@@ -122,6 +122,11 @@ public final class M61GameTests {
                 taken::add, ProcedureCause.INJURY).validation();
         helper.assertTrue(check.errors().stream().map(ValidationMessage::code).toList().equals(List.of("patient_unavailable")),
                 "Refused: " + check.messages());
+        // Whoever leaves the game dead comes back without the flag, but with the time since death.
+        sp.removeData(BodyAttachments.DEATH_ROUTED);
+        sp.deathTime = 1;
+        helper.assertTrue(!AnatomicaApi.procedures().applyInstant(sp, List.of(ProcedureStep.remove(BodyParts.LEFT_ARM)),
+                taken::add, ProcedureCause.INJURY).validation().isValid(), "Refused after joining dead");
         sp.setHealth(sp.getMaxHealth());
         helper.assertTrue(AnatomicaApi.procedures().applyInstant(sp, List.of(ProcedureStep.remove(BodyParts.LEFT_ARM)),
                 taken::add, ProcedureCause.INJURY).acknowledgeAll().apply().isValid(), "Revived by another mod");

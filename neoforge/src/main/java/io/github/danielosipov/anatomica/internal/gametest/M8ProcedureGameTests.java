@@ -176,6 +176,7 @@ public final class M8ProcedureGameTests {
                 {"h":{"type":"anatomica:on_death","actions":{"op":{"type":"anatomica:procedure","sink":"consume",
                    "steps":[{"type":"remove_extension","slot":"anatomica:torso#bay_a"}]}}}}""", () -> {
             List<String> log = watch(sp);
+            sp.setData(BodyAttachments.DEATH_ROUTED, true); // died before, and another mod revived them
             sp.hurt(sp.damageSources().genericKill(), Float.MAX_VALUE);
             helper.assertTrue(log.contains("complete anatomica:effect"), "on_death operates on the dying holder: " + log);
             helper.assertTrue(log.stream().noneMatch(l -> l.startsWith("death")), "Nothing is left to route: " + log);

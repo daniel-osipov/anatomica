@@ -1,6 +1,5 @@
 package io.github.danielosipov.anatomica.core.effect;
 
-import java.util.function.Function;
 import static io.github.danielosipov.anatomica.core.effect.EffectJson.levelValue;
 
 import io.github.danielosipov.anatomica.core.AnatomicaId;
@@ -10,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Parses the actions that run inside hooks and abilities (Spec 8.2). */
 final class EffectActionParser {
