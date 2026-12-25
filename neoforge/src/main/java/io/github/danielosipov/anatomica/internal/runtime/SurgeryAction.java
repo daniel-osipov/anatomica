@@ -4,13 +4,13 @@ import io.github.danielosipov.anatomica.api.AnatomicaApi;
 import io.github.danielosipov.anatomica.api.body.PartOrigin;
 import io.github.danielosipov.anatomica.api.body.SlotAddress;
 import io.github.danielosipov.anatomica.api.effect.EffectContext;
-import io.github.danielosipov.anatomica.api.procedure.InstantProcedure;
+import io.github.danielosipov.anatomica.api.procedure.Procedure;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureCause;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureItemSink;
-import io.github.danielosipov.anatomica.api.procedure.ProcedureRejectedException;
+import io.github.danielosipov.anatomica.api.procedure.ProcedureOutcome;
 import io.github.danielosipov.anatomica.api.procedure.ProcedureStep;
 import io.github.danielosipov.anatomica.api.procedure.ValidationMessage;
-import io.github.danielosipov.anatomica.api.procedure.ValidationResult;
+import io.github.danielosipov.anatomica.api.procedure.WarningPolicy;
 import io.github.danielosipov.anatomica.core.AnatomicaId;
 import io.github.danielosipov.anatomica.core.effect.EffectAction;
 import io.github.danielosipov.anatomica.core.effect.SurgeryStep;
@@ -43,25 +43,16 @@ final class SurgeryAction {
             refuse(holder, ctx, "only an implant can remove itself");
             return;
         }
-        InstantProcedure op = AnatomicaApi.procedures().applyInstant(holder,
-                action.steps().stream().map(step -> step(step, ctx)).toList(), sink(holder, action.sink()),
-                ProcedureCause.EFFECT);
-        ValidationResult check = op.validation();
-        if (!check.isValid()) {
-            refuse(holder, ctx, "errors " + codes(check.errors()));
-            return;
-        }
-        if (!action.allowFatal() && check.isFatal()) {
-            refuse(holder, ctx, "it would be fatal and \"allow_fatal\" is not set");
-            return;
-        }
-        try {
-            ValidationResult done = op.acknowledgeAll().apply();
-            if (!done.isValid()) {
-                refuse(holder, ctx, "errors " + codes(done.errors()));
-            }
-        } catch (ProcedureRejectedException ex) {
-            refuse(holder, ctx, ex.getMessage());
+        Procedure procedure = Procedure.builder(holder)
+                .source(ProcedureServiceImpl.CREATIVE_SOURCE)
+                .sink(sink(holder, action.sink()))
+                .steps(action.steps().stream().map(step -> step(step, ctx)).toList())
+                .cause(ProcedureCause.EFFECT)
+                .build();
+        ProcedureOutcome outcome = AnatomicaApi.procedures().perform(procedure,
+                action.allowFatal() ? WarningPolicy.ACCEPT_ALL : WarningPolicy.REJECT_FATAL);
+        if (!outcome.applied()) {
+            refuse(holder, ctx, outcome.status() + " " + codes(outcome.validation().messages()));
         }
     }
 

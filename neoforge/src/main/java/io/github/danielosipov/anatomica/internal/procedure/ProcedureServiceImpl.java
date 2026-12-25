@@ -127,16 +127,15 @@ public final class ProcedureServiceImpl implements ProcedureService {
         if (!registry.tryStart(run.id, patient.entity().getUUID(), procedure.surgeon().map(Entity::getUUID), run)) {
             throw new ProcedureRejectedException(Reason.BUSY, "Body is locked by a running procedure", eval.result());
         }
-        if (NeoForge.EVENT_BUS.post(new ProcedureEvent.Start(procedure)).isCanceled()) {
-            run.end();
-            throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure start was cancelled", eval.result());
-        }
-        if (!run.active) {
-            // A Start listener already ended it (e.g. the patient died); nothing was locked yet.
-            throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure was aborted while starting",
-                    eval.result());
-        }
         try {
+            if (NeoForge.EVENT_BUS.post(new ProcedureEvent.Start(procedure)).isCanceled()) {
+                throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure start was cancelled", eval.result());
+            }
+            if (!run.active) {
+                // A Start listener already ended it (e.g. the patient died); nothing was locked yet.
+                throw new ProcedureRejectedException(Reason.CANCELLED, "Procedure was aborted while starting",
+                        eval.result());
+            }
             procedure.source().lock();
         } catch (RuntimeException ex) {
             run.end();

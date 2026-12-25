@@ -36,12 +36,6 @@ The API and JSON changes are additive, and worlds load unchanged. The network pr
 - An implant in a slot of another implant is on the side of that one. It used to have no side, or that of a body slot with the
   same name. This affects mirrored cuboids and `anatomica:cover_sight`.
 - Procedures on a fake player no longer throw when the body is synced.
-
-## 0.2.2
-
-Fixes only. The API, the JSON formats and the network protocol are those of 0.2.0.
-
-### Fixed
 - Toggle abilities stay on after a relog and on a removed implant's item. The saved state was read back as off.
 - An implant item with a forged `reached_stage` in `anatomica:implant_state` no longer runs the server out of memory.
 - A body too large to sync no longer disconnects its owner at every login. The server logs an error and the client gets an
@@ -56,6 +50,9 @@ Fixes only. The API, the JSON formats and the network protocol are those of 0.2.
 - Whatever a mod's own effect or condition type throws while it reads JSON, only that implant is skipped and the log names the
   file. Anything but an `IllegalArgumentException` used to abort the whole reload.
 - `ValidationResult.lostFunctions()` no longer throws if a listener adds a `function_lost` warning.
+- A `ProcedureEvent.Start` listener that throws no longer leaves the body locked for every later procedure.
+- `anatomica:procedure` without `allow_fatal` is also refused if it becomes fatal while it starts, and another mod's warning
+  that differs at each validation no longer blocks it.
 
 ## 0.2.1
 

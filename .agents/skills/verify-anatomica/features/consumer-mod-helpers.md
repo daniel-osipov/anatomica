@@ -58,7 +58,7 @@ Preconditions:
   - A warning `Implant 'verify:typo' names unknown item 'verify:nope'`, and `20 implants` in the load line: the implant itself still loads.
   - `two`: `inspect` lists `verify:own_item` and `verify:lost`. The items include a `minecraft:clock` with the component `"anatomica:implant": "verify:own_item"` and **no** `minecraft:compass`.
   - `broken`: the items include an `anatomica:implant` with `"anatomica:implant": "verify:typo"`.
-- **In-engine GameTests (API only).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/consumer-mod-helpers.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The tests are `example_items_placesAreWhereAnItemFits`, `example_items_validationNamesLostFunctions` and `example_items_anImplantComesAsItsOwnItem`, and `m10_implantsJoinTheLoot` for `on_death.mob`.
+- **In-engine GameTests (API only).** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/consumer-mod-helpers.log"`. Expect `All 163 required tests passed :)` and exit code `0`. The tests are `example_items_placesAreWhereAnItemFits`, `example_items_validationNamesLostFunctions` and `example_items_anImplantComesAsItsOwnItem`, and `m10_implantsJoinTheLoot` for `on_death.mob`.
 - **Own ability key.** `$PT run hud-radial-zoom` (see `SKILL.md`), or `blocked` without a display.
 
 ## Gotchas

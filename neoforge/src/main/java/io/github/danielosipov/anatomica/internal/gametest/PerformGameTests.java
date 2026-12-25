@@ -62,13 +62,21 @@ public final class PerformGameTests {
         return procedures().onSelf(sp).step(step).build();
     }
 
-    private static <T extends Event> void listening(Class<T> type, Consumer<T> listener, Runnable test) {
+    static <T extends Event> void listening(Class<T> type, Consumer<T> listener, Runnable test) {
         NeoForge.EVENT_BUS.addListener(type, listener);
         try {
             test.run();
         } finally {
             NeoForge.EVENT_BUS.unregister(listener);
         }
+    }
+
+    /** Gives the player a second heart in {@link #BAY_B}. */
+    static UUID secondHeart(ServerPlayer sp) {
+        procedures().applyInstant(sp, List.of(ProcedureStep.attach(AnatomicaApi.items().createImplant(
+                ResourceLocation.fromNamespaceAndPath("anatomica_example", "secondary_heart")), BAY_B)),
+                ProcedureItemSink.CONSUME, ProcedureCause.SURGERY).acknowledgeAll().apply();
+        return body(sp).implantAt(BAY_B).orElseThrow().instanceId();
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
@@ -122,14 +130,34 @@ public final class PerformGameTests {
         helper.assertTrue(body(sp).isUnmodified() && sp.getInventory().isEmpty(), "Nothing changed");
     }
 
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void perform_aThrowingStartListenerLeavesTheBodyFree(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "PerformThrow");
+        Procedure off = onSelf(sp, ProcedureStep.detach(LEFT_ARM));
+        IllegalStateException broken = new IllegalStateException("A broken listener, on purpose");
+        listening(ProcedureEvent.Start.class, event -> {
+            if (event.procedure() == off) {
+                throw broken;
+            }
+        }, () -> {
+            try {
+                procedures().perform(off, WarningPolicy.REJECT_FATAL);
+                helper.fail("The exception is passed on");
+            } catch (IllegalStateException ex) {
+                helper.assertTrue(ex == broken, "The listener's own exception: " + ex);
+            }
+        });
+        helper.assertTrue(body(sp).isUnmodified(), "Nothing changed");
+        ProcedureOutcome next = procedures().perform(off, WarningPolicy.REJECT_FATAL);
+        helper.assertTrue(next.applied(), "The body is free again: " + next);
+        helper.succeed();
+    }
+
     /** A heart comes out while a second one beats, which then stops before the last cut. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void perform_aProcedureThatBecameFatalStops(GameTestHelper helper) {
         ServerPlayer sp = patient(helper, "PerformLate");
-        helper.assertTrue(procedures().applyInstant(sp, List.of(ProcedureStep.attach(AnatomicaApi.items().createImplant(
-                ResourceLocation.fromNamespaceAndPath("anatomica_example", "secondary_heart")), TestTool.BAY)),
-                ProcedureItemSink.CONSUME, ProcedureCause.SURGERY).acknowledgeAll().apply().isValid(), "Second heart");
-        UUID second = body(sp).implants().getFirst().instanceId();
+        UUID second = secondHeart(sp);
         Procedure removal = onSelf(sp, ProcedureStep.remove(BodyParts.HEART));
         List<ProcedureEvent.Abort.Reason> aborts = new ArrayList<>();
         listening(ProcedureEvent.Abort.class, event -> {

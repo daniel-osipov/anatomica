@@ -1,5 +1,7 @@
 package io.github.danielosipov.anatomica.internal.gametest;
 
+import static io.github.danielosipov.anatomica.internal.gametest.PerformGameTests.listening;
+import static io.github.danielosipov.anatomica.internal.gametest.PerformGameTests.secondHeart;
 import static io.github.danielosipov.anatomica.internal.gametest.TestTool.TOOL;
 import static io.github.danielosipov.anatomica.internal.gametest.TestTool.patient;
 import static io.github.danielosipov.anatomica.internal.gametest.TestTool.withTool;
@@ -26,6 +28,7 @@ import io.github.danielosipov.anatomica.core.death.OnDeath;
 import io.github.danielosipov.anatomica.core.implant.ImplantDefinition;
 import io.github.danielosipov.anatomica.internal.AnatomicaMod;
 import io.github.danielosipov.anatomica.internal.body.AnatomicaRuntime;
+import io.github.danielosipov.anatomica.internal.procedure.ProcedureServiceImpl;
 import io.github.danielosipov.anatomica.internal.storage.BodyAttachments;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -129,6 +133,41 @@ public final class M8ProcedureGameTests {
             jump(fatal);
             helper.assertTrue(body(fatal).part(BodyParts.HEART).orElseThrow().isMissing(), "Explicitly allowed");
         });
+        helper.succeed();
+    }
+
+    /** The second heart fails after the validation, so that removing the first one has become fatal. */
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void m8_surgeryThatBecomesFatalIsRefused(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "M8Late");
+        withTool(sp, OnDeath.DEFAULT, """
+                {"h":{"type":"anatomica:on_jump","actions":{"op":{"type":"anatomica:procedure","sink":"consume",
+                   "steps":[{"type":"remove","part":"anatomica:heart"}]}}}}""", () -> {
+            UUID second = secondHeart(sp);
+            List<String> log = watch(sp);
+            listening(ProcedureEvent.Start.class, event -> {
+                if (event.procedure().patient() == sp) {
+                    AnatomicaApi.runtime().disable(sp, second, 200);
+                }
+            }, () -> jump(sp));
+            helper.assertTrue(log.contains("start anatomica:effect"), "Harmless at first, so it starts: " + log);
+            helper.assertTrue(body(sp).part(BodyParts.HEART).orElseThrow().isNatural(), "The heart stays");
+            helper.assertTrue(!ProcedureServiceImpl.INSTANCE.isLocked(sp.getUUID()), "The body is free");
+        });
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "anatomica", template = "empty", timeoutTicks = 40)
+    public static void m8_warningsThatDifferEachTimeDoNotStopTheAction(GameTestHelper helper) {
+        ServerPlayer sp = patient(helper, "M8Warned");
+        AtomicInteger validations = new AtomicInteger();
+        withTool(sp, OnDeath.DEFAULT, "{\"h\":{\"type\":\"anatomica:on_jump\",\"actions\":{\"op\":{" + ADD_SCAR + "}}}}",
+                () -> listening(ProcedureEvent.Validate.class, event -> {
+                    if (event.procedure().patient() == sp) {
+                        event.addWarning("test:risk_" + validations.incrementAndGet(), Component.literal("Risky"));
+                    }
+                }, () -> jump(sp)));
+        helper.assertTrue(validations.get() > 0 && scarred(sp), "Done in spite of " + validations + " warnings");
         helper.succeed();
     }
 

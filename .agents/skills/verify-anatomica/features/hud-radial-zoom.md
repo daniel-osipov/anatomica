@@ -46,7 +46,7 @@ Preconditions:
   - `Skipping implant 'verify:bad_requirements'` at `effects.f.requirements`: `fov, zoom and cover_sight run on the client and take no requirements`
   - `Skipping implant 'verify:bad_hud'` at `hud.h.ability`: `Expected the effect key of a toggle ability of this implant`
   - The `Loaded Anatomica data:` line still reports `17 implants`.
-- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/hud-radial-zoom.log"`. Expect `All 160 required tests passed :)` and exit code `0`. The M9b tests live in `M9bGameTests`.
+- **In-engine GameTests.** Stop the server, then run `set -o pipefail; ./gradlew :neoforge:runGameTestServer --console=plain 2>&1 | tee -a "$VERIFY_DIR/hud-radial-zoom.log"`. Expect `All 163 required tests passed :)` and exit code `0`. The M9b tests live in `M9bGameTests`.
 - **Pure Java.** `./gradlew :core:test --console=plain` covers `HotkeyTest`, `HotkeyMatcherTest`, `HotkeyPolicyTest`, `RadialLayoutTest`, `ZoomMathTest`, `ViewPlanTest`, `HudLayoutTest`, `HudRowsTest`, `NotificationQueueTest` and `InactiveDiffTest`.
 - **Client on an invisible display (Linux with `mutter` and `Xwayland`; otherwise `blocked`).** The checklist is in `docs/spikes/spike-19-radial-hotkeys-zoom.md`.
   1. In the background: `dbus-run-session -- sh -c 'mutter --headless --wayland --no-x11 --virtual-monitor 1280x720 --wayland-display wl-anat & echo $! > "$VERIFY_DIR/mutter.pid"; sleep 3; echo $$ > "$VERIFY_DIR/xwayland.pid"; WAYLAND_DISPLAY=wl-anat exec Xwayland :77 -geometry 1280x720 -ac'`.

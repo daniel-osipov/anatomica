@@ -23,7 +23,7 @@ inventory = ["command:anatomica die", "command:anatomica corpse clear", "command
 name = "gametests"
 command = ["./gradlew", ":neoforge:runGameTestServer", "--console=plain"]
 expect = 'All (\d+) required tests passed'
-minimum = 154
+minimum = 163
 covers = ["core/src/main", "api/src/main", "neoforge/src/main", "example/src/main"]
 # Only a mod's own surgery can go wrong, so no command causes this damage. The Totem tests do.
 # The GameTests m1_setAndInspectCommands, m2_procedureCommandsRoundTrip, m3_runtimeCommandsAndInspect, m4_dieCommandTotemAndServerConfig,
@@ -38,7 +38,7 @@ proves = ["damage_type:surgical_complication", "command:anatomica inspect", "com
 name = "junit"
 command = ["sh", "-c", "./gradlew :core:test --rerun :neoforge:test --rerun --console=plain && echo JUnit tests: $(cat core/build/test-results/test/*.xml neoforge/build/test-results/test/*.xml | grep -c '<testcase ')"]
 expect = 'JUnit tests: (\d+)'
-minimum = 441
+minimum = 451
 covers = ["core/src", "api/src/main", "neoforge/src"]
 
 # The example mod's key is unbound by default.
